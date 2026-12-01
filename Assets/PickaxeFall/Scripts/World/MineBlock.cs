@@ -17,7 +17,7 @@ namespace PickaxeFall
         public int DamageStage { get; private set; }
         public float LitUntil { get; private set; }
         public bool IsLit=>Kind==BlockKind.Redstone && LitUntil>world.Now;
-        SpriteRenderer visual, cracks;
+        SpriteRenderer visual, cracks, objective;
         BoxCollider2D hitbox;
         MiningWorld world;
         int maxHealthHalfUnits;
@@ -34,6 +34,15 @@ namespace PickaxeFall
                 cracks = overlay.AddComponent<SpriteRenderer>(); cracks.sortingOrder = visual.sortingOrder + 1;
             }
             cracks.enabled = false; cracks.sprite = null;
+            bool target=owner.IsExpeditionTarget(kind,row);
+            if(target&&!objective)
+            {
+                var marker=new GameObject("Expedition objective");marker.transform.SetParent(transform,false);
+                marker.transform.localPosition=new Vector3(0,-.5f,-.015f);
+                objective=marker.AddComponent<SpriteRenderer>();objective.sprite=VillageArt.Objective;
+                objective.sortingOrder=visual.sortingOrder+2;
+            }
+            if(objective)objective.enabled=target;
             transform.position = new Vector3(x, -row - 0.5f, 0);
             transform.rotation=Quaternion.identity;
             visual.sprite = owner.Balance.rulesVersion>=3?PixelArt.WorldBlock(kind,variant,owner.Balance.TerrainAt(row,owner.SurfaceRow(x)),surface):PixelArt.Block(kind, variant, deep, surface); visual.color = Color.white;

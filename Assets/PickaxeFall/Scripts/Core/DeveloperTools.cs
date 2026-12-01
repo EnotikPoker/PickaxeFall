@@ -42,13 +42,36 @@ namespace PickaxeFall
             if(Phase!=RunPhase.Mining)RunUpgrades=new RunUpgrades(Economy.Profile,balance.progression);
             Notify();return true;
         }
+        public bool DeveloperVillage(int preset)
+        {
+            if(!DeveloperUnlocked||!CanTrade)return false;
+            if(!DeveloperEdit(p=>p.profileLevel=Math.Max(2,p.profileLevel)))return false;
+            if(!Economy.Profile.village.started&&!Economy.TryStartVillage())return false;
+            bool result=DeveloperEdit(p=>{
+                var v=p.village;
+                if(preset==2)
+                {
+                    v.chapter=7;v.reputation=Math.Max(1000,v.reputation);v.signs=Math.Max(1000,v.signs);
+                    foreach(var b in v.buildings){b.level=3;b.constructionUntil=0;}
+                    foreach(var r in v.residents){r.recruited=true;r.workplace=-1;}
+                    Array.Fill(v.missions,true);Array.Fill(v.blueprints,true);
+                }
+                if(preset>0)
+                {
+                    Array.Fill(v.goods,Math.Min(100,VillageCatalog.StorageCapacity(v)));
+                    v.pantry=VillageCatalog.PantryCapacity(v);v.harvest=VillageCatalog.HarvestCapacity(v);
+                }
+                v.processedAt=Platform.UtcMilliseconds;
+            });
+            Notify();return result;
+        }
         public bool DeveloperRestore(bool backup)
         {
             if(!DeveloperUnlocked)return false;string directory=Path.Combine(ProfileDirectory,"DeveloperBackup");
             try {
                 if(backup){new ProfileStore(directory).Save(Economy.Profile.Copy());return true;}
                 if(!File.Exists(Path.Combine(directory,"profile-v2.json")))return false;var saved=new ProfileStore(directory).Load();NewRun();return DeveloperEdit(p=>{
-                    p.coins=saved.coins;p.profileLevel=saved.profileLevel;p.resources=(long[])saved.resources.Clone();p.lifetimeMined=(long[])saved.lifetimeMined.Clone();p.upgrades=(int[])saved.upgrades.Clone();p.revealed=(bool[])saved.revealed.Clone();p.discovered=(bool[])saved.discovered.Clone();p.mapRecords=(int[])saved.mapRecords.Clone();p.bestDepth=saved.bestDepth;p.selectedMap=saved.selectedMap;p.bridgeStone=saved.bridgeStone;p.bridgeIron=saved.bridgeIron;p.portalObsidian=saved.portalObsidian;p.dashUnlocked=saved.dashUnlocked;p.plungeUnlocked=saved.plungeUnlocked;p.goalKind=saved.goalKind;p.goalIndex=saved.goalIndex;
+                    p.coins=saved.coins;p.profileLevel=saved.profileLevel;p.resources=(long[])saved.resources.Clone();p.lifetimeMined=(long[])saved.lifetimeMined.Clone();p.upgrades=(int[])saved.upgrades.Clone();p.revealed=(bool[])saved.revealed.Clone();p.discovered=(bool[])saved.discovered.Clone();p.mapRecords=(int[])saved.mapRecords.Clone();p.bestDepth=saved.bestDepth;p.selectedMap=saved.selectedMap;p.bridgeStone=saved.bridgeStone;p.bridgeIron=saved.bridgeIron;p.portalObsidian=saved.portalObsidian;p.dashUnlocked=saved.dashUnlocked;p.plungeUnlocked=saved.plungeUnlocked;p.goalKind=saved.goalKind;p.goalIndex=saved.goalIndex;p.village=saved.village.Copy();p.journal=saved.journal.Copy();
                 });
             }catch(Exception){return false;}
         }

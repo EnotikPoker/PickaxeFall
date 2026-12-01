@@ -2535,6 +2535,1126 @@
     {
       "ru": "портал.",
       "en": "portal."
+    },
+    {
+      "ru": " · осталось работы: {0} с",
+      "en": " · work left: {0} s"
+    },
+    {
+      "ru": "+10% восстановления энергии",
+      "en": "+10% energy recovery"
+    },
+    {
+      "ru": "+10% максимальной прочности",
+      "en": "+10% maximum durability"
+    },
+    {
+      "ru": "0 — не начинать новые партии. Уже начатая партия сохранится.",
+      "en": "0 stops new batches. A batch already in progress is kept."
+    },
+    {
+      "ru": "{0} / {1} мон.",
+      "en": "{0} / {1} coins"
+    },
+    {
+      "ru": "{0} мин работы",
+      "en": "{0} minutes of work"
+    },
+    {
+      "ru": "Ася",
+      "en": "Asya"
+    },
+    {
+      "ru": "Ася искала историю этого поселения. Теперь хочет написать её продолжение вместе с вами.",
+      "en": "Asya came looking for the village's history. Now she wants to help write its next chapter."
+    },
+    {
+      "ru": "БЕЗ ПРИПАСА",
+      "en": "NO SUPPLY"
+    },
+    {
+      "ru": "Базальтовая проба",
+      "en": "Basalt samples"
+    },
+    {
+      "ru": "Борис",
+      "en": "Boris"
+    },
+    {
+      "ru": "Борис узнаёт старую кузницу по звону наковальни. Осталось вернуть ей огонь.",
+      "en": "Boris remembers the sound of this forge. All it needs is a fire again."
+    },
+    {
+      "ru": "В запасе: {0}",
+      "en": "In stock: {0}"
+    },
+    {
+      "ru": "ВЗЯТЬ",
+      "en": "TAKE"
+    },
+    {
+      "ru": "ВОССТАНОВИТЬ",
+      "en": "RESTORE"
+    },
+    {
+      "ru": "ВОССТАНОВИТЬ ПОСЕЛЕНИЕ",
+      "en": "RESTORE THE VILLAGE"
+    },
+    {
+      "ru": "ВЫБРАНО",
+      "en": "SELECTED"
+    },
+    {
+      "ru": "Вера",
+      "en": "Vera"
+    },
+    {
+      "ru": "Вера оставила инструменты в обвалившейся выработке. Помоги вернуть их — и она останется.",
+      "en": "Vera left her tools in a collapsed shaft. Help her recover them and she will stay."
+    },
+    {
+      "ru": "Верни оставленные здесь вещи. Они пригодятся в деревне.",
+      "en": "Recover the supplies left here. The village needs them."
+    },
+    {
+      "ru": "Вместимость каждого вида: {0}",
+      "en": "Capacity per product: {0}"
+    },
+    {
+      "ru": "Восстанови постройки этой главы.",
+      "en": "Restore this chapter's buildings."
+    },
+    {
+      "ru": "Все огни зажжены. Жители дома. Теперь можно браться за трудные экспедиции и украшать площадь.",
+      "en": "The lights are on and everyone is home. Take on harder expeditions and decorate the square."
+    },
+    {
+      "ru": "Все рабочие места заняты.",
+      "en": "All work positions are filled."
+    },
+    {
+      "ru": "Все украшения уже установлены.",
+      "en": "All decorations are already in place."
+    },
+    {
+      "ru": "Выбери поручение",
+      "en": "Choose a job"
+    },
+    {
+      "ru": "Выбери поручение. Производство повторяется до нужного запаса. Своё дело житель делает на 25% быстрее.",
+      "en": "Choose a job and a stock target. Work repeats until the target is met. Specialists work 25% faster at their trade."
+    },
+    {
+      "ru": "Выбранный припас закончился. Измени подготовку.",
+      "en": "A selected supply has run out. Change your loadout."
+    },
+    {
+      "ru": "Глава {0} · {1}",
+      "en": "Chapter {0} · {1}"
+    },
+    {
+      "ru": "Глава {0} · знаков {1}",
+      "en": "Chapter {0} · {1} signs"
+    },
+    {
+      "ru": "Горячий проход",
+      "en": "The hot passage"
+    },
+    {
+      "ru": "ДЕРЕВНЯ РАСТЁТ",
+      "en": "THE VILLAGE GROWS"
+    },
+    {
+      "ru": "ДЕРЕВНЯ",
+      "en": "VILLAGE"
+    },
+    {
+      "ru": "Деревня",
+      "en": "Village"
+    },
+    {
+      "ru": "Два разных припаса. Срабатывают автоматически и тратятся при старте. При неудаче не возвращаются; продолжение сохранённого спуска не тратит новые.",
+      "en": "Choose two different supplies. They are used automatically at the start, even if the run fails. Resuming a saved run uses no extra supplies."
+    },
+    {
+      "ru": "Деревня · уровень профиля 2",
+      "en": "Village · profile level 2"
+    },
+    {
+      "ru": "Деревня откроется на втором уровне профиля.",
+      "en": "The village opens at profile level 2."
+    },
+    {
+      "ru": "Доберись до {0} м.",
+      "en": "Reach {0} m."
+    },
+    {
+      "ru": "Добудь образцы: {0} ×{1}",
+      "en": "Collect samples: {0} ×{1}"
+    },
+    {
+      "ru": "Дом исследователя",
+      "en": "Explorer's lodge"
+    },
+    {
+      "ru": "Дом лесника",
+      "en": "Forester's cabin"
+    },
+    {
+      "ru": "Дом у колодца",
+      "en": "Wellside house"
+    },
+    {
+      "ru": "Дом у ручья",
+      "en": "Brookside house"
+    },
+    {
+      "ru": "Дома дают места для жителей. На третьем уровне здесь помещается четверо.",
+      "en": "Houses provide beds for villagers. At level 3, this house holds four people."
+    },
+    {
+      "ru": "Дорога к наковальне",
+      "en": "The road to the anvil"
+    },
+    {
+      "ru": "Дорога через пески",
+      "en": "Across the sands"
+    },
+    {
+      "ru": "Древесина",
+      "en": "Timber"
+    },
+    {
+      "ru": "Если еды нет, собери урожай или продай немного добычи. Бесплатные спуски доступны всегда.",
+      "en": "Out of food? Collect the harvest or sell some mined resources. Mining is always free."
+    },
+    {
+      "ru": "ЖИТЕЛИ",
+      "en": "VILLAGERS"
+    },
+    {
+      "ru": "Жаркая работа",
+      "en": "Hot work"
+    },
+    {
+      "ru": "Железная проба",
+      "en": "Iron samples"
+    },
+    {
+      "ru": "Железные слитки",
+      "en": "Iron bars"
+    },
+    {
+      "ru": "Живая община",
+      "en": "A living community"
+    },
+    {
+      "ru": "Жители поселения",
+      "en": "The villagers"
+    },
+    {
+      "ru": "ЗАВЕРШИТЬ ГЛАВУ",
+      "en": "COMPLETE CHAPTER"
+    },
+    {
+      "ru": "ЗАКАЗЫ",
+      "en": "ORDERS"
+    },
+    {
+      "ru": "Завал у горна",
+      "en": "The blocked furnace"
+    },
+    {
+      "ru": "Заверши четыре экспедиции главы.",
+      "en": "Complete this chapter's four expeditions."
+    },
+    {
+      "ru": "Заготовка древесины",
+      "en": "Logging"
+    },
+    {
+      "ru": "Заказ недоступен.",
+      "en": "This order is unavailable."
+    },
+    {
+      "ru": "Заказы общины",
+      "en": "Community orders"
+    },
+    {
+      "ru": "Засыпанный колодец",
+      "en": "The buried well"
+    },
+    {
+      "ru": "Здесь пока нет работы.",
+      "en": "There is no work here yet."
+    },
+    {
+      "ru": "Знак старой общины",
+      "en": "The old community's emblem"
+    },
+    {
+      "ru": "Знаки: {0} / {1}",
+      "en": "Signs: {0} / {1}"
+    },
+    {
+      "ru": "ИЗДЕЛИЯ",
+      "en": "PRODUCTS"
+    },
+    {
+      "ru": "ИЗУЧИТЬ · {0} ЗНАКОВ",
+      "en": "LEARN · {0} SIGNS"
+    },
+    {
+      "ru": "Идёт строительство",
+      "en": "Under construction"
+    },
+    {
+      "ru": "Илья",
+      "en": "Ilya"
+    },
+    {
+      "ru": "Илья нашёл эту поляну первым. Теперь мечтает снова услышать здесь голоса.",
+      "en": "Ilya was the first to find this clearing. He hopes to hear voices here again."
+    },
+    {
+      "ru": "Инструменты",
+      "en": "Tools"
+    },
+    {
+      "ru": "Испытания откроются после восстановления деревни.",
+      "en": "Challenges unlock after restoring the village."
+    },
+    {
+      "ru": "Исследователь",
+      "en": "Explorer"
+    },
+    {
+      "ru": "КУПИТЬ 4 ПАЙКА · 20 МОН.",
+      "en": "BUY 4 RATIONS · 20 COINS"
+    },
+    {
+      "ru": "Каменная мастерская",
+      "en": "Stone workshop"
+    },
+    {
+      "ru": "Каменные детали",
+      "en": "Stone fittings"
+    },
+    {
+      "ru": "Каменщица",
+      "en": "Mason"
+    },
+    {
+      "ru": "Камень для домов",
+      "en": "Stone for the houses"
+    },
+    {
+      "ru": "Кирка указана заранее. Её купленные улучшения действуют. Вход бесплатный; добыча остаётся даже при неудаче. Основное сырьё выгоднее добывать в обычной шахте.",
+      "en": "Each mission provides a fixed pickaxe with your upgrades for that type. Entry is free and you keep mined loot even if you fail. The regular mine is better for gathering bulk resources."
+    },
+    {
+      "ru": "Кладовая уже полна.",
+      "en": "The pantry is full."
+    },
+    {
+      "ru": "Кто будет работать?",
+      "en": "Who will work here?"
+    },
+    {
+      "ru": "Кузнец",
+      "en": "Smith"
+    },
+    {
+      "ru": "Кузнечные мехи",
+      "en": "The forge bellows"
+    },
+    {
+      "ru": "Кузница",
+      "en": "Forge"
+    },
+    {
+      "ru": "Кухня и кладовая",
+      "en": "Kitchen and pantry"
+    },
+    {
+      "ru": "Лев",
+      "en": "Lev"
+    },
+    {
+      "ru": "Лев умеет работать с хрупким стеклом и редкими камнями. Его ящик затерялся под землёй.",
+      "en": "Lev works with delicate glass and rare stones. His toolbox was lost underground."
+    },
+    {
+      "ru": "Лесная выработка",
+      "en": "The forest shaft"
+    },
+    {
+      "ru": "Лесник",
+      "en": "Forester"
+    },
+    {
+      "ru": "Марта",
+      "en": "Marta"
+    },
+    {
+      "ru": "Марта привезла семена из старого сада. Говорит, хорошая земля не должна пустовать.",
+      "en": "Marta brought seeds from an old garden. She says good soil should never lie empty."
+    },
+    {
+      "ru": "Мастер",
+      "en": "Artisan"
+    },
+    {
+      "ru": "Мастерская Веры",
+      "en": "Vera's workshop"
+    },
+    {
+      "ru": "Материалы будут потрачены. Стройка займёт 10 секунд и продолжится после выхода.",
+      "en": "Materials are spent now. Construction takes 10 seconds and continues while you are away."
+    },
+    {
+      "ru": "Медные заготовки",
+      "en": "Copper parts"
+    },
+    {
+      "ru": "Монеты {0} · знаки {1} · репутация {2}",
+      "en": "Coins {0} · signs {1} · reputation {2}"
+    },
+    {
+      "ru": "НАЗНАЧИТЬ",
+      "en": "ASSIGN"
+    },
+    {
+      "ru": "НАЗНАЧИТЬ РАБОТНИКА",
+      "en": "ASSIGN WORKER"
+    },
+    {
+      "ru": "Нажми на дом. Карту можно двигать и приближать.",
+      "en": "Tap a building. Drag to move the map and pinch to zoom."
+    },
+    {
+      "ru": "Нажми на площадь, чтобы встретить первых жителей.",
+      "en": "Tap the square to meet the first villagers."
+    },
+    {
+      "ru": "Найди проход к старым постройкам.",
+      "en": "Find a passage to the old buildings."
+    },
+    {
+      "ru": "Начать строительство?",
+      "en": "Start construction?"
+    },
+    {
+      "ru": "Не хватает знаков общины.",
+      "en": "Not enough community signs."
+    },
+    {
+      "ru": "Не хватает материалов для стройки.",
+      "en": "Not enough construction materials."
+    },
+    {
+      "ru": "Не хватает свободных изделий.",
+      "en": "Not enough unreserved products."
+    },
+    {
+      "ru": "Неизвестная постройка.",
+      "en": "Unknown building."
+    },
+    {
+      "ru": "Неизвестная цель.",
+      "en": "Unknown goal."
+    },
+    {
+      "ru": "Неизвестный заказ.",
+      "en": "Unknown order."
+    },
+    {
+      "ru": "Неизвестный припас.",
+      "en": "Unknown supply."
+    },
+    {
+      "ru": "Некорректное назначение.",
+      "en": "Invalid assignment."
+    },
+    {
+      "ru": "Некорректное поручение.",
+      "en": "Invalid job."
+    },
+    {
+      "ru": "Нет еды",
+      "en": "No food"
+    },
+    {
+      "ru": "Нет продуктов или кладовая уже полна.",
+      "en": "There is no food in storage, or the pantry is full."
+    },
+    {
+      "ru": "Нет работника",
+      "en": "No worker"
+    },
+    {
+      "ru": "Нет свободного сырья",
+      "en": "No unreserved materials"
+    },
+    {
+      "ru": "Ника",
+      "en": "Nika"
+    },
+    {
+      "ru": "Ника собирает рецепты в потрёпанной тетради. Для большой кухни в ней ещё много места.",
+      "en": "Nika collects recipes in a battered notebook. There is plenty of room left for a village kitchen."
+    },
+    {
+      "ru": "Нужно 20 монет.",
+      "en": "You need 20 coins."
+    },
+    {
+      "ru": "Нужны свободные места в домах.",
+      "en": "You need more beds in the houses."
+    },
+    {
+      "ru": "Нужный запас",
+      "en": "Stock target"
+    },
+    {
+      "ru": "Нужный запас готов",
+      "en": "Stock target reached"
+    },
+    {
+      "ru": "ОБЩИЙ ВИД",
+      "en": "OVERVIEW"
+    },
+    {
+      "ru": "ОБЩИНА",
+      "en": "COMMUNITY"
+    },
+    {
+      "ru": "ОСВОБОДИТЬ",
+      "en": "UNASSIGN"
+    },
+    {
+      "ru": "ОТКЛОНИТЬ",
+      "en": "DECLINE"
+    },
+    {
+      "ru": "ОТКРЫТЬ СКЛАД",
+      "en": "OPEN STORAGE"
+    },
+    {
+      "ru": "ОТПРАВИТЬСЯ",
+      "en": "SET OUT"
+    },
+    {
+      "ru": "Общине нужно больше репутации.",
+      "en": "The community needs more reputation."
+    },
+    {
+      "ru": "Огнеупорные детали",
+      "en": "Heatproof fittings"
+    },
+    {
+      "ru": "Один паёк — 10 минут работы одного жителя. Если нет работы, еда не тратится. Фермер может продержаться без пайков 15 минут; после еды этот запас восстанавливается.",
+      "en": "One ration feeds one villager for 10 minutes of work. Idle villagers use no food. A farmer can work for 15 minutes without rations; eating restores that reserve."
+    },
+    {
+      "ru": "Оптические приборы",
+      "en": "Optical instruments"
+    },
+    {
+      "ru": "Откроется на втором уровне профиля.",
+      "en": "Unlocks at profile level 2."
+    },
+    {
+      "ru": "Открой контейнер в отмеченном слое.",
+      "en": "Open a container in the marked layer."
+    },
+    {
+      "ru": "ПОДГОТОВИТЬ ПРИПАСЫ",
+      "en": "PREPARE SUPPLIES"
+    },
+    {
+      "ru": "ПОПОЛНИТЬ КЛАДОВУЮ",
+      "en": "FILL PANTRY"
+    },
+    {
+      "ru": "ПОПОЛНИТЬ ПАЙКИ",
+      "en": "ADD RATIONS"
+    },
+    {
+      "ru": "ПОРУЧИТЬ",
+      "en": "SET JOB"
+    },
+    {
+      "ru": "ПРИГЛАСИТЬ",
+      "en": "INVITE"
+    },
+    {
+      "ru": "ПРИПАСЫ",
+      "en": "SUPPLIES"
+    },
+    {
+      "ru": "ПРИПАСЫ В СПУСК",
+      "en": "RUN SUPPLIES"
+    },
+    {
+      "ru": "Пайки закончились. Проверь ферму и кладовую.",
+      "en": "Out of rations. Check the farm and pantry."
+    },
+    {
+      "ru": "Пайки: {0} / {1}\nПродукты на складе: {2}\nУрожай на ферме: {3}",
+      "en": "Rations: {0} / {1}\nFood in storage: {2}\nFarm harvest: {3}"
+    },
+    {
+      "ru": "Первая награда: {0} знаков · {1} репутации",
+      "en": "First reward: {0} signs · {1} reputation"
+    },
+    {
+      "ru": "Первые образцы",
+      "en": "First samples"
+    },
+    {
+      "ru": "Первые огни",
+      "en": "First lights"
+    },
+    {
+      "ru": "Песчаная проба",
+      "en": "Desert samples"
+    },
+    {
+      "ru": "Песчаниковые детали",
+      "en": "Sandstone fittings"
+    },
+    {
+      "ru": "Площадь общины",
+      "en": "Community square"
+    },
+    {
+      "ru": "Повар",
+      "en": "Cook"
+    },
+    {
+      "ru": "Погреб под площадью",
+      "en": "The cellar beneath the square"
+    },
+    {
+      "ru": "Подготовка к спуску",
+      "en": "Run preparation"
+    },
+    {
+      "ru": "Подземный склад",
+      "en": "The underground storeroom"
+    },
+    {
+      "ru": "Пока в руинах",
+      "en": "In ruins"
+    },
+    {
+      "ru": "Пока тебя не было: изготовлено {0}, потрачено пайков {1}.",
+      "en": "While you were away: {0} products made, {1} rations used."
+    },
+    {
+      "ru": "Поселение восстановлено",
+      "en": "Village restored"
+    },
+    {
+      "ru": "Поселение уже восстановлено.",
+      "en": "The village is already restored."
+    },
+    {
+      "ru": "Поселение уже открыто.",
+      "en": "The village is already open."
+    },
+    {
+      "ru": "Последние образцы",
+      "en": "The last samples"
+    },
+    {
+      "ru": "Потерянный топор",
+      "en": "The lost axe"
+    },
+    {
+      "ru": "Походный рацион",
+      "en": "Travel meal"
+    },
+    {
+      "ru": "Пригласи всех восьмерых жителей.",
+      "en": "Invite all eight villagers."
+    },
+    {
+      "ru": "Продолжи историю поселения.",
+      "en": "Continue the village story."
+    },
+    {
+      "ru": "Продукты",
+      "en": "Food"
+    },
+    {
+      "ru": "РУИНЫ",
+      "en": "RUINS"
+    },
+    {
+      "ru": "Работа металла",
+      "en": "Working metal"
+    },
+    {
+      "ru": "Работаем",
+      "en": "Working"
+    },
+    {
+      "ru": "Рабочие инструменты",
+      "en": "Work tools"
+    },
+    {
+      "ru": "Разбери отмеченный завал и открой дорогу дальше.",
+      "en": "Clear the marked cave-in to open the way ahead."
+    },
+    {
+      "ru": "Расчисти блоков в отмеченном слое: {0}",
+      "en": "Clear blocks in the marked layer: {0}"
+    },
+    {
+      "ru": "Рацион пригодится после открытия приёмов.",
+      "en": "Travel meals help once you have unlocked an ability."
+    },
+    {
+      "ru": "Ремесленная мастерская",
+      "en": "Craft workshop"
+    },
+    {
+      "ru": "Репутация {0} · Знаки {1}\nПайки {2} / {3} · Жители {4} / {5}",
+      "en": "Reputation {0} · signs {1}\nRations {2} / {3} · villagers {4} / {5}"
+    },
+    {
+      "ru": "Рецепт пока недоступен",
+      "en": "Recipe unavailable"
+    },
+    {
+      "ru": "Рецепт пока недоступен.",
+      "en": "This recipe is not available yet."
+    },
+    {
+      "ru": "СБЕРЕЧЬ НА ПОСТРОЙКУ",
+      "en": "RESERVE FOR BUILDING"
+    },
+    {
+      "ru": "СБЕРЕЧЬ СЫРЬЁ",
+      "en": "RESERVE MATERIALS"
+    },
+    {
+      "ru": "СДАТЬ ЗАКАЗ",
+      "en": "DELIVER ORDER"
+    },
+    {
+      "ru": "СЛОЖНОЕ ИСПЫТАНИЕ",
+      "en": "HARD CHALLENGE"
+    },
+    {
+      "ru": "СНАБЖЕНИЕ",
+      "en": "FOOD"
+    },
+    {
+      "ru": "СНЯТЬ ЦЕЛЬ ДЕРЕВНИ",
+      "en": "CLEAR VILLAGE GOAL"
+    },
+    {
+      "ru": "СОБРАТЬ УРОЖАЙ",
+      "en": "COLLECT HARVEST"
+    },
+    {
+      "ru": "СОХРАНИТЬ ЗАПАС",
+      "en": "SAVE TARGET"
+    },
+    {
+      "ru": "СТРОИМ",
+      "en": "BUILDING"
+    },
+    {
+      "ru": "СТРОИТЬ",
+      "en": "BUILD"
+    },
+    {
+      "ru": "СТРОЙКА НАЧАЛАСЬ",
+      "en": "CONSTRUCTION STARTED"
+    },
+    {
+      "ru": "Свет под площадью",
+      "en": "Light beneath the square"
+    },
+    {
+      "ru": "Свободен",
+      "en": "Unassigned"
+    },
+    {
+      "ru": "Свой дом",
+      "en": "A place to call home"
+    },
+    {
+      "ru": "Склад",
+      "en": "Warehouse"
+    },
+    {
+      "ru": "Склад деревни",
+      "en": "Village warehouse"
+    },
+    {
+      "ru": "Склад заполнен",
+      "en": "Storage full"
+    },
+    {
+      "ru": "Следующий уровень · нужна глава {0}",
+      "en": "Next level · requires chapter {0}"
+    },
+    {
+      "ru": "Следы исследователя",
+      "en": "The explorer's trail"
+    },
+    {
+      "ru": "Сломанный прибор",
+      "en": "The broken instrument"
+    },
+    {
+      "ru": "Слот {0}",
+      "en": "Slot {0}"
+    },
+    {
+      "ru": "Снабжение деревни",
+      "en": "Village food supply"
+    },
+    {
+      "ru": "Сначала восстанови поселение.",
+      "en": "Restore the village first."
+    },
+    {
+      "ru": "Сначала встреть жителей на площади.",
+      "en": "Meet the villagers in the square first."
+    },
+    {
+      "ru": "Сначала заверши предыдущее задание главы.",
+      "en": "Complete the previous mission in this chapter first."
+    },
+    {
+      "ru": "Сначала изготовь припас.",
+      "en": "Craft this supply first."
+    },
+    {
+      "ru": "Сначала открой поселение.",
+      "en": "Open the village first."
+    },
+    {
+      "ru": "Сначала помоги этому жителю в экспедиции.",
+      "en": "Help this villager on an expedition first."
+    },
+    {
+      "ru": "Сначала построй путь на нужную карту.",
+      "en": "Build the route to this map first."
+    },
+    {
+      "ru": "Собери образцы, чтобы мастер мог начать работу.",
+      "en": "Collect samples so the artisan can get to work."
+    },
+    {
+      "ru": "Старая тропа",
+      "en": "The old trail"
+    },
+    {
+      "ru": "Стекло",
+      "en": "Glass"
+    },
+    {
+      "ru": "Строитель",
+      "en": "Builder"
+    },
+    {
+      "ru": "Строительные детали",
+      "en": "Building fittings"
+    },
+    {
+      "ru": "Сюжетная награда уже получена.",
+      "en": "The story reward has already been claimed."
+    },
+    {
+      "ru": "ТОРГОВЫЕ ЗАКАЗЫ",
+      "en": "TRADE ORDERS"
+    },
+    {
+      "ru": "Тетрадь Ники",
+      "en": "Nika's notebook"
+    },
+    {
+      "ru": "Тимофей",
+      "en": "Timofey"
+    },
+    {
+      "ru": "Тимофей знает каждую тропу в лесу. Ему нужен дом, а деревне — древесина.",
+      "en": "Timofey knows every trail in the woods. He needs a home, and the village needs timber."
+    },
+    {
+      "ru": "Торговая площадь",
+      "en": "Market square"
+    },
+    {
+      "ru": "Точные детали",
+      "en": "Precision parts"
+    },
+    {
+      "ru": "У заказов нет срока. Изделия обмениваются на монеты, знаки и репутацию. После сдачи появится новый заказ.",
+      "en": "Orders have no deadline. Trade products for coins, signs and reputation. Deliver one to receive a new offer."
+    },
+    {
+      "ru": "У старой шахты осталось поселение. Здесь можно снова зажечь огни. Илья и Марта уже ждут на площади.",
+      "en": "An old village stands beside the mine. You can bring it back to life. Ilya and Marta are waiting in the square."
+    },
+    {
+      "ru": "УЖЕ С НАМИ",
+      "en": "ALREADY HERE"
+    },
+    {
+      "ru": "УКРАСИТЬ ПЛОЩАДЬ",
+      "en": "DECORATE SQUARE"
+    },
+    {
+      "ru": "УЛУЧШИТЬ ПОСТРОЙКУ",
+      "en": "UPGRADE BUILDING"
+    },
+    {
+      "ru": "Уровень {0} / 3",
+      "en": "Level {0} / 3"
+    },
+    {
+      "ru": "Урожай",
+      "en": "Harvest"
+    },
+    {
+      "ru": "Урожай пока не готов или склад полон.",
+      "en": "The harvest is not ready, or storage is full."
+    },
+    {
+      "ru": "Усиленные обмотки",
+      "en": "Reinforced wraps"
+    },
+    {
+      "ru": "Ферма",
+      "en": "Farm"
+    },
+    {
+      "ru": "Фермер",
+      "en": "Farmer"
+    },
+    {
+      "ru": "Цель: {0} / {1}",
+      "en": "Goal: {0} / {1}"
+    },
+    {
+      "ru": "Цель: {0} м",
+      "en": "Goal: {0} m"
+    },
+    {
+      "ru": "ЧЕРТЕЖИ И ПРИПАСЫ",
+      "en": "BLUEPRINTS AND SUPPLIES"
+    },
+    {
+      "ru": "Чертёж откроется позже.",
+      "en": "This blueprint unlocks later."
+    },
+    {
+      "ru": "Чертёж уже изучен.",
+      "en": "This blueprint is already known."
+    },
+    {
+      "ru": "Шахта даёт сырьё. Жители делают изделия. Экспедиции открывают новые возможности. Начни с дома и фермы.",
+      "en": "Mine raw materials, let villagers craft products, and explore on expeditions. Start with a house and a farm."
+    },
+    {
+      "ru": "ЭКСПЕДИЦИИ",
+      "en": "EXPEDITIONS"
+    },
+    {
+      "ru": "ЭКСПЕДИЦИЯ ЗАВЕРШЕНА",
+      "en": "EXPEDITION COMPLETE"
+    },
+    {
+      "ru": "ЭКСПЕДИЦИЯ НЕ ЗАВЕРШЕНА",
+      "en": "EXPEDITION FAILED"
+    },
+    {
+      "ru": "Экспедиции",
+      "en": "Expeditions"
+    },
+    {
+      "ru": "Экспедиции главы: {0} / 4\nРепутация: {1} / {2}",
+      "en": "Chapter expeditions: {0} / 4\nReputation: {1} / {2}"
+    },
+    {
+      "ru": "Эта глава ещё не открыта.",
+      "en": "This chapter is not open yet."
+    },
+    {
+      "ru": "Эта стройка пока недоступна.",
+      "en": "This construction is not available yet."
+    },
+    {
+      "ru": "Этот житель уже с вами.",
+      "en": "This villager has already joined."
+    },
+    {
+      "ru": "Этот припас уже выбран.",
+      "en": "This supply is already selected."
+    },
+    {
+      "ru": "Ящик мастера",
+      "en": "The artisan's toolbox"
+    },
+    {
+      "ru": "Ящик с семенами",
+      "en": "The seed box"
+    },
+    {
+      "ru": "−20% урона лавы",
+      "en": "−20% lava damage"
+    },
+    {
+      "ru": "Не удалось сохранить результат. Повторим сохранение.",
+      "en": "Could not save the result. Retrying shortly."
+    },
+    {
+      "ru": " · ур. {0}",
+      "en": " · lv. {0}"
+    },
+    {
+      "ru": "УЛУЧШИТЬ ПЛОЩАДЬ",
+      "en": "UPGRADE SQUARE"
+    },
+    {
+      "ru": "КАК ВСЁ УСТРОЕНО",
+      "en": "HOW IT WORKS"
+    },
+    {
+      "ru": "Добро пожаловать в деревню",
+      "en": "Welcome to the village"
+    },
+    {
+      "ru": "Дом и ферма",
+      "en": "A house and a farm"
+    },
+    {
+      "ru": "Работа жителей",
+      "en": "Villagers at work"
+    },
+    {
+      "ru": "Запасы и дорога",
+      "en": "Stock and supplies"
+    },
+    {
+      "ru": "Начни с дома у колодца и фермы. Два первых жителя уже здесь. На ферме выбери урожай и назначь Марту: своё дело она делает быстрее.",
+      "en": "Start with the wellside house and the farm. Your first two villagers are here. Set the farm to grow a harvest and assign Marta: she works faster at her trade."
+    },
+    {
+      "ru": "Жители работают, пока ты в шахте или вне игры. Они едят только во время работы. Урожай нужно собрать на склад, а продукты — перенести в кладовую. Без еды работа остановится; ничего не пропадёт.",
+      "en": "Villagers work while you mine or are away. They eat only while working. Collect the harvest into storage, then fill the pantry. Work stops when food runs out, but nothing is lost."
+    },
+    {
+      "ru": "Выбери рецепт и нужный запас. Мастерская будет повторять партии, пока хватает сырья и места. Уже начатая партия не потеряется при смене работника. Припасы для спуска откроются позже.",
+      "en": "Choose a recipe and stock target. Batches repeat while there are materials and space. Changing a worker keeps the current batch. Mining supplies unlock later."
+    },
+    {
+      "ru": "В каждой главе четыре экспедиции и несколько построек. За помощь жители дают знаки и репутацию. Знаки нужны для новых жителей и чертежей. Заказы можно менять бесплатно, у них нет срока.",
+      "en": "Each chapter has four expeditions and several building goals. Helping earns community signs and reputation. Spend signs on new villagers and blueprints. Orders have no deadline and can be declined for free."
+    },
+    {
+      "ru": "В ДЕРЕВНЮ",
+      "en": "TO THE VILLAGE"
+    },
+    {
+      "ru": "Община",
+      "en": "Community"
+    },
+    {
+      "ru": "ДАЛЬШЕ",
+      "en": "NEXT"
+    },
+    {
+      "ru": "Площадь",
+      "en": "Square"
+    },
+    {
+      "ru": "Дом I",
+      "en": "House I"
+    },
+    {
+      "ru": "Дом II",
+      "en": "House II"
+    },
+    {
+      "ru": "Кухня",
+      "en": "Kitchen"
+    },
+    {
+      "ru": "Мастерская",
+      "en": "Workshop"
+    },
+    {
+      "ru": "Рынок",
+      "en": "Market"
+    },
+    {
+      "ru": "ЗАВЕРШИТЬ ПОПЫТКУ",
+      "en": "END ATTEMPT"
+    },
+    {
+      "ru": "Лучшее время: {0} с",
+      "en": "Best time: {0} s"
+    },
+    {
+      "ru": "Ремесло",
+      "en": "Crafts"
+    },
+    {
+      "ru": "Архив",
+      "en": "Archive"
+    },
+    {
+      "ru": "Изготовлено изделий",
+      "en": "Products made"
+    },
+    {
+      "ru": "Выполнено заказов",
+      "en": "Orders delivered"
+    },
+    {
+      "ru": "Репутация общины",
+      "en": "Community reputation"
+    },
+    {
+      "ru": "ПАЙКИ: {0} · {1} МОН.",
+      "en": "RATIONS: {0} · {1} COINS"
+    },
+    {
+      "ru": "Завершить экспедицию?",
+      "en": "End the expedition?"
+    },
+    {
+      "ru": "Добыча останется в рюкзаке. Сюжетной награды не будет, а взятые припасы не вернутся.",
+      "en": "You keep the mined loot, but receive no story reward. Supplies will not be returned."
+    },
+    {
+      "ru": "Первая награда: {0} мон. · {1} знаков · {2} репутации",
+      "en": "First reward: {0} coins · {1} signs · {2} reputation"
+    },
+    {
+      "ru": "УРОЖАЙ {0}",
+      "en": "HARVEST {0}"
+    },
+    {
+      "ru": "ВЕРНУТЬСЯ В ДЕРЕВНЮ",
+      "en": "BACK TO THE VILLAGE"
+    },
+    {
+      "ru": "Образцы: {0} / {1}",
+      "en": "Samples: {0} / {1}"
+    },
+    {
+      "ru": "Отмеченные образцы идут общине. Остальная добыча остаётся в рюкзаке.",
+      "en": "Marked specimens go to the community. All other mined loot stays in your bag."
     }
   ]
 }

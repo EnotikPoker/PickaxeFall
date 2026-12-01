@@ -40,6 +40,9 @@ namespace PickaxeFall
             var p = game.Economy.Profile;
             Array.Clear(p.discovered, 0, p.discovered.Length); Array.Clear(p.resources, 0, p.resources.Length); Array.Clear(p.lifetimeMined, 0, p.lifetimeMined.Length);
             game.Economy.Collect(BlockKind.Stone, 2); game.Economy.TrySell(BlockKind.Stone, 2); p = game.Economy.Profile;
+            // This check also runs after the full mining suite, which may have
+            // completed today's tasks. Give this fixture its own initial state.
+            foreach(var task in p.journal.tasks){task.progress=0;task.claimed=false;}
             Press(root, "open-journal"); yield return null; yield return null;
             check(root.Q("mineral-Stone") != null && !root.Q("mineral-Stone").ClassListContains("mineral-unknown"), "sold specimen remains visible");
             check(root.Q("mineral-Diamond").ClassListContains("mineral-unknown"), "unfound mineral is a silhouette");

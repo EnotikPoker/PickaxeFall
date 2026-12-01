@@ -28,6 +28,7 @@ namespace PickaxeFall
         public bool CanMine => game.Phase == RunPhase.Mining && !game.WorldFrozen;
         public float Now=>game.Clock.Now;
         public IEnumerable<MineBlock> LoadedBlocks { get {foreach(var list in rows.Values)foreach(var block in list)if(!block.IsBroken)yield return block;} }
+        public bool IsExpeditionTarget(BlockKind kind,int row)=>!game.IsSimulation&&game.IsExpeditionTarget(kind,row);
         public void SetBalance(GameBalance config)=>balance=config;
 
         public void Initialize(GameController owner, GameBalance config)
@@ -89,12 +90,13 @@ namespace PickaxeFall
                 wall.transform.position = p; wall.size = new Vector2(1, top - bottom);
             }
         }
+        MineGenerator.Cell SampleCell(int x,int row) => game.Expedition==null ? generator.Sample(x,row) : ExpeditionWorld.Sample(VillageCatalog.Missions[game.Expedition.mission],game.Seed,x,row,game.Expedition.challenge);
         void GenerateRow(int row)
         {
             var blocks = new List<MineBlock>(balance.worldWidth);
             for (int column = 0; column < balance.worldWidth; column++)
             {
-                int x = column - balance.worldWidth / 2; var key = new Vector2Int(x, row); var cell = generator.Sample(x, row);
+                int x = column - balance.worldWidth / 2; var key = new Vector2Int(x, row); var cell = SampleCell(x, row);
                 bool modified = changes.TryGetValue(key, out var state);
                 if (modified && state.broken || !modified && !cell.exists) continue;
                 if(!modified && (cell.kind==BlockKind.Water || cell.kind==BlockKind.Lava))
@@ -114,7 +116,7 @@ namespace PickaxeFall
         {
             if(Mathf.Abs(x)>balance.worldWidth/2 || row< -2 || !rows.ContainsKey(row))return false;
             if(changes.TryGetValue(new Vector2Int(x,row),out var state))return state.broken;
-            var cell=generator.Sample(x,row);return !cell.exists || cell.kind==BlockKind.Water || cell.kind==BlockKind.Lava;
+            var cell=SampleCell(x,row);return !cell.exists || cell.kind==BlockKind.Water || cell.kind==BlockKind.Lava;
         }
         public bool PlaceObsidian(int x,int row)
         {
@@ -139,7 +141,7 @@ namespace PickaxeFall
         public bool BlocksLight(int x,int row)
         {
             if(changes.TryGetValue(new Vector2Int(x,row),out var state))return !state.broken && state.kind!=BlockKind.AmethystCluster;
-            var cell=generator.Sample(x,row);return cell.exists && cell.kind!=BlockKind.AmethystCluster && cell.kind!=BlockKind.Water && cell.kind!=BlockKind.Lava;
+            var cell=SampleCell(x,row);return cell.exists && cell.kind!=BlockKind.AmethystCluster && cell.kind!=BlockKind.Water && cell.kind!=BlockKind.Lava;
         }
         MineBlock EnsureCell(int x,int row)
         {

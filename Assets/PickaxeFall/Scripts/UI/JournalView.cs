@@ -159,6 +159,15 @@ namespace PickaxeFall
             RecordRow(card, L.T("Пройдено испытаний спавнера"), Exact(journal.trialsWon));
             RecordRow(card, L.T("Использовано приёмов"), Exact(journal.abilities));
             RecordRow(card, L.T("Получено ежедневных наград"), Exact(journal.dailyRewardsClaimed));
+            if(profile.village.started)
+            {
+                var v=profile.village;BoldText(card,L.T("ДЕРЕВНЯ"),"journal-heading");
+                int completed=0;foreach(bool done in v.missions)if(done)completed++;
+                RecordRow(card,L.T("Экспедиции"),completed+" / 24");
+                RecordRow(card,L.T("Изготовлено изделий"),Exact(v.produced));
+                RecordRow(card,L.T("Выполнено заказов"),Exact(v.ordersCompleted));
+                RecordRow(card,L.T("Репутация общины"),Exact(v.reputation));
+            }
         }
         static string Duration(long ticks) => $"{ticks / 216000}:{ticks / 3600 % 60:00}:{ticks / 60 % 60:00}";
         void RecordRow(VisualElement parent, string title, string value)

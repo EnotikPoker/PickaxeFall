@@ -53,7 +53,7 @@ namespace PickaxeFall
         public bool Paused { get; private set; }
         public bool SystemSuspended { get; private set; }
         public bool TrialOpen => World != null && World.ActiveTrial != null;
-        public bool WorldFrozen => Paused || SystemSuspended || TrialOpen || PlatformFrozen;
+        public bool WorldFrozen => expeditionSavePending || Paused || SystemSuspended || TrialOpen || PlatformFrozen;
         public float SessionSeconds => Clock.Now + Benefits.TrialSeconds;
         void RefreshTimeScale() { if(!IsSimulation)Time.timeScale=WorldFrozen?0:1; }
         internal void TrialChanged() { trialFrameDelta=0;hud?.CancelUiPresses(); RefreshTimeScale(); Notify(); SaveProgress(); }
@@ -102,7 +102,9 @@ namespace PickaxeFall
 #if PICKAXEFALL_PLAY_QA
             if(Array.Exists(Environment.GetCommandLineArgs(),a=>a=="--google-check"))TestMode="google";
 #endif
-            if(Array.Exists(Environment.GetCommandLineArgs(),a=>a=="--journal-checks"))TestMode="journal";
+            if(Array.Exists(Environment.GetCommandLineArgs(),a=>a=="--village-checks"))TestMode="village";
+            else if(Array.Exists(Environment.GetCommandLineArgs(),a=>a=="--expedition-audit"))TestMode="expedition-audit";
+            else if(Array.Exists(Environment.GetCommandLineArgs(),a=>a=="--journal-checks"))TestMode="journal";
             else if(Array.Exists(Environment.GetCommandLineArgs(),a=>a=="--localization-check"))TestMode="localization";
             else if(Array.Exists(Environment.GetCommandLineArgs(),a=>a=="--visual-checks"))TestMode="visual";
             else if(Array.Exists(Environment.GetCommandLineArgs(),a=>a=="--input-checks"))TestMode="input";
@@ -135,7 +137,7 @@ namespace PickaxeFall
                 message.AddToClassList("fatal-error"); errorDocument.rootVisualElement.Add(message); yield break;
             }
             if(Economy.Profile.resetNotice){Settings.SetTutorialSeen(false);Settings.Save();}
-            InitializeJournal();
+            InitializeJournal();InitializeVillage();
             Economy.ReserveSteps=Settings.ReserveSteps;
             Inventory = new ResourceInventory(Economy); RunUpgrades = new RunUpgrades(Economy.Profile,balance.progression);
             rouletteRandom = new System.Random(Guid.NewGuid().GetHashCode());
@@ -161,12 +163,14 @@ namespace PickaxeFall
             if(TestMode=="input")gameObject.AddComponent<RuntimeInputLightingChecks>();
             if(TestMode=="localization")gameObject.AddComponent<RuntimeLocalizationChecks>();
             if(TestMode=="journal")gameObject.AddComponent<RuntimeJournalRunner>();
+            if(TestMode=="village")gameObject.AddComponent<RuntimeVillageChecks>();
+            if(TestMode=="expedition-audit")gameObject.AddComponent<RuntimeExpeditionAudit>();
             if(TestMode=="visual")gameObject.AddComponent<RuntimeVisualChecks>();
 #if PICKAXEFALL_PLAY_QA
             if(TestMode=="google")gameObject.AddComponent<RuntimeGooglePlayChecks>();
 #endif
             if(TestMode.StartsWith("save",StringComparison.Ordinal))gameObject.AddComponent<RuntimeResumeCheck>();
-            else if (TestMode.Length > 0 && TestMode != "smoke" && TestMode != "probe" && TestMode!="input" && TestMode!="localization" && TestMode!="visual" && TestMode!="journal" && TestMode!="google" && !TestMode.StartsWith("touch",StringComparison.Ordinal)) gameObject.AddComponent<RuntimePreview>();
+            else if (TestMode.Length > 0 && TestMode != "smoke" && TestMode != "probe" && TestMode!="input" && TestMode!="localization" && TestMode!="visual" && TestMode!="journal" && TestMode!="village" && TestMode!="expedition-audit" && TestMode!="google" && !TestMode.StartsWith("touch",StringComparison.Ordinal)) gameObject.AddComponent<RuntimePreview>();
             if (Array.Exists(Environment.GetCommandLineArgs(), arg => arg == "--balance-probe" || arg == "--economy-probe")) gameObject.AddComponent<RuntimeBalanceProbe>();
 #endif
         }
@@ -190,6 +194,7 @@ namespace PickaxeFall
             StopAllCoroutines(); Time.timeScale = 1; Paused = false; Effects.Clear();
             foreach (var tool in tools) { tool.Stop(); tool.gameObject.SetActive(false); }
             UseOriginalBalance();ApplySelectedMap();World.RestoreTrials(null);Economy.Profile.run=null;
+            Expedition=null;Preparation=new();expeditionSavePending=false;
             BenchVisits.Clear(); Depth = BlocksBroken = WorkbenchesUsed = 0; Array.Clear(OreCounts, 0, OreCounts.Length);
             RunToolCount = 1; RescueUsed = false; RunUpgrades = new RunUpgrades(Economy.Profile,balance.progression);
             SelectedToolIndex = 0; Benefits.Reset(); Energy.Reset(RunUpgrades); Clock.Reset();lastMinedTime=0; hud?.CancelUiPresses();
@@ -229,7 +234,7 @@ namespace PickaxeFall
         {
             if (Phase != RunPhase.Equipped) return;
             RunUpgrades = new RunUpgrades(Economy.Profile,balance.progression); Rolls.Reset(unchecked(Seed ^ 0x6AC690C5));
-#if BALANCE_LAB || UNITY_EDITOR
+#if BALANCE_LAB || UNITY_EDITOR || DEVELOPMENT_BUILD
             if (IsSimulation) { Rolls.Forced[(int)UpgradeKind.TeamChance] = forcedTeam; Rolls.Forced[(int)UpgradeKind.LastChance] = forcedRescue; }
 #endif
             RunToolCount = forcedCount > 0 ? Mathf.Clamp(forcedCount, 1, 5) : RollEffect(UpgradeKind.TeamChance) ? RunUpgrades.TeamSize : 1;
@@ -240,7 +245,9 @@ namespace PickaxeFall
             }
             Energy.Reset(RunUpgrades); SelectTool(0);
             if(!IsSimulation&&Platform!=null&&Platform.HasAdvertising)Platform.Ads.StartRun();
-            Phase = RunPhase.Mining; World.StreamTools(tools); cameraFollow?.ResetView(); Notify();
+            Phase = RunPhase.Mining;
+            if(!CommitStartedRun()){Phase=RunPhase.Equipped;foreach(var tool in tools)tool.Stop();hud?.Toast(Economy.LastError);Notify();return;}
+            World.StreamTools(tools); cameraFollow?.ResetView(); Notify();
             if (RunToolCount > 1) hud?.Toast(L.T("УДАЧА! КИРОК В ОТРЯДЕ: ") + RunToolCount);
         }
         public bool RollEffect(UpgradeKind kind) => Rolls.Roll(kind, RunUpgrades.Chance(kind));
@@ -265,7 +272,7 @@ namespace PickaxeFall
                 if(!PlatformFrozen)AdvanceRoulette(Time.unscaledDeltaTime);
                 if(!Paused&&!SystemSuspended&&!PlatformFrozen)trialFrameDelta=Time.unscaledDeltaTime;
             }
-            TickPlatform();hud.Tick();
+            TickVillage();RetryExpeditionResult();TickPlatform();hud.Tick();
         }
 
         void LateUpdate()
@@ -279,10 +286,10 @@ namespace PickaxeFall
         public void SimulateMiningStep(Action<GameController> policy = null)
         {
             if (Phase != RunPhase.Mining || WorldFrozen) return;
-            Clock.Advance(); TickJournal(); if(!IsSimulation&&Platform!=null&&Platform.HasAdvertising)Platform.Ads.Advance(Clock.Delta);if(Clock.Now-lastMinedTime>15)Benefits.SlowMiningSeconds+=Clock.Delta; Energy.Regenerate(Clock.Delta, RunUpgrades); StepMiningWorld(); World.Liquids.Tick(); World.TickTrials(); policy?.Invoke(this);
+            Clock.Advance(); TickJournal(); if(!IsSimulation&&Platform!=null&&Platform.HasAdvertising)Platform.Ads.Advance(Clock.Delta);if(Clock.Now-lastMinedTime>15)Benefits.SlowMiningSeconds+=Clock.Delta; Energy.Regenerate(Clock.Delta*Preparation.Energy, RunUpgrades); StepMiningWorld(); World.Liquids.Tick(); World.TickTrials(); policy?.Invoke(this);
             foreach (var tool in tools) if (tool.IsAlive) tool.PhysicsTick();
             if(WorldFrozen)return;
-            Physics2D.SyncTransforms(); PhysicsScene.Simulate(Clock.Delta);
+            Physics2D.SyncTransforms(); PhysicsScene.Simulate(Clock.Delta);TickExpedition();
         }
         public void StepMiningWorld()
         {
@@ -324,6 +331,7 @@ namespace PickaxeFall
         public bool OnBlockBroken(MineBlock block, FallingPickaxe source, DamageOrigin origin)
         {
             if (Phase != RunPhase.Mining) return false;
+            RecordExpeditionBlock(block);
             Audio?.Play(GameBalance.IsWorkbench(block.Kind)?"bench":"break");
             if (GameBalance.IsWorkbench(block.Kind))
             {
@@ -350,9 +358,17 @@ namespace PickaxeFall
                     Economy.RecordMined(block.Kind);
                     int quantity = Progression.IsOre(block.Kind) && RollEffect(UpgradeKind.Fortune) ? 2 : 1;
                     if((block.Kind==BlockKind.Dirt||block.Kind==BlockKind.Sand) && origin is DamageOrigin.Physical or DamageOrigin.Dash or DamageOrigin.Plunge && RollEffect(UpgradeKind.EarthDigger)){quantity++;Benefits.BonusEarth++;}
-                    Benefits.BonusOre += Progression.IsOre(block.Kind)?quantity-1:0;GiveResource(ResourceInventory.DropKind(block.Kind),quantity,source,block.transform.position);
+                    Benefits.BonusOre += Progression.IsOre(block.Kind)?quantity-1:0;
+                    if(IsExpeditionSample(block))
+                    {
+                        // Marked specimens are a mission objective, not a way to
+                        // farm rare ore with a guaranteed free diamond pickaxe.
+                        var mission=VillageCatalog.Missions[Expedition.mission];
+                        Expedition.progress=Math.Min(mission.target,Expedition.progress+quantity-1);
+                    }
+                    else GiveResource(ResourceInventory.DropKind(block.Kind),quantity,source,block.transform.position);
                 }
-                else if(block.Kind==BlockKind.Chest || block.Kind==BlockKind.MinecartChest)AwardChest(block.Column,block.Row,source);
+                else if(!IsExpedition && (block.Kind==BlockKind.Chest || block.Kind==BlockKind.MinecartChest))AwardChest(block.Column,block.Row,source);
                 Effects.Impact(block.transform.position, block.BaseColor, 7);
             }
             bool tnt = (origin == DamageOrigin.Physical || origin == DamageOrigin.Dash || origin == DamageOrigin.Plunge) && source != null && Progression.IsOre(block.Kind) && RollEffect(UpgradeKind.TntFind);
@@ -381,7 +397,15 @@ namespace PickaxeFall
         public void FinishRun()
         {
             if (Phase != RunPhase.Mining) return;
+            StepMiningWorld();UpdateExpeditionOutcome();
             if (IsSimulation) { StepMiningWorld(); Phase = RunPhase.Finished; foreach (var tool in tools) tool.Stop(); return; }
+            if(!SettleExpedition())
+            {
+                expeditionSavePending=true;expeditionRetryAt=Time.unscaledTime+3;
+                Paused=true;RefreshTimeScale();
+                hud?.Toast(L.T("Не удалось сохранить результат. Повторим сохранение."));Notify();return;
+            }
+            expeditionSavePending=false;
             foreach (var tool in tools)
             {
                 if (tool.IsAlive) { Depth = Mathf.Max(Depth, Mathf.FloorToInt(-tool.transform.position.y)); tool.BreakApart(); }
@@ -390,7 +414,7 @@ namespace PickaxeFall
             hud.CancelUiPresses();
             Phase = RunPhase.Breaking; Paused = false; RefreshTimeScale();
             if(Platform!=null&&Platform.HasAdvertising)Platform.Ads.Finish(PotentialSaleValue);
-            Economy.Profile.mapRecords[(int)CurrentMap]=Mathf.Max(BestDepth,Depth);if(CurrentMap==MapId.Mine)Economy.Profile.bestDepth=Economy.Profile.mapRecords[0]; SaveProgress();
+            if(!IsExpedition){Economy.Profile.mapRecords[(int)CurrentMap]=Mathf.Max(BestDepth,Depth);if(CurrentMap==MapId.Mine)Economy.Profile.bestDepth=Economy.Profile.mapRecords[0];} SaveProgress();
             Notify(); StartCoroutine(FinishAnimation());
         }
         IEnumerator FinishAnimation() { yield return new WaitForSeconds(0.85f); Phase = RunPhase.Finished; SaveProgress();Notify(); }
@@ -420,14 +444,14 @@ namespace PickaxeFall
         }
         public void TogglePause()
         {
-            if (Phase != RunPhase.Mining || PlatformFrozen) return;
+            if (Phase != RunPhase.Mining || PlatformFrozen || expeditionSavePending) return;
             hud?.CancelUiPresses(); Paused = !Paused; RefreshTimeScale(); Notify();
             if(Paused)SaveProgress();
         }
         public bool SelectHubTab(HubTab tab) { if (!CanTrade) return false; hud.SelectTab(tab); return true; }
         bool SaveProgress()
         {
-            if (IsSimulation || !initialized) return false;
+            if (IsSimulation || !initialized || expeditionSavePending) return false;
             try { Economy.Profile.run=Phase==RunPhase.Mining?CaptureRun():null;Economy.Save(); Settings?.Save(); dirty = false;nextWebSave=0; nextSave = Time.unscaledTime + 5; return true; }
             catch (Exception e) { Debug.LogWarning("Save failed: " + e.Message); hud?.Toast(L.T("НЕ УДАЛОСЬ СОХРАНИТЬ ПРОГРЕСС")); nextSave = Time.unscaledTime + 10;nextWebSave=nextSave; return false; }
         }
@@ -456,7 +480,7 @@ namespace PickaxeFall
             Phase = RunPhase.Equipped; StartDrop(count);
         }
 #endif
-#if BALANCE_LAB || UNITY_EDITOR
+#if BALANCE_LAB || UNITY_EDITOR || DEVELOPMENT_BUILD
         int forcedTeam = -1, forcedRescue = -1;
         public void InitializeSimulation(GameBalance config)
         {

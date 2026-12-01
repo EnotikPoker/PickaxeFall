@@ -55,13 +55,13 @@ namespace PickaxeFall
             if(game.Economy.Profile.goalKind==GoalKind.Upgrade){var key=ProfileRules.Key(game.Economy.Profile.goalIndex);int first=game.Economy.Profile.Level(key)+1;int last=game.Economy.ReserveSteps==0?Progression.MaxLevel(key.Kind):Math.Min(Progression.MaxLevel(key.Kind),first+game.Economy.ReserveSteps-1);bagGoal.text= L.T(Progression.Title(key.Kind)+(key.Kind<=UpgradeKind.Durability?" · "+L.T(game.ShopBalance.pickaxes[key.Tier].title):"")+L.T(" · запас на ур. ")+first+"–"+last);}
             foreach(int n in new[]{1,3,5,0})root.Q<Button>("reserve-"+n)?.EnableInClassList("active",n==game.Economy.ReserveSteps);
             bagGoalResources.Clear();
-            if(game.Economy.Profile.goalKind!=GoalKind.None){
-                var target=game.Economy.ReservationCost();
-                if(target.Coins>0)bagGoal.text+=L.T("\nНа покупки: ")+Exact(target.Coins)+L.T(" монет");
-                foreach(var material in ResourceInventory.Materials)if(target.Resources[(int)material]>0)RecipeLine(bagGoalResources,material,game.Inventory[material],target.Resources[(int)material]);
+            if(game.Economy.HasTradeGoal){
+                var target=game.Economy.VillageReservation();
+                if(target.coins>0)bagGoal.text+=L.T("\nНа покупки: ")+Exact(target.coins)+L.T(" монет");
+                foreach(var material in ResourceInventory.Materials)if(target.raw[(int)material]>0)RecipeLine(bagGoalResources,material,game.Inventory[material],target.raw[(int)material]);
             }
             long surplus=0;try{game.Economy.SurplusQuote(out surplus);checked{_=game.Wallet+surplus;}}catch(OverflowException){surplus=0;}
-            bool hasGoal=game.Economy.Profile.goalKind!=GoalKind.None;
+            bool hasGoal=game.Economy.HasTradeGoal;
             sellSurplus.SetEnabled(hasGoal&&surplus>0&&game.CanTrade);
             sellSurplus.text= L.T(!hasGoal?L.T("ВЫБЕРИ ЦЕЛЬ ДЛЯ ПРОДАЖИ"):surplus>0?L.T("ПРОДАТЬ ЛИШНЕЕ · ")+Short(surplus)+L.T(" МОН."):L.T("ЛИШНИХ РЕСУРСОВ НЕТ"));
         }

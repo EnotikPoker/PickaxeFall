@@ -61,6 +61,7 @@ namespace PickaxeFall
         }
         public bool TryUnlock(AbilityKind kind)
         {
+            AdvanceVillage();
             if(!CanUnlock(kind,out string reason)){LastError=reason;return false;}
             var next=Profile.Copy();var cost=Progression.AbilityCost(kind,Config);next.coins-=cost.Coins;
             foreach(var material in ResourceInventory.Materials)next.resources[(int)material]-=cost.Resources[(int)material];
@@ -70,6 +71,7 @@ namespace PickaxeFall
         }
         public bool TryBuy(UpgradeKey key)
         {
+            AdvanceVillage();
             if (!CanBuy(key, out string reason)) { LastError = reason; return false; }
             var next = Profile.Copy(); var cost = Progression.Cost(key, next.Level(key) + 1,Config);
             next.coins -= cost.Coins;
@@ -80,6 +82,7 @@ namespace PickaxeFall
         }
         public bool TrySell(BlockKind kind, long quantity)
         {
+            AdvanceVillage();
             if (!ResourceInventory.IsResource(kind) || quantity < 1 || quantity > Profile.resources[(int)kind])
             { LastError = L.T("Укажи целое количество от 1 до имеющегося."); return false; }
             RefreshDailyTasks();
@@ -101,6 +104,7 @@ namespace PickaxeFall
         }
         public bool TrySellAll()
         {
+            AdvanceVillage();
             RefreshDailyTasks();
             var next = Profile.Copy();
             try { long value = InventoryValue(); if (value == 0) { LastError = L.T("Рюкзак пуст."); return false; } next.coins = checked(next.coins + value); RecordSale(next, value); }

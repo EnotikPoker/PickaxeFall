@@ -64,6 +64,7 @@ namespace PickaxeFall
         }
         public bool TryLevelUp()
         {
+            AdvanceVillage();
             if(!CanLevelUp(out string reason)){LastError=reason;return false;}
             var next=Profile.Copy();next.coins-=ProfileRules.LevelCoins[next.profileLevel-1];next.profileLevel++;return Commit(next);
         }
@@ -78,8 +79,9 @@ namespace PickaxeFall
         }
         public bool TrySetGoal(GoalKind kind,int index=0)
         {
+            AdvanceVillage();
             if(!ProfileRules.ValidGoal(kind,index)){LastError=L.T("Некорректная цель");return false;}
-            var next=Profile.Copy();next.goalKind=kind;next.goalIndex=index;AdvanceGoal(next);return Commit(next);
+            var next=Profile.Copy();next.goalKind=kind;next.goalIndex=index;if(kind==GoalKind.None){next.village.goalBuilding=-1;next.village.goalRecipe=-1;}AdvanceGoal(next);return Commit(next);
         }
         static void AdvanceGoal(PlayerProfile p)
         {
@@ -99,7 +101,7 @@ namespace PickaxeFall
         }
         public string GoalTitle=>Profile.goalKind switch{
             GoalKind.Upgrade=>Progression.Title(ProfileRules.Key(Profile.goalIndex).Kind)+(Profile.goalIndex<10?" · "+new[]{L.T("дерево"),L.T("камень"),L.T("золото"),L.T("железо"),L.T("алмаз")}[ProfileRules.Key(Profile.goalIndex).Tier]:"")+L.T(" · ур. ")+(Profile.Level(ProfileRules.Key(Profile.goalIndex))+1),
-            GoalKind.Ability=>Profile.goalIndex==0?L.T("Покупка рывка"):L.T("Покупка пробоя"),GoalKind.Bridge=>L.T("Мост в пустыню"),GoalKind.Portal=>L.T("Портал в ад"),_=>L.T("Цель не выбрана")};
+            GoalKind.Ability=>Profile.goalIndex==0?L.T("Покупка рывка"):L.T("Покупка пробоя"),GoalKind.Bridge=>L.T("Мост в пустыню"),GoalKind.Portal=>L.T("Портал в ад"),_=>VillageGoalTitle};
         public int ReserveSteps {get;set;}=3;
         public UpgradeCost ReservationCost()
         {
@@ -109,16 +111,17 @@ namespace PickaxeFall
             checked {for(int n=first;n<=last;n++){var cost=Progression.Cost(key,n,Config);total.Coins+=cost.Coins;for(int i=0;i<total.Resources.Length;i++)total.Resources[i]+=cost.Resources[i];}}
             return total;
         }
-        public long Reserved(BlockKind kind)=>Math.Min(Profile.resources[(int)kind],ReservationCost().Resources[(int)kind]);
+        public long Reserved(BlockKind kind)=>Math.Min(Profile.resources[(int)kind],VillageReservation().raw[(int)kind]);
         public long[] SurplusQuote(out long value)
         {
-            value=0;var quantities=new long[ResourceInventory.SlotCount];var cost=ReservationCost();
-            foreach(var kind in ResourceInventory.Materials){int i=(int)kind;quantities[i]=Math.Max(0,Profile.resources[i]-cost.Resources[i]);value=checked(value+checked(quantities[i]*Config.sellPrices[i]));}
+            value=0;var quantities=new long[ResourceInventory.SlotCount];var cost=VillageReservation();
+            foreach(var kind in ResourceInventory.Materials){int i=(int)kind;quantities[i]=Math.Max(0,Profile.resources[i]-cost.raw[i]);value=checked(value+checked(quantities[i]*Config.sellPrices[i]));}
             return quantities;
         }
         public bool TrySellSurplus()
         {
-            if(Profile.goalKind==GoalKind.None){LastError=L.T("Сначала выбери цель.");return false;}
+            AdvanceVillage();
+            if(!HasTradeGoal){LastError=L.T("Сначала выбери цель.");return false;}
             try{
                 var amounts=SurplusQuote(out long value);if(value==0){LastError=L.T("Лишних ресурсов пока нет.");return false;}
                 RefreshDailyTasks();
