@@ -69,8 +69,8 @@ namespace PickaxeFall.Editor
             {
                 string text = JsonUtility.ToJson(legacy), path = Path.Combine(dir, "profile-v2.json"); File.WriteAllText(path, text);
                 var migrated = new ProfileStore(dir).Load();
-                Check(migrated.version == 10 && migrated.coins == 987 && migrated.bestDepth == 73 && migrated.resources[(int)BlockKind.Quartz] == 25 && migrated.lifetimeMined[(int)BlockKind.Stone] == 456 && migrated.journal.completedRuns == 0, "v8 migration preserves progress without inventing history");
-                Check(File.ReadAllText(path + ".pre-v10.bak") == text, "migration retains exact backup");
+                Check(migrated.version == 11 && migrated.coins == 987 && migrated.bestDepth == 73 && migrated.resources[(int)BlockKind.Quartz] == 25 && migrated.lifetimeMined[(int)BlockKind.Stone] == 456 && migrated.journal.completedRuns == 0, "v8 migration preserves progress without inventing history");
+                Check(File.ReadAllText(path + ".pre-v11.bak") == text, "migration retains exact backup");
             }
             finally { Directory.Delete(dir, true); }
             Debug.Log("PICKAXEFALL_JOURNAL_DATA_OK: " + checks + " checks; daily rotation, transactions, clock rollback, migration, catalog and sales.");

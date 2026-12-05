@@ -38,7 +38,7 @@ native=[]
 with zipfile.ZipFile(artifact) as z:
     content=[z.read(x) for x in z.namelist() if x.endswith(('.so','.dat','.dex','.assets'))]
     if not a.qa:
-        checks['noQaOrDev']=not any(marker in v for v in content for marker in [b'RuntimeGooglePlayChecks',b'PICKAXEFALL_GOOGLE_RUNTIME_OK',b'qa-receipts',b'DeveloperAuth',b'RuntimeSmokeTest',b'RuntimeVillageChecks',b'RuntimeVillageResume',b'RuntimeExpeditionAudit',b'BeginExpeditionSimulation'])
+        checks['noQaOrDev']=not any(marker in v for v in content for marker in [b'RuntimeGooglePlayChecks',b'PICKAXEFALL_GOOGLE_RUNTIME_OK',b'qa-receipts',b'DeveloperAuth',b'RuntimeSmokeTest',b'RuntimeVillageChecks',b'RuntimeVillageResume',b'RuntimeExpeditionAudit',b'BeginExpeditionSimulation',b'RuntimeRework091',b'ReworkExpeditionPhysics',b'PICKAXEFALL_REWORK091_OK'])
     for name in z.namelist():
         if not name.endswith('.so'):continue
         data=z.read(name);assert data[:5]==b'\x7fELF\x02',(name,'expected 64-bit ELF')

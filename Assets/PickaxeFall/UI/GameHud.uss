@@ -392,3 +392,86 @@ Label { white-space: normal; flex-shrink: 0; }
 .village-resident-portrait { width: 90px; height: 120px; -unity-background-scale-mode: scale-to-fit; }
 .village-preparation-shortcut { min-height: 68px; font-size: 27px; margin-top: 8px; }
 .tabs .tab { min-width: 0; flex-basis: 0; font-size: 29px; }
+
+/* 0.9.1: lighter hierarchy and full-scene village. */
+.stone-button { border-top-width: 3px; border-left-width: 3px; border-right-width: 3px; border-bottom-width: 5px; padding: 14px 18px; }
+.safe { padding: 12px 18px; }
+.brand { font-size: 34px; }
+.small-button { height: 82px; min-width: 100px; font-size: 29px; }
+.settings-button { min-width: 85px; width: 85px; font-size: 45px; }
+.stats-row { background-color: rgba(25,34,32,.8); padding: 0; }
+.stat { flex-direction: row; align-items: center; padding: 5px 12px; background-color: rgba(35,45,41,.85); border-width: 0; }
+.stat-title { display: none; }
+.stat-value { font-size: 35px; color: rgb(255,249,224); }
+.coin-icon { width: 40px; height: 40px; margin-right: 10px; }
+.scene-info { padding: 8px 12px; }
+.map-heading-button { flex-direction: row; align-items: center; background-color: rgba(0,0,0,0); border-width: 0; padding: 0; flex-grow: 1; }
+.inline-icon { width: 34px; height: 34px; margin-right: 10px; }
+.micro { font-size: 27px; }
+.mine-window { flex-grow: 0; margin-top: auto; padding: 0; background-color: rgba(0,0,0,0); }
+.mine-panel { padding: 16px; border-width: 3px; }
+.mine-panel .title { font-size: 32px; margin-bottom: 5px; }
+.mine-panel .description, .mine-panel .footnote { display: none; }
+.mine-panel .roulette { height: 96px; margin-bottom: 8px; }
+.mine-panel .slot-icon { width: 100px; height: 100px; }
+.mine-panel .slot-odds { font-size: 25px; }
+.mine-panel .hero { margin-bottom: 8px; }
+.mine-panel .hero-icon { width: 90px; height: 90px; margin-right: 16px; }
+.mine-panel .hero-name { font-size: 30px; }
+.mine-panel .hero-detail { font-size: 26px; margin-top: 3px; }
+.mine-panel .primary { min-height: 128px; font-size: 40px; }
+.village-preparation-shortcut { min-height: 58px; font-size: 24px; margin-top: 5px; }
+.tabs { margin-top: 8px; }
+.tabs .tab { height: 132px; min-height: 132px; font-size: 26px; justify-content: flex-end; padding-top: 76px; }
+.nav-icon { position: absolute; top: 10px; left: 34%; width: 64px; height: 64px; }
+.running-screen .brand { display: none; }
+.running-screen .brand-row { position: absolute; top: 4px; right: 4px; }
+.running-screen .stats-row { margin-right: 115px; }
+.mining-panel { padding: 8px 12px; border-width: 3px; }
+.tool-status-icon { width: 62px; height: 62px; }
+.tool-health { font-size: 28px; }
+.energy-panel { padding: 5px; }
+.energy-label { font-size: 28px; }
+.ability-help { font-size: 23px; }
+.hub-window { border-width: 0; }
+.village-screen .safe { padding: 0; }
+.village-screen .header { padding: 12px 18px 0; background-color: rgba(32,48,37,.9); }
+.village-screen .hub-window { margin: 0; padding: 0; background-color: rgba(0,0,0,0); }
+.village-screen .tabs { margin: 0; padding: 8px 12px; background-color: rgba(32,48,37,.9); }
+.village-page { position: relative; }
+.village-top { padding: 12px 18px; background-color: rgba(32,48,37,.9); }
+.village-heading { font-size: 29px; color: rgb(246,242,219); }
+.village-summary { font-size: 24px; margin: 6px 0; }
+.village-notice { font-size: 24px; margin: 4px 0; }
+.village-small { min-height: 64px; font-size: 26px; padding: 8px; }
+.village-map { min-height: 0; background-color: rgba(0,0,0,0); }
+.map-reset { position: absolute; bottom: 15px; right: 15px; font-size: 23px; min-height: 60px; }
+.village-world-badge { position: absolute; width: 140px; color: white; font-size: 26px; -unity-text-align: middle-center; background-color: rgba(24,38,27,.85); padding: 5px; }
+.scene-fade { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgb(31,46,36); justify-content: center; align-items: center; }
+.transition-label { font-size: 36px; color: white; }
+.modal-overlay, .pause-overlay { padding: 24px 18px; }
+.modal-card { padding: 20px; border-width: 3px; }
+.title { font-size: 38px; margin-bottom: 12px; }
+.description { font-size: 30px; margin-bottom: 12px; }
+.footnote { font-size: 26px; margin-top: 10px; }
+.compact-button { min-height: 78px; font-size: 30px; margin-top: 8px; }
+.village-detail-art { width: 170px; height: 185px; }
+.village-dialog .primary { min-height: 112px; font-size: 36px; }
+.village-detail-tabs { flex-direction: row; margin-bottom: 14px; }
+.village-status { padding: 14px; background-color: rgb(67,82,63); color: rgb(255,250,224); font-size: 30px; margin: 12px 0; }
+.village-recipe-row, .village-order, .village-resident-row { padding: 14px; margin: 8px 0; border-left-width: 3px; }
+.production-progress { height: 16px; background-color: rgb(66,78,59); margin-bottom: 12px; }
+.production-progress-fill { height: 16px; background-color: rgb(107,157,86); }
+.settings-icon { width: 42px; height: 42px; align-self: center; }
+.building-summary { flex-direction: row; align-items: center; }
+.building-summary .description { flex-shrink: 1; margin-left: 12px; }
+.unity-popup-field { font-size: 30px; min-height: 78px; margin-bottom: 12px; }
+.unity-integer-field, .unity-long-field { font-size: 30px; min-height: 72px; }
+.supply-shortcut { -unity-text-align: middle-left; }
+.supply-slots { position: absolute; right: 12px; top: 5px; flex-direction: row; }
+.supply-slot { width: 43px; height: 43px; margin-left: 8px; background-color: rgb(77,88,68); border-width: 1px; border-color: rgb(197,207,181); -unity-background-scale-mode: scale-to-fit; }
+
+.mine-panel .roulette { height: 166px; min-height: 166px; margin-top: 12px; margin-bottom: 16px; }
+.mine-panel .slot-odds { font-size: 32px; }
+.village-preparation-shortcut { min-height: 84px; font-size: 28px; }
+.supply-slots { top: 14px; }

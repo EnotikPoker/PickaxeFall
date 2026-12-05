@@ -326,5 +326,61 @@
     "license": "CC0-1.0",
     "source": "Tools/GenerateInterfaceAudio.py",
     "sha256": "9743fdd8948cd32bff1465ba09070be70df4b7ad287f1fe1908fe2968c37e5d0"
+  },
+  {
+    "file": "Assets/PickaxeFall/Resources/Audio/Music/Village.wav",
+    "author": "PickaxeFall",
+    "license": "CC0-1.0",
+    "source": "Tools/GenerateVillageAudio.py",
+    "sha256": "da4fc301f5cf1832ffd148f923754904ca7fd5c9f3b83813fcf496eec2727d42"
+  },
+  {
+    "file": "Assets/PickaxeFall/Resources/Audio/Sfx/village-ambience/nature.wav",
+    "author": "PickaxeFall",
+    "license": "CC0-1.0",
+    "source": "Tools/GenerateVillageAudio.py",
+    "sha256": "49b421894c901a6145979e87f8f4f3af9c879e74e7ab81c16d3518b78e634244"
+  },
+  {
+    "file": "Assets/PickaxeFall/Resources/Audio/Sfx/village-tap/village-tap.wav",
+    "author": "PickaxeFall",
+    "license": "CC0-1.0",
+    "source": "Tools/GenerateVillageAudio.py",
+    "sha256": "47e58362de1149319d412b0f620d1d7d9c80ec3b135544346fde18d11b76df76"
+  },
+  {
+    "file": "Assets/PickaxeFall/Resources/Audio/Sfx/village-build/village-build.wav",
+    "author": "PickaxeFall",
+    "license": "CC0-1.0",
+    "source": "Tools/GenerateVillageAudio.py",
+    "sha256": "7569112f92bb2017f59f97dc2bc8b74421f06439c35b1f259df3f80ff8ff85a0"
+  },
+  {
+    "file": "Assets/PickaxeFall/Resources/Audio/Sfx/village-complete/village-complete.wav",
+    "author": "PickaxeFall",
+    "license": "CC0-1.0",
+    "source": "Tools/GenerateVillageAudio.py",
+    "sha256": "c170d597ad68370ddc710683a795bfb1e0c8d57527d5cddd905ad41f1075d04e"
+  },
+  {
+    "file": "Assets/PickaxeFall/Resources/Audio/Sfx/village-upgrade/village-upgrade.wav",
+    "author": "PickaxeFall",
+    "license": "CC0-1.0",
+    "source": "Tools/GenerateVillageAudio.py",
+    "sha256": "ed74c1056f43413faba6d49d7e89fe53b8dd53a0dacd52a04d4f5b00f8e45c70"
+  },
+  {
+    "file": "Assets/PickaxeFall/Resources/Audio/Sfx/village-worker/village-worker.wav",
+    "author": "PickaxeFall",
+    "license": "CC0-1.0",
+    "source": "Tools/GenerateVillageAudio.py",
+    "sha256": "75f086e2650e5842f5ea5292907d36801cee110fea286ff5238cab88b6a8eb24"
+  },
+  {
+    "file": "Assets/PickaxeFall/Resources/Audio/Sfx/village-harvest/village-harvest.wav",
+    "author": "PickaxeFall",
+    "license": "CC0-1.0",
+    "source": "Tools/GenerateVillageAudio.py",
+    "sha256": "80d72c74fe3349a19fbd227ff4205da48c0a99252554b8a3bd25f8b918ec2ef2"
   }
 ]

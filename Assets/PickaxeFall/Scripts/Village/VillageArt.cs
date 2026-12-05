@@ -72,21 +72,26 @@ namespace PickaxeFall
                 c.Box(34,27,12,16,dark);c.Box(79,45,18,8,stone);c.Polygon(roof,P(22,67),P(48,88),P(63,71),P(51,61));
                 c.Box(54,27,6,25,edge);return c.Finish();
             }
-            int top=level==3?99:85;
-            c.Polygon(edge,P(19,36),P(63,18),P(107,36),P(107,top),P(63,top+15),P(19,top));
-            c.Polygon(stone,P(22,38),P(62,22),P(62,top+10),P(22,top-3));
-            c.Polygon(dark,P(65,22),P(104,38),P(104,top-3),P(65,top+10));
-            for(int y=44;y<top-4;y+=12){c.Box(23,y,38,2,new Color32(136,123,94,255));c.Box(66,y,36,2,new Color32(83,81,63,255));}
-            c.Polygon(edge,P(11,top),P(62,top+36),P(117,top+7),P(106,top-3),P(63,top+19),P(19,top-10));
-            c.Polygon(roof,P(14,top+1),P(62,top+32),P(64,top+17),P(21,top-6));
-            c.Polygon(new Color32((byte)(roof.r*.72f),(byte)(roof.g*.72f),(byte)(roof.b*.72f),255),P(65,top+17),P(62,top+32),P(113,top+7),P(105,top+1));
-            for(int n=0;n<4;n++)c.Polygon(new Color32(198,155,102,100),P(21+n*9,top-4+n*6),P(28+n*9,top+n*6),P(29+n*9,top+3+n*6),P(22+n*9,top-1+n*6));
-            c.Box(35,30,14,30,edge);c.Box(38,31,9,25,wood);c.Box(44,41,2,2,new Color32(233,194,103,255));
-            c.Box(77,53,14,17,edge);c.Box(80,56,8,11,new Color32(232,197,116,255));c.Box(83,56,2,11,wood);
-            if(id==8||id==5){c.Box(85,top+6,11,25,edge);c.Box(88,top+9,7,24,dark);}
-            if(id==10){c.Box(15,48,45,5,wood);c.Box(21,37,4,14,wood);c.Box(49,28,4,20,wood);c.Box(24,52,26,12,new Color32(183,70,64,255));}
+            int top=level==3?96:82;
+            // Walls and roof share the same four eaves; the front corner is lower,
+            // not higher, than the side corners in this isometric projection.
+            c.Polygon(edge,P(19,36),P(64,17),P(109,36),P(109,top),P(64,top+18),P(19,top));
+            c.Polygon(stone,P(22,37),P(63,20),P(63,top-18),P(22,top-1));
+            c.Polygon(dark,P(65,20),P(106,37),P(106,top-1),P(65,top-18));
+            for(int y=44;y<top-12;y+=12){c.Box(24,y,32,1,new Color32(136,123,94,255));c.Box(74,y,29,1,new Color32(83,81,63,255));}
+            c.Polygon(edge,P(12,top),P(64,top+39),P(116,top),P(64,top-24));
+            c.Polygon(roof,P(16,top),P(63,top+34),P(63,top-19));
+            c.Polygon(new Color32((byte)(roof.r*.72f),(byte)(roof.g*.72f),(byte)(roof.b*.72f),255),P(65,top+34),P(112,top),P(65,top-19));
+            c.Box(35,32,14,24,edge);c.Box(38,33,9,20,wood);c.Box(44,40,2,2,new Color32(233,194,103,255));
+            c.Box(81,43,14,17,edge);c.Box(84,46,8,11,new Color32(232,197,116,255));c.Box(87,46,2,11,wood);
+            if(id==8||id==5){c.Box(86,top+4,11,22,edge);c.Box(89,top+6,7,21,dark);}
+            if(id==10){c.Box(15,48,45,5,wood);c.Box(21,27,4,22,wood);c.Box(49,27,4,22,wood);c.Box(24,52,26,12,new Color32(183,70,64,255));}
+            if(id==4){c.Box(82,20,19,12,wood);c.Box(82,24,19,2,edge);}
+            if(id==6){c.Box(15,22,16,5,wood);c.Box(16,27,16,5,wood);}
+            if(id==7){c.Box(85,22,18,8,stone);c.Box(91,30,17,8,stone);}
+            if(id==9){c.Box(15,30,17,5,wood);c.Box(20,25,4,10,dark);}
+            if(id==11){c.Box(63,top+32,3,14,wood);c.Box(66,top+37,13,6,new Color32(91,146,155,255));}
             if(level>=2){c.Box(23,39,8,3,new Color32(111,147,68,255));c.Box(29,42,3,4,new Color32(218,154,97,255));}
-            if(level>=3){c.Box(24,top+2,4,24,wood);c.Box(28,top+13,15,10,new Color32(211,180,85,255));}
             return c.Finish();
         }
         static Sprite DrawGood(int id)

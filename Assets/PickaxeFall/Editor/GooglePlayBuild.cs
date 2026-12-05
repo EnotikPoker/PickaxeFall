@@ -44,7 +44,7 @@ namespace PickaxeFall.Editor
                 EditorUserBuildSettings.buildAppBundle=bundle;
                 GooglePlayReleaseChecks.Validate();
                 string output="Builds/GooglePlay/PickaxeFall-"+GameVersion.Name+(qa?"-QA":production?"":"-Test")+(bundle?".aab":".apk");Directory.CreateDirectory(Path.GetDirectoryName(output));
-                var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{ProjectTools.ScenePath},target=BuildTarget.Android,locationPathName=output,options=qa?BuildOptions.Development:BuildOptions.None,extraScriptingDefines=qa?new[]{"PICKAXEFALL_GOOGLE_PLAY","PICKAXEFALL_PLAY_QA"}:new[]{"PICKAXEFALL_GOOGLE_PLAY"}});
+                var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=ProjectTools.PlayerScenes,target=BuildTarget.Android,locationPathName=output,options=qa?BuildOptions.Development:BuildOptions.None,extraScriptingDefines=qa?new[]{"PICKAXEFALL_GOOGLE_PLAY","PICKAXEFALL_PLAY_QA"}:new[]{"PICKAXEFALL_GOOGLE_PLAY"}});
                 if(result.summary.result!=BuildResult.Succeeded)throw new InvalidOperationException("Play build failed: "+result.summary.result);
                 Debug.Log("PICKAXEFALL_GOOGLE_BUILD_OK: "+output+"; seconds="+result.summary.totalTime.TotalSeconds);
             }

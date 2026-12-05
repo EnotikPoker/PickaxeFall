@@ -20,8 +20,13 @@ namespace PickaxeFall
             if(VillageTime!=null)VillageSimulation.Advance(next,VillageTime(),VillageReservation());
             string error=operation(next);
             if(error!=null){LastError=L.T(error);return false;}
+            var guide=next.village;
+            if(guide.guideStep==0&&guide.buildings[1].level>0)guide.guideStep=1;
+            if(guide.guideStep==1&&guide.buildings[3].level>0)guide.guideStep=2;
+            if(guide.guideStep==2&&guide.buildings[3].recipe>=0&&guide.residents.Any(r=>r.recruited&&r.workplace==3))guide.guideStep=3;
             return Commit(next);
         }
+        public bool TryVillageGuide(bool repeat)=>VillageTransaction(p=>{p.village.guideStep=repeat?0:5;return null;});
         public bool TryStartVillage()=>VillageTransaction(p=>{
             var v=p.village;if(v.started)return "Поселение уже открыто.";
             v.started=true;v.processedAt=Math.Max(0,VillageTime?.Invoke()??DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
@@ -59,13 +64,23 @@ namespace PickaxeFall
             if((int)VillageCatalog.Recipes[recipe].building!=building||!VillageCatalog.RecipeAvailable(p,recipe))return "Рецепт пока недоступен.";
             var b=p.village.buildings[building];b.recipe=recipe;b.target=target;return null;
         });
+        public bool TryConfigureVillage(int building,int recipe,int resident,int target)=>VillageTransaction(p=>{
+            var v=p.village;
+            if(building<0||building>=12||recipe<0||recipe>=VillageCatalog.Recipes.Length||target<1||target>10000||resident<0||resident>=8)return "Некорректное поручение.";
+            if((int)VillageCatalog.Recipes[recipe].building!=building||!VillageCatalog.RecipeAvailable(p,recipe))return "Рецепт пока недоступен.";
+            if(!v.residents[resident].recruited)return "Сначала пригласи жителя.";
+            int[] workers=Enumerable.Range(0,8).Where(i=>v.residents[i].recruited&&v.residents[i].workplace==building).ToArray();
+            if(!workers.Contains(resident)&&workers.Length>=VillageCatalog.Workplaces(v,building))
+                v.residents[workers[0]].workplace=-1;
+            v.residents[resident].workplace=building;v.buildings[building].recipe=recipe;v.buildings[building].target=target;return null;
+        });
         public bool TryCollectHarvest()=>VillageTransaction(p=>{
             var v=p.village;long count=Math.Min(v.harvest,Math.Max(0,VillageCatalog.StorageCapacity(v)-v.goods[0]));
-            if(count<=0)return "Урожай пока не готов или склад полон.";v.harvest-=count;v.goods[0]+=count;return null;
+            if(count<=0)return "Урожай пока не готов или склад полон.";v.harvest-=count;v.goods[0]+=count;if(v.guideStep==3)v.guideStep=4;return null;
         });
         public bool TryFillPantry()=>VillageTransaction(p=>{
             var v=p.village;long count=Math.Min(v.goods[0],Math.Max(0,VillageCatalog.PantryCapacity(v)-v.pantry));
-            if(count<=0)return "Нет продуктов или кладовая уже полна.";v.goods[0]-=count;v.pantry+=count;return null;
+            if(count<=0)return "Нет продуктов или кладовая уже полна.";v.goods[0]-=count;v.pantry+=count;if(v.guideStep==4)v.guideStep=5;return null;
         });
         public bool TryBuyEmergencyFood()=>VillageTransaction(p=>{
             var v=p.village;long count=Math.Min(4,Math.Max(0,VillageCatalog.PantryCapacity(v)-v.pantry));

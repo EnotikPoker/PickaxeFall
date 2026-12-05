@@ -3655,6 +3655,354 @@
     {
       "ru": "Отмеченные образцы идут общине. Остальная добыча остаётся в рюкзаке.",
       "en": "Marked specimens go to the community. All other mined loot stays in your bag."
+    },
+    {
+      "ru": "Открываем деревню…",
+      "en": "Opening village…"
+    },
+    {
+      "ru": "Не удалось открыть деревню. Попробуй ещё раз.",
+      "en": "Could not open the village. Try again."
+    },
+    {
+      "ru": "КОЛЛЕКЦИЯ И ЗАДАНИЯ",
+      "en": "COLLECTION & QUESTS"
+    },
+    {
+      "ru": "УЛУЧШЕНИЯ",
+      "en": "UPGRADES"
+    },
+    {
+      "ru": "ПРИПАСЫ · 2 СЛОТА",
+      "en": "SUPPLIES · 2 SLOTS"
+    },
+    {
+      "ru": "СЛЕДУЮЩИЙ ШАГ",
+      "en": "NEXT STEP"
+    },
+    {
+      "ru": "СКЛАД ИЗДЕЛИЙ",
+      "en": "GOODS STORAGE"
+    },
+    {
+      "ru": "ЕДА И КЛАДОВАЯ",
+      "en": "FOOD & PANTRY"
+    },
+    {
+      "ru": "Репутация {0} · Знаки {1} · Еда {2}/{3} · Жители {4}/{5}",
+      "en": "Reputation {0} · Tokens {1} · Food {2}/{3} · Villagers {4}/{5}"
+    },
+    {
+      "ru": "Первые шаги в деревне",
+      "en": "First steps in the village"
+    },
+    {
+      "ru": "Шаг {0} из 5",
+      "en": "Step {0} of 5"
+    },
+    {
+      "ru": "Восстанови дом у колодца.",
+      "en": "Restore the house by the well."
+    },
+    {
+      "ru": "Восстанови ферму.",
+      "en": "Restore the farm."
+    },
+    {
+      "ru": "Выбери урожай и назначь работника на ферму.",
+      "en": "Choose a crop and assign a farm worker."
+    },
+    {
+      "ru": "Дождись урожая и собери его на склад.",
+      "en": "Wait for the harvest and collect it into storage."
+    },
+    {
+      "ru": "Перенеси продукты в кладовую.",
+      "en": "Move food into the pantry."
+    },
+    {
+      "ru": "ПОКАЗАТЬ",
+      "en": "SHOW ME"
+    },
+    {
+      "ru": "ПРОПУСТИТЬ ОБУЧЕНИЕ",
+      "en": "SKIP TUTORIAL"
+    },
+    {
+      "ru": "Здесь жители выбирают, что восстановить дальше.",
+      "en": "The community plans its next restoration here."
+    },
+    {
+      "ru": "В этом доме живут работники деревни.",
+      "en": "A home for village workers."
+    },
+    {
+      "ru": "Ещё один дом для новых жителей.",
+      "en": "Another home for new villagers."
+    },
+    {
+      "ru": "Выращивает продукты для работников и походных рационов.",
+      "en": "Grows food for workers and travel meals."
+    },
+    {
+      "ru": "Хранит изготовленные изделия.",
+      "en": "Stores crafted goods."
+    },
+    {
+      "ru": "Хранит еду для работников и готовит рационы.",
+      "en": "Stores worker food and prepares travel meals."
+    },
+    {
+      "ru": "Заготавливает древесину для строительства.",
+      "en": "Produces timber for construction."
+    },
+    {
+      "ru": "Делает строительные детали из добытой породы.",
+      "en": "Makes building parts from mined stone."
+    },
+    {
+      "ru": "Переплавляет руду в слитки и заготовки.",
+      "en": "Smelts ore into ingots and copper parts."
+    },
+    {
+      "ru": "Изготавливает инструменты, стекло и припасы.",
+      "en": "Crafts tools, glass and supplies."
+    },
+    {
+      "ru": "Обменивает изделия на монеты и знаки общины.",
+      "en": "Trades goods for coins and community tokens."
+    },
+    {
+      "ru": "Здесь готовятся экспедиции и исследовательские приборы.",
+      "en": "Prepares expeditions and research instruments."
+    },
+    {
+      "ru": "РАБОТА",
+      "en": "WORK"
+    },
+    {
+      "ru": "УЛУЧШЕНИЕ",
+      "en": "UPGRADE"
+    },
+    {
+      "ru": "Строится · осталось {0} с",
+      "en": "Building · {0}s remaining"
+    },
+    {
+      "ru": "Пока здесь руины. Восстанови здание, чтобы начать работу.",
+      "en": "These are ruins. Restore the building to begin work."
+    },
+    {
+      "ru": "Откроется в главе {0}",
+      "en": "Unlocks in chapter {0}"
+    },
+    {
+      "ru": "Собери недостающие материалы.",
+      "en": "Collect the missing materials."
+    },
+    {
+      "ru": "Мест для жителей: {0}",
+      "en": "Beds for villagers: {0}"
+    },
+    {
+      "ru": "ПОСМОТРЕТЬ ЖИТЕЛЕЙ",
+      "en": "VIEW VILLAGERS"
+    },
+    {
+      "ru": "ПОСМОТРЕТЬ ЗАКАЗЫ",
+      "en": "VIEW ORDERS"
+    },
+    {
+      "ru": "СОБРАТЬ УРОЖАЙ · {0}",
+      "en": "COLLECT HARVEST · {0}"
+    },
+    {
+      "ru": "Новые рецепты откроются с развитием деревни.",
+      "en": "More recipes unlock as the village grows."
+    },
+    {
+      "ru": " · запас до {0}",
+      "en": " · target stock {0}"
+    },
+    {
+      "ru": "Работник не назначен",
+      "en": "No worker assigned"
+    },
+    {
+      "ru": "ПРОВЕРИТЬ ЕДУ",
+      "en": "CHECK FOOD"
+    },
+    {
+      "ru": "ПОСМОТРЕТЬ СЫРЬЁ",
+      "en": "VIEW MATERIALS"
+    },
+    {
+      "ru": "НАСТРОЙКИ ПРОИЗВОДСТВА",
+      "en": "PRODUCTION SETTINGS"
+    },
+    {
+      "ru": "ПРОДОЛЖИТЬ РАБОТУ",
+      "en": "RESUME WORK"
+    },
+    {
+      "ru": "1. Что изготовить?",
+      "en": "1. What should we make?"
+    },
+    {
+      "ru": "2. Кто будет работать?",
+      "en": "2. Who will work here?"
+    },
+    {
+      "ru": "ПРИГЛАСИТЬ ЖИТЕЛЯ",
+      "en": "INVITE A VILLAGER"
+    },
+    {
+      "ru": "Назначенный сюда житель покинет прежнюю работу. Уже начатая партия сохранится.",
+      "en": "The selected villager will leave their previous job. Any started batch will be kept."
+    },
+    {
+      "ru": "Нужный запас и остановка",
+      "en": "Target stock and stopping"
+    },
+    {
+      "ru": "Изготовить до запаса",
+      "en": "Produce up to this stock"
+    },
+    {
+      "ru": "НЕ НАЧИНАТЬ НОВЫЕ ПАРТИИ",
+      "en": "STOP NEW BATCHES"
+    },
+    {
+      "ru": "3. НАЧАТЬ РАБОТУ",
+      "en": "3. START WORK"
+    },
+    {
+      "ru": "Выбери изделие и работника.",
+      "en": "Choose a product and a worker."
+    },
+    {
+      "ru": "Нужен работник.",
+      "en": "A worker is needed."
+    },
+    {
+      "ru": "Закончилась еда. Пополни кладовую.",
+      "en": "Food has run out. Fill the pantry."
+    },
+    {
+      "ru": "Работает · осталось {0} с",
+      "en": "Working · {0}s of work remaining"
+    },
+    {
+      "ru": "Новые партии остановлены.",
+      "en": "New batches are stopped."
+    },
+    {
+      "ru": "Нужный запас готов.",
+      "en": "Target stock is ready."
+    },
+    {
+      "ru": "Нет места. Собери урожай или освободи склад.",
+      "en": "No space. Collect the harvest or free up storage."
+    },
+    {
+      "ru": "Не хватает: {0} ×{1}",
+      "en": "Missing: {0} ×{1}"
+    },
+    {
+      "ru": "Ожидает свободного сырья. Проверь закреплённые цели.",
+      "en": "Waiting for unreserved materials. Check your pinned goals."
+    },
+    {
+      "ru": "Постройка полностью улучшена.",
+      "en": "This building is fully upgraded."
+    },
+    {
+      "ru": "Строительство уже идёт.",
+      "en": "Construction is already in progress."
+    },
+    {
+      "ru": "Сначала пригласи жителя.",
+      "en": "Invite a villager first."
+    },
+    {
+      "ru": "Вход бесплатный. Кирка указана заранее; её улучшения действуют. Выпавшая в рулетке кирка будет ждать возвращения.",
+      "en": "Entry is free. The listed pickaxe uses its purchased upgrades. Your wheel pickaxe will wait for your return."
+    },
+    {
+      "ru": "Найди и разбей отмеченный сундук.",
+      "en": "Find and break the marked chest."
+    },
+    {
+      "ru": "Собери образцы: {0} ×{1}",
+      "en": "Collect specimens: {0} ×{1}"
+    },
+    {
+      "ru": "Разбери отмеченный завал: {0} блоков",
+      "en": "Clear the marked rubble: {0} blocks"
+    },
+    {
+      "ru": "КАК ОТКРЫТЬ",
+      "en": "HOW TO UNLOCK"
+    },
+    {
+      "ru": "ПОВТОРИТЬ",
+      "en": "REPLAY"
+    },
+    {
+      "ru": "ПОДГОТОВИТЬСЯ",
+      "en": "PREPARE"
+    },
+    {
+      "ru": "Разбей отмеченный сундук в конце пещеры.",
+      "en": "Break the marked chest at the end of the cave."
+    },
+    {
+      "ru": "Образцы для общины: {0} ×{1}",
+      "en": "Community specimens: {0} ×{1}"
+    },
+    {
+      "ru": "Блоков в отмеченном завале: {0}",
+      "en": "Blocks in the marked rubble: {0}"
+    },
+    {
+      "ru": "Награда: {0} мон. · {1} знаков · {2} репутации",
+      "en": "Reward: {0} coins · {1} tokens · {2} reputation"
+    },
+    {
+      "ru": "Награда за первое прохождение уже получена.",
+      "en": "The first-clear reward has already been claimed."
+    },
+    {
+      "ru": "Обычная добыча остаётся при неудаче. Отмеченные образцы передаются общине. Припасы расходуются только в начале спуска.",
+      "en": "You keep normal loot on failure. Marked specimens go to the community. Supplies are spent only when the descent starts."
+    },
+    {
+      "ru": "ВЫБРАТЬ ПРИПАСЫ",
+      "en": "CHOOSE SUPPLIES"
+    },
+    {
+      "ru": "В ЭКСПЕДИЦИЮ",
+      "en": "START EXPEDITION"
+    },
+    {
+      "ru": "НА ПЛОЩАДЬ",
+      "en": "TO THE SQUARE"
+    },
+    {
+      "ru": "ЦЕЛЬ НЕ ВЫПОЛНЕНА",
+      "en": "OBJECTIVE NOT COMPLETED"
+    },
+    {
+      "ru": "Добыча: {0} мон.",
+      "en": "Loot: {0} coins"
+    },
+    {
+      "ru": "ПОВТОРИТЬ ЭКСПЕДИЦИЮ",
+      "en": "REPLAY EXPEDITION"
+    },
+    {
+      "ru": "Деревня: музыка, природный фон и звуки действий — PickaxeFall · CC0.",
+      "en": "Village music, ambience and action sounds: PickaxeFall · CC0."
     }
   ]
 }

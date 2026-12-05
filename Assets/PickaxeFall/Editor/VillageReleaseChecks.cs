@@ -69,7 +69,7 @@ namespace PickaxeFall.Editor
             bank.Profile.village.pantry=0;long signs=bank.Profile.village.signs,coins=bank.Profile.coins;fail=true;
             Check(!bank.TryBuyEmergencyFood()&&bank.Profile.coins==coins&&bank.Profile.village.signs==signs,"save failure rolls back operation");fail=false;
             var legacy=bank.Profile.Copy();legacy.version=9;legacy.village=null;string json=JsonUtility.ToJson(legacy);
-            var migrated=ProfileStore.Parse(json);Check(migrated.version==10&&migrated.coins==legacy.coins&&migrated.journal.day==legacy.journal.day&&!migrated.village.started,"v9 migration without reset");
+            var migrated=ProfileStore.Parse(json);Check(migrated.version==11&&migrated.coins==legacy.coins&&migrated.journal.day==legacy.journal.day&&!migrated.village.started,"v9 migration without reset");
             for(int chapter=1;chapter<=6;chapter++)
             {
                 Check(VillageCatalog.Missions.Count(m=>m.chapter==chapter)==4,"four missions per chapter");

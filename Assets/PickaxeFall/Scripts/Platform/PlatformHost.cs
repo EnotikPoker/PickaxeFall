@@ -102,7 +102,7 @@ namespace PickaxeFall
 #if UNITY_WEBGL && !UNITY_EDITOR
             PF_Reload();
 #else
-            UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+            UnityEngine.SceneManagement.SceneManager.LoadScene(0);
 #endif
         }
         public void Login()

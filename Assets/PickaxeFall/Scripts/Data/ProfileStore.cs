@@ -73,6 +73,7 @@ namespace PickaxeFall
             }
             if(profile.version==8){profile.journal=new ProfileJournal();profile.version=9;migrated=true;}
             if(profile.version==9){profile.village=new VillageState();profile.version=10;migrated=true;}
+            if(profile.version==10){profile.departure=new PendingDeparture();profile.village.guideStep=5;profile.version=11;migrated=true;}
             if(!string.IsNullOrEmpty(profile.activeRunJson)){
                 profile.run=JsonUtility.FromJson<RunSnapshot>(profile.activeRunJson);
                 if(profile.run.version<4 && profile.run.loot?.Length==21)Array.Resize(ref profile.run.loot,ResourceInventory.SlotCount);

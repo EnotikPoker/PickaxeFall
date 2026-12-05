@@ -12,6 +12,8 @@ namespace PickaxeFall.Editor
     public static class ProjectTools
     {
         public const string ScenePath = "Assets/PickaxeFall/Scenes/Main.unity";
+        public const string VillageScenePath = "Assets/PickaxeFall/Scenes/Village.unity";
+        public static string[] PlayerScenes => new[]{ScenePath,VillageScenePath};
         const string DataPath = "Assets/PickaxeFall/Data/DefaultBalance.asset";
         const string PanelPath = "Assets/PickaxeFall/UI/GamePanel.asset";
 
@@ -44,7 +46,7 @@ namespace PickaxeFall.Editor
             var root = new GameObject("PickaxeFall");
             root.AddComponent<GameController>().Configure(balance, panel, style);
             EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true),new EditorBuildSettingsScene(VillageScenePath,true) };
             PlayerSettings.companyName = "EnotikPoker"; PlayerSettings.productName = "PickaxeFall";
             ApplyVersion();
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.enotikpoker.pickaxefall");
@@ -145,7 +147,7 @@ namespace PickaxeFall.Editor
             PrototypeChecks.ExportPreview(AssetDatabase.LoadAssetAtPath<GameBalance>(DataPath));
             Build(new BuildPlayerOptions
             {
-                scenes = new[] { ScenePath }, target = BuildTarget.StandaloneLinux64,
+                scenes = PlayerScenes, target = BuildTarget.StandaloneLinux64,
                 locationPathName = "Builds/Linux/PickaxeFall.x86_64", options = BuildOptions.Development
             });
         }
@@ -161,7 +163,7 @@ namespace PickaxeFall.Editor
             EditorUserBuildSettings.buildAppBundle = false;
             Build(new BuildPlayerOptions
             {
-                scenes = new[] { ScenePath }, target = BuildTarget.Android,
+                scenes = PlayerScenes, target = BuildTarget.Android,
                 locationPathName = "Builds/Android/PickaxeFall.apk", options = BuildOptions.None
             });
         }
@@ -172,7 +174,7 @@ namespace PickaxeFall.Editor
             ApplyVersion();
             ValidateBalance();
             Directory.CreateDirectory("Builds/Android"); EditorUserBuildSettings.buildAppBundle = false;
-            Build(new BuildPlayerOptions { scenes = new[] { ScenePath }, target = BuildTarget.Android,
+            Build(new BuildPlayerOptions { scenes = PlayerScenes, target = BuildTarget.Android,
                 locationPathName = "Builds/Android/PickaxeFall-development.apk", options = BuildOptions.Development });
         }
 

@@ -92,6 +92,9 @@ namespace PickaxeFall
             }
             for(int i=0;i<12;i++)if(v.buildings[i].constructionUntil>0 && v.buildings[i].constructionUntil<=now)
             {v.buildings[i].constructionUntil=0;v.buildings[i].level++;}
+            if(v.guideStep==0&&v.buildings[1].level>0)v.guideStep=1;
+            if(v.guideStep==1&&v.buildings[3].level>0)v.guideStep=2;
+            if(v.guideStep==2&&v.buildings[3].recipe>=0&&v.residents.Any(r=>r.recruited&&r.workplace==3))v.guideStep=3;
             v.processedAt=now;
             return new VillageAdvanceReport(v.produced-before,v.mealsUsed-meals,elapsed);
         }

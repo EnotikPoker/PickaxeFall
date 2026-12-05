@@ -22,10 +22,11 @@ namespace PickaxeFall
             var def=VillageCatalog.Missions[Expedition.mission];
             Expedition.success=def.goal==ExpeditionGoal.Reach?Depth>=def.depth:Expedition.progress>=def.target;
         }
-        public bool IsExpeditionTarget(BlockKind kind,int row)
+        public bool IsExpeditionTarget(BlockKind kind,int row,int x=0)
         {
             if(Expedition==null||Expedition.settled)return false;
             var d=VillageCatalog.Missions[Expedition.mission];
+            if(Expedition.layoutVersion>0)return ExpeditionTerrain.Target(d,x,row,kind);
             return d.goal switch {
                 ExpeditionGoal.Recover=>row==d.depth&&kind==BlockKind.Chest,
                 ExpeditionGoal.Samples=>kind==d.sample&&row>=d.depth-5&&row<=d.depth+3,
@@ -36,7 +37,7 @@ namespace PickaxeFall
         {
             if(Expedition==null)return false;
             var def=VillageCatalog.Missions[Expedition.mission];
-            return def.goal==ExpeditionGoal.Samples&&block.Kind==def.sample&&IsExpeditionTarget(block.Kind,block.Row);
+            return def.goal==ExpeditionGoal.Samples&&block.Kind==def.sample&&IsExpeditionTarget(block.Kind,block.Row,block.Column);
         }
         public string ExpeditionObjective
         {
@@ -51,6 +52,9 @@ namespace PickaxeFall
         public string ExpeditionUnavailable(int mission)
         {
             var p=Economy.Profile;
+#if PICKAXEFALL_DEVTOOLS
+            if(DeveloperUnlocked&&DeveloperBypassExpeditions&&mission>=0&&mission<24)return null;
+#endif
             if(mission<0||mission>=24||!p.village.started||p.profileLevel<2)return L.T("Сначала открой поселение.");
             var def=VillageCatalog.Missions[mission];
             if(def.chapter>p.village.chapter)return L.T("Эта глава ещё не открыта.");
@@ -60,12 +64,17 @@ namespace PickaxeFall
         }
         public bool StartExpedition(int mission,bool challenge=false)
         {
-            if(!CanTrade || Phase==RunPhase.Equipped)return false;
+            if(!CanTrade)return false;
             string reason=ExpeditionUnavailable(mission);
-            if(challenge&&Economy.Profile.village.chapter<7)reason=L.T("Испытания откроются после восстановления деревни.");
+            if(challenge&&Economy.Profile.village.chapter<7
+#if PICKAXEFALL_DEVTOOLS
+                &&!(DeveloperUnlocked&&DeveloperBypassExpeditions)
+#endif
+                )reason=L.T("Испытания откроются после восстановления деревни.");
             if(reason!=null){hud?.Toast(reason);return false;}
+            if(!RememberDeparture())return false;
             NewRun();
-            Expedition=new ExpeditionRun {mission=mission,challenge=challenge};
+            Expedition=new ExpeditionRun {mission=mission,challenge=challenge,layoutVersion=1};
             var def=VillageCatalog.Missions[mission];
             restoredBalance=Instantiate(originalBalance);balance=restoredBalance;balance.map=def.map;
             if(challenge)balance.lavaWearPerSecond*=1.35f;
@@ -87,6 +96,7 @@ namespace PickaxeFall
             // preparation is known, then capture exactly the state being committed.
             foreach(var tool in tools)if(tool.IsAlive)tool.Equip(selectedTier,tool.ToolIndex,(tool.ToolIndex-(RunToolCount-1)*.5f)*1.4f);
             foreach(var tool in tools)if(tool.gameObject.activeSelf&&tool.ToolIndex<RunToolCount)tool.Launch();
+            if(!IsExpedition)next.departure=new PendingDeparture();
             next.run=CaptureRun();
             if(Economy.TryCommitRunStart(next))return true;
             Preparation=new();return false;
@@ -105,7 +115,7 @@ namespace PickaxeFall
         {
             if(Expedition==null||Expedition.settled)return;
             var d=VillageCatalog.Missions[Expedition.mission];
-            bool count=d.goal switch {
+            bool count=Expedition.layoutVersion>0?ExpeditionTerrain.Target(d,block.Column,block.Row,block.Kind):d.goal switch {
                 ExpeditionGoal.Recover => block.Row==d.depth && (block.Kind==BlockKind.Chest||block.Kind==BlockKind.MinecartChest),
                 ExpeditionGoal.Samples => block.Kind==d.sample,
                 ExpeditionGoal.ClearRoom => block.Row>=d.depth-3 && block.Row<=d.depth+3,

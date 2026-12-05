@@ -40,7 +40,7 @@ namespace PickaxeFall.Editor
                     File.WriteAllText(auth,JsonUtility.ToJson(new PublicAccess{salt=access.salt,hash=access.hash}));AssetDatabase.ImportAsset(auth,ImportAssetOptions.ForceSynchronousImport);
                 }
                 string output=target==BuildTarget.Android?"Builds/Android/PickaxeFall-"+GameVersion.Name+(developer?"-Dev":"")+".apk":"Builds/DevLinux/PickaxeFallDev.x86_64";Directory.CreateDirectory(Path.GetDirectoryName(output));Directory.CreateDirectory("Builds/Android");EditorUserBuildSettings.buildAppBundle=false;
-                var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{ProjectTools.ScenePath},target=target,locationPathName=output,options=BuildOptions.None,extraScriptingDefines=developer?new[]{"PICKAXEFALL_DEVTOOLS"}:Array.Empty<string>()});
+                var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=ProjectTools.PlayerScenes,target=target,locationPathName=output,options=BuildOptions.None,extraScriptingDefines=developer?new[]{"PICKAXEFALL_DEVTOOLS"}:Array.Empty<string>()});
                 if(result.summary.result!=BuildResult.Succeeded)throw new InvalidOperationException("Android build failed: "+result.summary.result);
                 Debug.Log("PICKAXEFALL_RELEASE_OK: "+output+"; seconds="+result.summary.totalTime.TotalSeconds);
             } finally {
