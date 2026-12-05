@@ -20,7 +20,7 @@ namespace PickaxeFall
         readonly ToolStatus[] toolStatuses = new ToolStatus[5];
         readonly ResourceGrid runGrid;
         readonly Font bold;
-        VisualElement heroIcon;
+        VisualElement heroIcon;readonly VisualElement[] supplyIcons=new VisualElement[2];
         float toastUntil;
         Rect previousSafeArea;
         int lastWidth, lastHeight, shownTier;
@@ -41,6 +41,13 @@ namespace PickaxeFall
             }
         }
 
+        VisualElement sceneFade;
+        public void SceneTransition(bool busy)
+        {
+            if(sceneFade==null){sceneFade=Box(root,"scene-fade");Text(sceneFade,L.T("Открываем деревню…"),"transition-label");}
+            Display(sceneFade,busy);
+        }
+        public void AttachVillage(Camera camera,UnityEngine.SceneManagement.Scene scene)=>villageMap?.Attach(camera,scene);
         static bool FiniteBounds(Rect r)=>r.width>0&&r.height>0&&FiniteNumber(r.x)&&FiniteNumber(r.y)&&FiniteNumber(r.width)&&FiniteNumber(r.height);
         static bool FiniteNumber(float value)=>!float.IsNaN(value)&&!float.IsInfinity(value);
 
@@ -54,7 +61,7 @@ namespace PickaxeFall
             BoldText(brand, "PickaxeFall", "brand");
             var buttons = Box(brand, "header-buttons");
             profileButton=Button(buttons,L.T("УР. 1"),OpenProfile,"stone-button small-button profile-button");profileButton.name="open-profile";
-            sound = Button(buttons, L.T("НАСТРОЙКИ"), OpenSettings, "stone-button small-button settings-button"); sound.name = "open-settings";
+            sound = Button(buttons, L.T("НАСТРОЙКИ"), OpenSettings, "stone-button small-button settings-button"); sound.name = "open-settings";Icon(sound,UiArt.Icon("settings"),"settings-icon");
             pause = Button(buttons, "", game.TogglePause, "stone-button small-button"); pause.tooltip = L.T("Пауза");pause.name="open-pause";pause.AddToClassList("pause-button");
             var pauseGlyph = Box(pause, "pause-glyph"); pauseGlyph.pickingMode = PickingMode.Ignore;
             Box(pauseGlyph, "pause-bar").pickingMode = PickingMode.Ignore; Box(pauseGlyph, "pause-bar").pickingMode = PickingMode.Ignore;
@@ -63,7 +70,9 @@ namespace PickaxeFall
 #endif
             var stats = Box(header, "stats-row");
             depth = Stat(stats, L.T("ГЛУБИНА"), L.T("0 м")); wallet = Stat(stats, L.T("МОНЕТЫ"), "0"); best = Stat(stats, L.T("РЕКОРД"), L.T("0 м"));
-            sceneInfo = Box(safe, "scene-info"); Text(sceneInfo, L.T("БЕЗДОННАЯ ШАХТА"), "micro light").name="map-heading"; status = Text(sceneInfo, L.T("ПОВЕРХНОСТЬ"), "micro light");
+            sceneInfo = Box(safe, "scene-info");
+            var mapButton=Button(sceneInfo,"",()=>OpenMaps(0),"map-heading-button",UiSound.Navigate);mapButton.name="open-maps";
+            Icon(mapButton,UiArt.Icon("map"),"inline-icon");Text(mapButton,L.T("БЕЗДОННАЯ ШАХТА"),"micro light").name="map-heading"; status = Text(sceneInfo, L.T("ПОВЕРХНОСТЬ"), "micro light");
             window = Box(safe, "hub-window");
             mineView = Box(window, "inventory-panel mine-panel"); mineView.name = "mine-page";
             title = BoldText(mineView, L.T("Спуск в шахту"), "title");
@@ -80,10 +89,12 @@ namespace PickaxeFall
             runGrid = new ResourceGrid(resultArea, "run-resources", true);BuildPlatformControls();
             action = Button(mineView, L.T("КРУТИТЬ РУЛЕТКУ"), MainAction, "stone-button primary"); action.name = "main-action";action.AddToClassList("reliable-button");
             reliablePresses.Add(new ReliablePress(action,()=>{game.Audio?.Ui(UiSound.Tap);MainAction();},false));
-            journalShortcut=Button(mineView,L.T("ДНЕВНИК ШАХТЁРА"),()=>OpenJournal(),"stone-button journal-shortcut");journalShortcut.name="open-journal";
-            Button(mineView,L.T("КАРТЫ"),()=>OpenMaps(0),"stone-button secondary").name="open-maps";
-            Button(mineView,L.T("ВЕРНУТЬСЯ В ДЕРЕВНЮ"),()=>{game.NewRun();SelectTab(HubTab.Village);},"stone-button village-preparation-shortcut").name="cancel-expedition";
-            Button(mineView,L.T("ПРИПАСЫ В СПУСК"),OpenPreparation,"stone-button village-preparation-shortcut").name="open-preparation";
+            journalShortcut=Button(mineView,L.T("ДНЕВНИК ШАХТЁРА"),()=>OpenJournal(),"stone-button journal-shortcut");journalShortcut.name="legacy-journal-shortcut";
+
+            Button(mineView,L.T("ВЕРНУТЬСЯ В ДЕРЕВНЮ"),()=>game.ReturnFromExpedition(),"stone-button village-preparation-shortcut").name="cancel-expedition";
+            var prepare=Button(mineView,L.T("ПРИПАСЫ"),OpenPreparation,"stone-button village-preparation-shortcut supply-shortcut");prepare.name="open-preparation";
+            var supplyRow=Box(prepare,"supply-slots");for(int i=0;i<2;i++)supplyIcons[i]=Box(supplyRow,"supply-slot");
+            Button(resultArea,L.T("ПОВТОРИТЬ ЭКСПЕДИЦИЮ"),()=>{int mission=game.Expedition.mission;bool challenge=game.Expedition.challenge;if(game.StartExpedition(mission,challenge))SelectTab(HubTab.Mine);},"stone-button compact-button").name="replay-expedition";
             Text(mineView, L.T("Приёмы — в магазине. Верстак чинит, улучшающий повышает тип."), "footnote");
             inventoryView = Page(window, "inventory-page"); BuildInventory(inventoryView);
             shopView = Page(window, "shop-page"); BuildShop(shopView);
@@ -99,11 +110,12 @@ namespace PickaxeFall
             controls = Box(safe, "mining-panel"); var toolRow = Box(controls, "tool-status-row");
             for (int i = 0; i < 5; i++) toolStatuses[i] = new ToolStatus(this, toolRow, i);
 
-            tabs = Box(safe, "tabs"); string[] captions = { L.T("ШАХТА"), L.T("РЮКЗАК"), L.T("МАГАЗИН"), L.T("ДЕРЕВНЯ") };
+            tabs = Box(safe, "tabs"); string[] captions = { L.T("ШАХТА"), L.T("РЮКЗАК"), L.T("УЛУЧШЕНИЯ"), L.T("ДЕРЕВНЯ") };
             for (int i = 0; i < 4; i++)
             {
                 var tab = (HubTab)i; tabButtons[i] = Button(tabs, captions[i], () => {if(CurrentTab!=tab){game.Audio?.Ui(UiSound.Navigate);game.SelectHubTab(tab);}}, "stone-button tab",UiSound.None);
                 tabButtons[i].name = "tab-" + tab.ToString().ToLowerInvariant();
+                Icon(tabButtons[i],UiArt.Icon(tab.ToString().ToLowerInvariant()),"nav-icon");
             }
             toast = BoldText(root, "", "toast"); toast.pickingMode = PickingMode.Ignore; Display(toast, false);
             pauseOverlay = Box(root, "pause-overlay"); var pausePanel = Box(pauseOverlay, "modal-card");
@@ -114,7 +126,7 @@ namespace PickaxeFall
             modal = Box(root, "modal-overlay"); modal.name = "trade-modal"; Display(modal, false);
             BuildCombat(); game.Changed += Refresh; Refresh();
         }
-        public void SelectTab(HubTab tab) { CloseModal(); CurrentTab = tab; Refresh(); }
+        public void SelectTab(HubTab tab) { CloseModal(); CurrentTab = tab; lastWidth=0; game.PresentVillage(tab==HubTab.Village); Refresh(); }
         public void Tick()
         {
             TickPlatformControls();TickVillageView();
@@ -139,15 +151,16 @@ namespace PickaxeFall
             {
                 previousSafeArea = area; lastWidth = Screen.width; lastHeight = Screen.height;
                 float scale = 1080f / Mathf.Max(1, Screen.width);
-                safe.style.paddingTop = 20 + (Screen.height - area.yMax) * scale;
-                safe.style.paddingBottom = 16 + area.y * scale;
-                safe.style.paddingLeft = 24 + area.xMin * scale; safe.style.paddingRight = 24 + (Screen.width - area.xMax) * scale;
+                safe.style.paddingTop = (CurrentTab==HubTab.Village?0:20) + (Screen.height - area.yMax) * scale;
+                safe.style.paddingBottom = (CurrentTab==HubTab.Village?0:16) + area.y * scale;
+                safe.style.paddingLeft = (CurrentTab==HubTab.Village?0:24) + area.xMin * scale; safe.style.paddingRight = (CurrentTab==HubTab.Village?0:24) + (Screen.width - area.xMax) * scale;
             }
         }
         void Refresh()
         {
             if (!game.Pickaxe) return;
-            TickJournalShortcut();RefreshVillageSummary();Display(root.Q("cancel-expedition"),game.IsExpedition&&game.Phase==RunPhase.Equipped);Display(root.Q("open-preparation"),game.Economy.Profile.village.started);
+            TickJournalShortcut();RefreshVillageSummary();Display(journalShortcut,false);Display(root.Q("cancel-expedition"),game.IsExpedition&&game.Phase==RunPhase.Equipped);root.Q<Button>("open-maps").SetEnabled(!game.IsExpedition&&game.CanTrade);
+            for(int i=0;i<2;i++){int item=game.Economy.Profile.village.loadout[i];if(item>=0)supplyIcons[i].style.backgroundImage=Background.FromSprite(VillageArt.Product(8+item));else supplyIcons[i].style.backgroundImage=StyleKeyword.None;}Display(root.Q("open-preparation"),game.Economy.Profile.village.started&&game.Phase!=RunPhase.Finished);
             root.Q<Label>("map-heading").text= L.T(WorldCatalog.Name(game.CurrentMap).ToUpperInvariant());
             title.text=L.T("Спуск · ")+WorldCatalog.Name(game.CurrentMap);
             if(game.Phase is RunPhase.Ready or RunPhase.Equipped)startingRecords[(int)game.CurrentMap]=game.BestDepth;
@@ -160,15 +173,20 @@ namespace PickaxeFall
             if(!active)hudHidden=false;
             ApplyHudVisibility(active);
             Display(villageView,CurrentTab==HubTab.Village);
+            bool running=game.Phase==RunPhase.Mining||game.Phase==RunPhase.Breaking;
+            root.EnableInClassList("village-screen",CurrentTab==HubTab.Village);
+            root.EnableInClassList("running-screen",running);root.EnableInClassList("hub-screen",!running);
             Display(root.Q(className:"stats-row"),!hudHidden&&CurrentTab!=HubTab.Village);
+
+            var depthSlot=depth.parent;var bestSlot=best.parent;Display(depthSlot,running);Display(bestSlot,false);Display(wallet.parent,!running);
             if(CurrentTab==HubTab.Village)Display(sceneInfo,false);
             Display(window, !active); Display(tabs, !active); Display(playfield, active);
             Display(mineView, CurrentTab == HubTab.Mine); window.EnableInClassList("mine-window", CurrentTab == HubTab.Mine);window.EnableInClassList("village-window",CurrentTab==HubTab.Village); Display(inventoryView.GetFirstAncestorOfType<ScrollView>(), CurrentTab == HubTab.Inventory); Display(shopView.GetFirstAncestorOfType<ScrollView>(), CurrentTab == HubTab.Shop);
             Display(root.Q("abandon-run"),game.IsExpedition);Display(pause, game.Phase == RunPhase.Mining); Display(pauseOverlay, game.Paused); Display(sound,game.CanTrade);
-            sound.text = L.T("НАСТРОЙКИ");
+            sound.text = "";
             for (int i = 0; i < 4; i++) { tabButtons[i].EnableInClassList("active", (int)CurrentTab == i); tabButtons[i].SetEnabled(game.CanTrade); }
             action.SetEnabled(game.Phase != RunPhase.Spinning);
-            Display(resultArea, game.Phase == RunPhase.Finished); Display(roulette, game.Phase != RunPhase.Finished);
+            Display(resultArea, game.Phase == RunPhase.Finished);Display(root.Q("replay-expedition"),game.IsExpedition&&game.Phase==RunPhase.Finished); Display(roulette, game.Phase != RunPhase.Finished&&!game.IsExpedition);
             if (CurrentTab == HubTab.Inventory) RefreshInventory();
             if (CurrentTab == HubTab.Shop) RefreshShop();
             if(game.IsExpedition){description.text=game.ExpeditionObjective;}
@@ -191,9 +209,11 @@ namespace PickaxeFall
                     title.text = L.T(L.F("Спуск завершён · {0} м", (game.Depth))); description.text = L.T("Добыча в рюкзаке. Продай лишнее и усиль кирки.");
                     result.text = L.T(L.F("Собрано на {0} монет\nРазрушено блоков: {1}", (Short(game.PotentialSaleValue)), (game.BlocksBroken)));
 
-                    ShowRouletteTier(game.Pickaxe.Tier); action.text = L.T("ЕЩЁ ОДИН ЗАБЕГ"); break;
+                    ShowRouletteTier(game.Pickaxe.Tier); action.text = L.T(game.IsExpedition?"В ДЕРЕВНЮ":"ЕЩЁ ОДИН ЗАБЕГ"); break;
             }
-            if(game.IsExpedition){title.text=L.T(VillageCatalog.Missions[game.Expedition.mission].title);description.text=game.ExpeditionObjective;}
+            if(game.IsExpedition){title.text=L.T(VillageCatalog.Missions[game.Expedition.mission].title);description.text=game.ExpeditionObjective;
+                if(game.Phase==RunPhase.Finished){title.text=L.T(game.Expedition.success?"ЭКСПЕДИЦИЯ ЗАВЕРШЕНА":"ЦЕЛЬ НЕ ВЫПОЛНЕНА");result.text=game.ExpeditionObjective+"\n"+L.F("Добыча: {0} мон.",Short(game.PotentialSaleValue));}}
+
             Tick();
         }
         void ToggleHud()
@@ -219,7 +239,7 @@ namespace PickaxeFall
         }
         public void Toast(string message) { toast.text = L.T(message); toastUntil = Time.unscaledTime + 2.3f; Display(toast, true); }
         public bool CloseModal() { CancelUiPresses();if(tutorialOpen){EndTutorial();return true;} if (modal == null || modal.style.display == DisplayStyle.None) return false; Display(modal, false); modal.Clear(); FinishSettings(); return true; }
-        void MainAction() { if(game.PlatformFrozen)return;if (game.Phase == RunPhase.Ready) game.Spin(); else if (game.Phase == RunPhase.Equipped) game.Drop(); else if (game.Phase == RunPhase.Finished) game.RepeatRun(); }
+        void MainAction() { if(game.PlatformFrozen)return;if (game.Phase == RunPhase.Ready) game.Spin(); else if (game.Phase == RunPhase.Equipped) game.Drop(); else if (game.Phase == RunPhase.Finished) {if(game.IsExpedition)game.ReturnFromExpedition();else game.RepeatRun();} }
         public void Dispose() { villageMap?.Dispose();CancelUiPresses(); game.Changed -= Refresh; }
         static void Display(VisualElement element, bool visible) => element.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
         static void SetText(Label label, string value) { if (label.text != value) label.text = L.T(value); }
@@ -234,7 +254,7 @@ namespace PickaxeFall
             button.userData = click; // Command binding for isolated development previews.
 #endif
             if (bold) button.style.unityFontDefinition = FontDefinition.FromFont(bold); AddClasses(button, classes); parent.Add(button); return button; }
-        Label Stat(VisualElement parent, string title, string value) { var slot = Box(parent, "stat inset"); Text(slot, title, "stat-title"); return BoldText(slot, value, "stat-value"); }
+        Label Stat(VisualElement parent, string title, string value) { var slot = Box(parent, "stat inset"); if(title==L.T("МОНЕТЫ"))Icon(slot,UiArt.Icon("coin"),"coin-icon");Text(slot, title, "stat-title"); return BoldText(slot, value, "stat-value"); }
         static void AddClasses(VisualElement element, string classes) { foreach (string name in classes.Split(' ')) element.AddToClassList(name); }
         static VisualElement Page(VisualElement parent, string name)
         {

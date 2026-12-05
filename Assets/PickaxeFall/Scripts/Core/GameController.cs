@@ -102,7 +102,8 @@ namespace PickaxeFall
 #if PICKAXEFALL_PLAY_QA
             if(Array.Exists(Environment.GetCommandLineArgs(),a=>a=="--google-check"))TestMode="google";
 #endif
-            if(Array.Exists(Environment.GetCommandLineArgs(),a=>a=="--village-checks"))TestMode="village";
+            if(Array.Exists(Environment.GetCommandLineArgs(),a=>a=="--village-rework-checks"))TestMode="rework091";
+            else if(Array.Exists(Environment.GetCommandLineArgs(),a=>a=="--village-checks"))TestMode="village";
             else if(Array.Exists(Environment.GetCommandLineArgs(),a=>a=="--expedition-audit"))TestMode="expedition-audit";
             else if(Array.Exists(Environment.GetCommandLineArgs(),a=>a=="--journal-checks"))TestMode="journal";
             else if(Array.Exists(Environment.GetCommandLineArgs(),a=>a=="--localization-check"))TestMode="localization";
@@ -155,7 +156,7 @@ namespace PickaxeFall
 #if PICKAXEFALL_DEVTOOLS
             gameObject.AddComponent<DeveloperDiagnostics>().Initialize(this);
 #endif
-            if(Economy.Profile.run!=null)RestoreRun(Economy.Profile.run);else NewRun();
+            if(Economy.Profile.run!=null)RestoreRun(Economy.Profile.run);else if(!RestoreDeparture())NewRun();
             Platform.GameReady();PlatformStateChanged();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (TestMode == "smoke" || Array.Exists(Environment.GetCommandLineArgs(), arg => arg == "--smoke-test")) gameObject.AddComponent<RuntimeSmokeTest>();
@@ -164,13 +165,14 @@ namespace PickaxeFall
             if(TestMode=="localization")gameObject.AddComponent<RuntimeLocalizationChecks>();
             if(TestMode=="journal")gameObject.AddComponent<RuntimeJournalRunner>();
             if(TestMode=="village")gameObject.AddComponent<RuntimeVillageChecks>();
+            if(TestMode=="rework091")gameObject.AddComponent<RuntimeRework091>();
             if(TestMode=="expedition-audit")gameObject.AddComponent<RuntimeExpeditionAudit>();
             if(TestMode=="visual")gameObject.AddComponent<RuntimeVisualChecks>();
 #if PICKAXEFALL_PLAY_QA
             if(TestMode=="google")gameObject.AddComponent<RuntimeGooglePlayChecks>();
 #endif
             if(TestMode.StartsWith("save",StringComparison.Ordinal))gameObject.AddComponent<RuntimeResumeCheck>();
-            else if (TestMode.Length > 0 && TestMode != "smoke" && TestMode != "probe" && TestMode!="input" && TestMode!="localization" && TestMode!="visual" && TestMode!="journal" && TestMode!="village" && TestMode!="expedition-audit" && TestMode!="google" && !TestMode.StartsWith("touch",StringComparison.Ordinal)) gameObject.AddComponent<RuntimePreview>();
+            else if (TestMode.Length > 0 && TestMode != "smoke" && TestMode != "probe" && TestMode!="input" && TestMode!="localization" && TestMode!="visual" && TestMode!="journal" && TestMode!="rework091" && TestMode!="village" && TestMode!="expedition-audit" && TestMode!="google" && !TestMode.StartsWith("touch",StringComparison.Ordinal)) gameObject.AddComponent<RuntimePreview>();
             if (Array.Exists(Environment.GetCommandLineArgs(), arg => arg == "--balance-probe" || arg == "--economy-probe")) gameObject.AddComponent<RuntimeBalanceProbe>();
 #endif
         }
@@ -227,7 +229,7 @@ namespace PickaxeFall
             if(Phase!=RunPhase.Spinning)return;
             // Always present the original draw, including recovery from interruption.
             RunUpgrades=new RunUpgrades(Economy.Profile,balance.progression);Pickaxe.Equip(selectedTier);
-            Phase=RunPhase.Equipped;hud?.CancelUiPresses();Audio?.Play("reward");Notify();
+            Phase=RunPhase.Equipped;RememberDeparture();hud?.CancelUiPresses();Audio?.Play("reward");Notify();
         }
         public void Drop() => StartDrop(0);
         void StartDrop(int forcedCount)
@@ -257,7 +259,7 @@ namespace PickaxeFall
         void Update()
         {
             if (!initialized || IsSimulation) return;
-            if (Input.GetKeyDown(KeyCode.Escape)) { if (!hud.CloseModal()) TogglePause(); }
+            if (Input.GetKeyDown(KeyCode.Escape)) { if (!hud.CloseModal()) {if(hud.CurrentTab==HubTab.Village)SelectHubTab(HubTab.Mine);else TogglePause();} }
             if (Phase == RunPhase.Mining && !Paused)
             {
                 if (Time.unscaledTime >= nextSave || Platform!=null&&Platform.IsYandex&&dirty&&Time.unscaledTime>=nextWebSave) SaveProgress();

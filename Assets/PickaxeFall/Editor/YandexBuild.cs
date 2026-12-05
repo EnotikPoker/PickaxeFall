@@ -33,7 +33,7 @@ namespace PickaxeFall.Editor
                 PlayerSettings.bundleVersion=GameVersion.Name;PlayerSettings.WebGL.template="PROJECT:PickaxeFall";
                 PlayerSettings.WebGL.compressionFormat=WebGLCompressionFormat.Gzip;PlayerSettings.WebGL.decompressionFallback=true;
                 PlayerSettings.WebGL.exceptionSupport=WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
-                var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{ProjectTools.ScenePath},target=BuildTarget.WebGL,locationPathName=directory,options=draft?BuildOptions.Development:BuildOptions.None});
+                var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=ProjectTools.PlayerScenes,target=BuildTarget.WebGL,locationPathName=directory,options=draft?BuildOptions.Development:BuildOptions.None});
                 if(result.summary.result!=BuildResult.Succeeded)throw new InvalidOperationException("Web build failed: "+result.summary.result);
                 string html=Path.Combine(directory,"index.html");File.WriteAllText(html,File.ReadAllText(html).Replace("midRunAds:false","midRunAds:"+(draft?"true":"false")).Replace("saveEpoch:0","saveEpoch:"+PlayReleaseConfig.SaveEpoch));
                 long size=0;foreach(string path in Directory.GetFiles(directory,"*",SearchOption.AllDirectories))

@@ -49,9 +49,7 @@ namespace PickaxeFall
             var skill=new DropdownField("Навык",skillNames,0);card.Add(skill);var level=new IntegerField("Ступень навыка"){value=0};card.Add(level);
             Button(card,"ПРИМЕНИТЬ НАВЫК",()=>{var key=Progression.Keys[skill.index];DevResult(game.DeveloperEdit(p=>{p.upgrades[key.Index]=Mathf.Clamp(level.value,0,Progression.MaxLevel(key.Kind));p.revealed[key.RevealIndex]=true;}));},"stone-button compact-button");
             Button(card,"ОТКРЫТЬ КАРТЫ И ПРИЁМЫ",()=>DevResult(game.DeveloperEdit(p=>{p.bridgeStone=1000;p.bridgeIron=50;p.portalObsidian=10;p.dashUnlocked=p.plungeUnlocked=true;Array.Fill(p.revealed,true);})),"stone-button compact-button");
-            Button(card,"ОТКРЫТЬ ДЕРЕВНЮ",()=>DevResult(game.DeveloperVillage(0)),"stone-button compact-button").SetEnabled(game.CanTrade);
-            Button(card,"ЗАПАСЫ ДЕРЕВНИ",()=>DevResult(game.DeveloperVillage(1)),"stone-button compact-button").SetEnabled(game.CanTrade);
-            Button(card,"ВОССТАНОВЛЕННАЯ ДЕРЕВНЯ",()=>DevConfirm("Открыть все главы и жителей?",()=>game.DeveloperVillage(2)),"stone-button compact-button").SetEnabled(game.CanTrade);
+            Button(card,"ДЕРЕВНЯ И ЭКСПЕДИЦИИ",OpenDeveloperVillage,"stone-button primary").SetEnabled(game.CanTrade);
             var map=new DropdownField("Карта",new(){"Шахта","Пустыня","Ад"},0);card.Add(map);
             var tier=new DropdownField("Кирка",new(){"Дерево","Камень","Золото","Железо","Алмаз"},0);card.Add(tier);
             var count=new IntegerField("Кирок"){value=1};var seed=new IntegerField("Сид"){value=8127};var depth=new IntegerField("Глубина"){value=0};card.Add(count);card.Add(seed);card.Add(depth);

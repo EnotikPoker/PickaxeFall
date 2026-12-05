@@ -33,6 +33,7 @@ namespace PickaxeFall
         void AudioCredits()
         {
             var card=OpenModal(L.T("Звук и музыка"));Text(card,L.T("Звуковые эффекты: Kenney и artisticdude · CC0.\nИнтерфейс: PickaxeFall · CC0.\n\nМузыка: Kevin MacLeod (incompetech.com)\nDreams Become Real\nEastern Thought\nOssuary 5 — Rest\n\nCreative Commons Attribution 4.0. Громкость и переходы адаптированы для игры."),"description");
+            Text(card,L.T("Деревня: музыка, природный фон и звуки действий — PickaxeFall · CC0."),"description");
             Text(card,"https://creativecommons.org/licenses/by/4.0/","footnote");
             if(game.Platform==null||!game.Platform.IsYandex&&!game.Platform.IsGooglePlay)Button(card,L.T("ЛИЦЕНЗИЯ CC BY 4.0"),()=>Application.OpenURL("https://creativecommons.org/licenses/by/4.0/"),"stone-button compact-button");
             if(game.Platform==null||!game.Platform.IsYandex&&!game.Platform.IsGooglePlay)Button(card,L.T("САЙТ АВТОРА"),()=>Application.OpenURL("https://incompetech.com/"),"stone-button compact-button");Button(card,L.T("НАЗАД"),DrawSettings,"stone-button compact-button");

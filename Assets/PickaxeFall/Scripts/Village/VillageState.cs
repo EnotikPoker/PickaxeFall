@@ -33,7 +33,7 @@ namespace PickaxeFall
     [Serializable] public sealed class VillageState
     {
         public bool started;
-        public int chapter = 1, goalBuilding = -1, goalRecipe = -1, decoration;
+        public int guideStep, chapter = 1, goalBuilding = -1, goalRecipe = -1, decoration;
         public long reputation, signs, pantry, harvest, processedAt, produced, mealsUsed, ordersCompleted;
         public long[] goods = new long[11];
         public BuildingState[] buildings = Enumerable.Range(0, 12).Select(_ => new BuildingState()).ToArray();
@@ -55,7 +55,7 @@ namespace PickaxeFall
         }
         public void Validate()
         {
-            if (chapter < 1 || chapter > 7 || reputation < 0 || signs < 0 || pantry < 0 || harvest < 0 || processedAt < 0 || produced < 0 || mealsUsed < 0 || ordersCompleted < 0 || offlineProduced < 0 || offlineMeals < 0 || decoration < 0 || decoration > 3 ||
+            if (guideStep<0||guideStep>5||chapter < 1 || chapter > 7 || reputation < 0 || signs < 0 || pantry < 0 || harvest < 0 || processedAt < 0 || produced < 0 || mealsUsed < 0 || ordersCompleted < 0 || offlineProduced < 0 || offlineMeals < 0 || decoration < 0 || decoration > 3 ||
                 goods?.Length != 11 || buildings?.Length != 12 || residents?.Length != 8 || missions?.Length != 24 || blueprints?.Length != 3 || missionBestTicks?.Length != 24 || orders?.Length != 3 || loadout?.Length != 2 ||
                 goalBuilding < -1 || goalBuilding > 11 || goalRecipe < -1 || goalRecipe >= VillageCatalog.Recipes.Length)
                 throw new InvalidOperationException("Invalid village state.");
@@ -92,11 +92,11 @@ namespace PickaxeFall
     }
     [Serializable] public sealed class ExpeditionRun
     {
-        public int mission, progress;
+        public int mission, progress, layoutVersion;
         public bool challenge, success, settled, abandoned;
         public void Validate()
         {
-            if (mission < 0 || mission >= 24 || progress < 0 || progress > 100000 || success && abandoned) throw new InvalidOperationException("Invalid expedition.");
+            if (layoutVersion<0 || layoutVersion>1 || mission < 0 || mission >= 24 || progress < 0 || progress > 100000 || success && abandoned) throw new InvalidOperationException("Invalid expedition.");
         }
     }
 }

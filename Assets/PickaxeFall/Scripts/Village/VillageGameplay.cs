@@ -4,7 +4,7 @@ namespace PickaxeFall
 {
     public partial class GameController
     {
-        float villageTickAt, villageSaveAt;
+        float villageTickAt, villageSaveAt;bool villageLevelsKnown;readonly int[] villageLevels=new int[12];
         readonly long[] villageLastRaw=new long[ResourceInventory.SlotCount];
         public void InitializeVillage()
         {
@@ -25,6 +25,7 @@ namespace PickaxeFall
             if(Time.unscaledTime<villageTickAt)return;
             villageTickAt=Time.unscaledTime+1;
             Economy.AdvanceVillage();
+            for(int i=0;i<12;i++){int level=Economy.Profile.village.buildings[i].level;if(villageLevelsKnown&&level>villageLevels[i]&&VillageVisible)Audio?.Play(level>1?"village-upgrade":"village-complete");villageLevels[i]=level;}villageLevelsKnown=true;
             bool rawChanged=false;
             for(int i=0;i<villageLastRaw.Length;i++)
             {if(villageLastRaw[i]!=Economy.Profile.resources[i])rawChanged=true;villageLastRaw[i]=Economy.Profile.resources[i];}
@@ -35,7 +36,7 @@ namespace PickaxeFall
         public bool VillageAction(System.Func<bool> action)
         {
             if(!CanTrade)return false;
-            bool success=action();Audio?.Play(success?"reward":"error");
+            bool success=action();if(!success)Audio?.Play("error");
             if(!success)hud?.Toast(Economy.LastError);Notify();return success;
         }
     }

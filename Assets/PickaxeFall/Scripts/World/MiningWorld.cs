@@ -28,7 +28,7 @@ namespace PickaxeFall
         public bool CanMine => game.Phase == RunPhase.Mining && !game.WorldFrozen;
         public float Now=>game.Clock.Now;
         public IEnumerable<MineBlock> LoadedBlocks { get {foreach(var list in rows.Values)foreach(var block in list)if(!block.IsBroken)yield return block;} }
-        public bool IsExpeditionTarget(BlockKind kind,int row)=>!game.IsSimulation&&game.IsExpeditionTarget(kind,row);
+        public bool IsExpeditionTarget(BlockKind kind,int x,int row)=>!game.IsSimulation&&game.IsExpeditionTarget(kind,row,x);
         public void SetBalance(GameBalance config)=>balance=config;
 
         public void Initialize(GameController owner, GameBalance config)
@@ -90,7 +90,7 @@ namespace PickaxeFall
                 wall.transform.position = p; wall.size = new Vector2(1, top - bottom);
             }
         }
-        MineGenerator.Cell SampleCell(int x,int row) => game.Expedition==null ? generator.Sample(x,row) : ExpeditionWorld.Sample(VillageCatalog.Missions[game.Expedition.mission],game.Seed,x,row,game.Expedition.challenge);
+        MineGenerator.Cell SampleCell(int x,int row) => game.Expedition==null ? generator.Sample(x,row) : game.Expedition.layoutVersion==0 ? ExpeditionWorld.LegacySample(VillageCatalog.Missions[game.Expedition.mission],game.Seed,x,row,game.Expedition.challenge) : ExpeditionTerrain.Sample(VillageCatalog.Missions[game.Expedition.mission],game.Seed,x,row,game.Expedition.challenge);
         void GenerateRow(int row)
         {
             var blocks = new List<MineBlock>(balance.worldWidth);

@@ -4,9 +4,10 @@ namespace PickaxeFall
 {
     public static class ExpeditionWorld
     {
+        public static MineGenerator.Cell Sample(ExpeditionDefinition m,int seed,int x,int row,bool challenge)=>LegacySample(m,seed,x,row,challenge);
         // Authored mission envelopes guarantee a reachable central work face;
         // small seeded cavities and side hazards vary the surrounding scenery.
-        public static MineGenerator.Cell Sample(ExpeditionDefinition mission,int seed,int x,int row,bool challenge)
+        public static MineGenerator.Cell LegacySample(ExpeditionDefinition mission,int seed,int x,int row,bool challenge)
         {
             if(row<0||row>mission.depth+16)return default;
             bool deep=mission.map==MapId.Mine&&row>=75;

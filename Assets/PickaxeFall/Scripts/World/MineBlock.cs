@@ -34,7 +34,7 @@ namespace PickaxeFall
                 cracks = overlay.AddComponent<SpriteRenderer>(); cracks.sortingOrder = visual.sortingOrder + 1;
             }
             cracks.enabled = false; cracks.sprite = null;
-            bool target=owner.IsExpeditionTarget(kind,row);
+            bool target=owner.IsExpeditionTarget(kind,x,row);
             if(target&&!objective)
             {
                 var marker=new GameObject("Expedition objective");marker.transform.SetParent(transform,false);

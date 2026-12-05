@@ -19,27 +19,34 @@ namespace PickaxeFall
             villageChapter=BoldText(top,"","village-heading");villageSummary=Text(top,"","village-summary");
             var actions=Box(top,"village-actions");
             Button(actions,L.T("ОБЩИНА"),OpenVillageCommunity,"stone-button village-small").name="village-community";
-            Button(actions,L.T("ИЗДЕЛИЯ"),OpenVillageStorage,"stone-button village-small").name="village-storage";
-            Button(actions,L.T("СНАБЖЕНИЕ"),OpenVillageFood,"stone-button village-small").name="village-food";
+            Button(actions,L.T("ЭКСПЕДИЦИИ"),OpenExpeditions,"stone-button village-small").name="village-expeditions";
             villageNotice=Text(top,"","village-notice");
+            Button(top,L.T("СЛЕДУЮЩИЙ ШАГ"),FollowVillageGoal,"stone-button village-small").name="village-next-goal";
             villageMap=new VillageMapView(villageView,()=>game.Economy.Profile.village,OpenVillageBuilding);
-            var bottom=Box(villageView,"village-actions");
-            Button(bottom,L.T("ОБЩИЙ ВИД"),villageMap.ResetView,"stone-button village-small");
-            Button(bottom,L.T("ЭКСПЕДИЦИИ"),OpenExpeditions,"stone-button village-small").name="village-expeditions";
-            Button(bottom,L.T("ПРИПАСЫ"),OpenPreparation,"stone-button village-small").name="village-preparation";
+            Button(villageView,L.T("ОБЩИЙ ВИД"),villageMap.ResetView,"stone-button map-reset");
+            if(game.VillageCamera)villageMap.Attach(game.VillageCamera,game.VillageCamera.gameObject.scene);
         }
-        bool VillageCommand(Func<bool> command,Action success=null)
+        void FollowVillageGoal()
+        {
+            var v=game.Economy.Profile.village;
+            if(!v.started){OpenVillageCommunity();return;}
+            if(v.guideStep<5){FollowVillageGuide();return;}
+            foreach(var kind in VillageCatalog.ChapterBuildings(Math.Min(v.chapter,6)))
+                if(VillageCatalog.Level(v,kind)<VillageCatalog.ChapterBuildingLevel(Math.Min(v.chapter,6),kind)){villageMap.Focus((int)kind);OpenVillageBuildingDetails((int)kind);return;}
+            OpenExpeditions();
+        }
+        bool VillageCommand(Func<bool> command,Action success=null, string sound="village-tap")
         {
             if(!game.VillageAction(command))return false;
-            villageMap.Refresh();RefreshVillageSummary();success?.Invoke();return true;
+            game.Audio?.Play(sound);villageMap.Refresh();RefreshVillageSummary();success?.Invoke();return true;
         }
         void RefreshVillageSummary()
         {
             if(villageView==null)return;
             var p=game.Economy.Profile;var v=p.village;
             villageChapter.text=game.Economy.VillageOpen?L.T(VillageCatalog.Chapters[v.chapter-1]):L.T("Деревня · уровень профиля 2");
-            villageSummary.text=L.F("Репутация {0} · Знаки {1}\nПайки {2} / {3} · Жители {4} / {5}",v.reputation,v.signs,v.pantry,VillageCatalog.PantryCapacity(v),v.residents.Count(r=>r.recruited),VillageCatalog.Housing(v));
-            villageNotice.text=!game.Economy.VillageOpen?L.T("Откроется на втором уровне профиля."):!v.started?L.T("Нажми на площадь, чтобы встретить первых жителей."):v.pantry==0?L.T("Пайки закончились. Проверь ферму и кладовую."):L.T("Нажми на дом. Карту можно двигать и приближать.");
+            villageSummary.text=L.F("Репутация {0} · Знаки {1} · Еда {2}/{3} · Жители {4}/{5}",v.reputation,v.signs,v.pantry,VillageCatalog.PantryCapacity(v),v.residents.Count(r=>r.recruited),VillageCatalog.Housing(v));
+            villageNotice.text=v.started&&v.guideStep<5?L.T(VillageGuideSteps[v.guideStep]):!game.Economy.VillageOpen?L.T("Откроется на втором уровне профиля."):!v.started?L.T("Нажми на площадь, чтобы встретить первых жителей."):v.pantry==0?L.T("Пайки закончились. Проверь ферму и кладовую."):L.T("Нажми на дом. Карту можно двигать и приближать.");
         }
         void TickVillageView()
         {
@@ -80,67 +87,41 @@ namespace PickaxeFall
                 Text(card,L.T("Все огни зажжены. Жители дома. Теперь можно браться за трудные экспедиции и украшать площадь."),"description");
                 Button(card,L.T("УКРАСИТЬ ПЛОЩАДЬ"),()=>VillageCommand(game.Economy.TryVillageDecoration,OpenVillageCommunity),"stone-button compact-button");
             }
-            Button(card,L.T("УЛУЧШИТЬ ПЛОЩАДЬ"),()=>OpenVillageBuildingDetails(0),"stone-button compact-button");
+            Button(card,L.T("УЛУЧШИТЬ ПЛОЩАДЬ"),()=>OpenBuildingUpgrade(0),"stone-button compact-button");
             Button(card,L.T("КАК ВСЁ УСТРОЕНО"),()=>OpenVillageGuide(0),"stone-button compact-button");
+            Button(card,L.T("СКЛАД ИЗДЕЛИЙ"),OpenVillageStorage,"stone-button compact-button").name="village-storage";
+            Button(card,L.T("ЕДА И КЛАДОВАЯ"),OpenVillageFood,"stone-button compact-button").name="village-food";
+            Button(card,L.T("ПРИПАСЫ"),OpenPreparation,"stone-button compact-button").name="village-preparation";
             Button(card,L.T("ЖИТЕЛИ"),OpenVillageResidents,"stone-button compact-button").name="village-residents";
             Button(card,L.T("ТОРГОВЫЕ ЗАКАЗЫ"),OpenVillageOrders,"stone-button compact-button").name="village-orders";
             Button(card,L.T("ЭКСПЕДИЦИИ"),OpenExpeditions,"stone-button compact-button");
         }
+        static readonly string[] VillageGuideSteps={"Восстанови дом у колодца.","Восстанови ферму.","Выбери урожай и назначь работника на ферму.","Дождись урожая и собери его на склад.","Перенеси продукты в кладовую."};
         void OpenVillageGuide(int page)
         {
-            var card=VillagePanel(L.T("Добро пожаловать в деревню"),OpenVillageCommunity);
-            string[] headings={"Дом и ферма","Работа жителей","Запасы и дорога","Община"};
-            string[] pages={
-                "Начни с дома у колодца и фермы. Два первых жителя уже здесь. На ферме выбери урожай и назначь Марту: своё дело она делает быстрее.",
-                "Жители работают, пока ты в шахте или вне игры. Они едят только во время работы. Урожай нужно собрать на склад, а продукты — перенести в кладовую. Без еды работа остановится; ничего не пропадёт.",
-                "Выбери рецепт и нужный запас. Мастерская будет повторять партии, пока хватает сырья и места. Уже начатая партия не потеряется при смене работника. Припасы для спуска откроются позже.",
-                "В каждой главе четыре экспедиции и несколько построек. За помощь жители дают знаки и репутацию. Знаки нужны для новых жителей и чертежей. Заказы можно менять бесплатно, у них нет срока."};
-            BoldText(card,L.T(headings[page]),"section-label");Text(card,L.T(pages[page]),"description");
-            Button(card,page<3?L.T("ДАЛЬШЕ"):L.T("В ДЕРЕВНЮ"),()=>{if(page<3)OpenVillageGuide(page+1);else CloseModal();},"stone-button primary").name="village-guide-next";
+            var v=game.Economy.Profile.village;
+            if(v.guideStep>=5){game.Economy.TryVillageGuide(true);v=game.Economy.Profile.village;}
+            var card=VillagePanel(L.T("Первые шаги в деревне"));
+            BoldText(card,L.F("Шаг {0} из 5",v.guideStep+1),"section-label");Text(card,L.T(VillageGuideSteps[v.guideStep]),"description");
+            Button(card,L.T("ПОКАЗАТЬ"),FollowVillageGuide,"stone-button primary").name="village-guide-next";
+            Button(card,L.T("ПРОПУСТИТЬ ОБУЧЕНИЕ"),()=>VillageCommand(()=>game.Economy.TryVillageGuide(false),()=>CloseModal()),"stone-button compact-button");
+        }
+        void FollowVillageGuide()
+        {
+            var v=game.Economy.Profile.village;CloseModal();
+            if(v.guideStep==4){OpenVillageFood();return;}
+            int building=v.guideStep==0?1:3;villageMap.Focus(building);OpenVillageBuildingDetails(building);
         }
         void OpenVillageBuilding(int index)
         {
             if(!game.Economy.Profile.village.started||index==0){OpenVillageCommunity();return;}
             OpenVillageBuildingDetails(index);
         }
-        void OpenVillageBuildingDetails(int index)
+        void OpenVillageBuildingDetails(int index)=>OpenFriendlyBuilding(index,false);
+        void OpenBuildingUpgrade(int index)
         {
-            openedVillageBuilding=index;
             var p=game.Economy.Profile;var v=p.village;var b=v.buildings[index];
-            var card=VillagePanel(L.T(VillageCatalog.Buildings[index]));
-            Icon(card,VillageArt.Building(index,b.level),"village-detail-art");
-            Text(card,L.F("Уровень {0} / 3",b.level),"section-label");
-            var live=Text(card,"","description");
-            void UpdateStatus(){var current=game.Economy.Profile.village.buildings[index];if(card.panel!=null)live.text=VillageSimulation.Status(game.Economy.Profile,index,game.Economy.VillageReservation())+(current.batchActive?L.F(" · осталось работы: {0} с",Math.Ceiling(current.workRemaining)):"");}
-            card.schedule.Execute(UpdateStatus).Every(1000);UpdateStatus();
-            if(index==3)Button(card,L.T("СОБРАТЬ УРОЖАЙ"),()=>VillageCommand(game.Economy.TryCollectHarvest,()=>OpenVillageBuildingDetails(index)),"stone-button compact-button").name="harvest-collect";
-            if(index is 1 or 2){Text(card,L.T("Дома дают места для жителей. На третьем уровне здесь помещается четверо."),"description");Button(card,L.T("ЖИТЕЛИ"),OpenVillageResidents,"stone-button compact-button");}
-            if(index==4)Button(card,L.T("ОТКРЫТЬ СКЛАД"),OpenVillageStorage,"stone-button compact-button");
-            if(index==5)Button(card,L.T("ПОПОЛНИТЬ ПАЙКИ"),()=>VillageCommand(game.Economy.TryFillPantry,()=>OpenVillageBuildingDetails(index)),"stone-button compact-button");
-            if(index==10)Button(card,L.T("ЗАКАЗЫ"),OpenVillageOrders,"stone-button compact-button");
-            if(index==11){Button(card,L.T("ЭКСПЕДИЦИИ"),OpenExpeditions,"stone-button compact-button");Button(card,L.T("ЧЕРТЕЖИ И ПРИПАСЫ"),OpenPreparation,"stone-button compact-button");}
-            if(b.level>0&&VillageCatalog.Recipes.Any(r=>(int)r.building==index))
-            {
-                Button(card,L.T("НАЗНАЧИТЬ РАБОТНИКА"),()=>OpenWorkers(index),"stone-button compact-button").name="assign-workers";
-                Text(card,L.T("Выбери поручение. Производство повторяется до нужного запаса. Своё дело житель делает на 25% быстрее."),"description");
-                for(int n=0;n<VillageCatalog.Recipes.Length;n++)
-                {
-                    int recipe=n;var def=VillageCatalog.Recipes[n];if((int)def.building!=index)continue;
-                    var row=Box(card,"village-recipe-row");
-                    Icon(row,VillageArt.Product((int)def.output),"village-good-icon");BoldText(row,L.T(def.title)+$" ×{def.count}","skill-summary");
-                    Text(row,L.F("{0} мин работы",Progression.Number(def.seconds/60d)),"description");
-                    ShowVillageCost(row,def.cost);
-                    var select=Button(row,b.recipe==n?L.T("ВЫБРАНО"):L.T("ПОРУЧИТЬ"),()=>VillageCommand(()=>game.Economy.TryVillageRecipe(index,recipe,b.target),()=>OpenVillageBuildingDetails(index)),"stone-button compact-button");
-                    select.name="village-recipe-"+n;select.SetEnabled(VillageCatalog.RecipeAvailable(p,n));
-                    Button(row,L.T("СБЕРЕЧЬ СЫРЬЁ"),()=>VillageCommand(()=>game.Economy.TryPinVillageGoal(-1,recipe)),"stone-button village-small");
-                }
-                if(b.recipe>=0)
-                {
-                    var target=new IntegerField(L.T("Нужный запас")){value=b.target,name="village-production-target"};card.Add(target);
-                    Button(card,L.T("СОХРАНИТЬ ЗАПАС"),()=>VillageCommand(()=>game.Economy.TryVillageRecipe(index,b.recipe,Math.Clamp(target.value,0,10000)),()=>OpenVillageBuildingDetails(index)),"stone-button compact-button");
-                    Text(card,L.T("0 — не начинать новые партии. Уже начатая партия сохранится."),"footnote");
-                }
-            }
+            var card=VillagePanel(L.T(VillageCatalog.Buildings[index]),()=>OpenVillageBuildingDetails(index));
             if(b.level<3&&b.constructionUntil==0)
             {
                 Text(card,L.F("Следующий уровень · нужна глава {0}",VillageCatalog.BuildChapter(v,index)),"section-label");
@@ -150,13 +131,14 @@ namespace PickaxeFall
                 BuildAvailability();card.schedule.Execute(BuildAvailability).Every(1000);
                 Button(card,L.T("СБЕРЕЧЬ НА ПОСТРОЙКУ"),()=>VillageCommand(()=>game.Economy.TryPinVillageGoal(index,-1)),"stone-button compact-button");
             }
+            else Text(card,L.T(b.level==3?"Постройка полностью улучшена.":"Строительство уже идёт."),"description");
         }
         void ConfirmVillageBuild(int index)
         {
             var card=VillagePanel(L.T("Начать строительство?"),()=>OpenVillageBuildingDetails(index));
             ShowVillageCost(card,VillageCatalog.BuildCost(game.Economy.Profile.village,index));
             Text(card,L.T("Материалы будут потрачены. Стройка займёт 10 секунд и продолжится после выхода."),"description");
-            Button(card,L.T("СТРОИТЬ"),()=>VillageCommand(()=>game.Economy.TryBuildVillage(index),()=>{CloseModal();Celebrate(L.T("СТРОЙКА НАЧАЛАСЬ"));}),"stone-button primary").name="village-build-confirm";
+            Button(card,L.T("СТРОИТЬ"),()=>VillageCommand(()=>game.Economy.TryBuildVillage(index),()=>{CloseModal();game.Audio?.Play("village-build");Celebrate(L.T("СТРОЙКА НАЧАЛАСЬ"));}),"stone-button primary").name="village-build-confirm";
         }
         void ShowVillageCost(VisualElement parent,VillageCost cost)
         {
@@ -270,30 +252,58 @@ namespace PickaxeFall
             Text(card,L.T("Добыча останется в рюкзаке. Сюжетной награды не будет, а взятые припасы не вернутся."),"description");
             Button(card,L.T("ЗАВЕРШИТЬ ПОПЫТКУ"),()=>{CloseModal();game.AbandonRun();},"stone-button primary").name="confirm-abandon-expedition";
         }
+        int expeditionChapter;
         void OpenExpeditions()
         {
-            var card=VillagePanel(L.T("Экспедиции"));var v=game.Economy.Profile.village;
-            if(!v.started){Text(card,L.T("Сначала встреть жителей на площади."),"description");return;}
-            Text(card,L.T("Кирка указана заранее. Её купленные улучшения действуют. Вход бесплатный; добыча остаётся даже при неудаче. Основное сырьё выгоднее добывать в обычной шахте."),"description");
-            foreach(var def in VillageCatalog.Missions)
+            var p=game.Economy.Profile;var v=p.village;
+            var card=VillagePanel(L.T("Экспедиции"));
+            if(!v.started){Text(card,L.T("Сначала встреть жителей на площади."),"description");Button(card,L.T("НА ПЛОЩАДЬ"),OpenVillageCommunity,"stone-button primary");return;}
+            if(expeditionChapter==0)expeditionChapter=Math.Min(v.chapter,6);
+            var chapters=Box(card,"village-actions");
+            for(int chapter=1;chapter<=6;chapter++)
             {
-                if(def.chapter>Math.Min(v.chapter,6))continue;
-                int id=def.id;var row=Box(card,"village-order");
-                Icon(row,PixelArt.Pickaxe(def.tier),"village-good-icon");
-                BoldText(row,(v.missions[id]?"✓ ":"")+L.T(def.title),"section-label");
-                Text(row,L.T(def.story),"description");
-                Text(row,WorldCatalog.Name(def.map)+" · "+L.T(game.ShopBalance.pickaxes[def.tier].title)+" · "+def.depth+L.T(" м"),"description");
-                Text(row,def.goal==ExpeditionGoal.Reach?L.F("Доберись до {0} м.",def.depth):def.goal==ExpeditionGoal.Recover?L.T("Открой контейнер в отмеченном слое."):def.goal==ExpeditionGoal.Samples?L.F("Добудь образцы: {0} ×{1}",GameBalance.BlockName(def.sample),def.target):L.F("Расчисти блоков в отмеченном слое: {0}",def.target),"description");
-                if(def.goal==ExpeditionGoal.Samples)Text(row,L.T("Отмеченные образцы идут общине. Остальная добыча остаётся в рюкзаке."),"footnote");
-                if(!v.missions[id])Text(row,L.F("Первая награда: {0} мон. · {1} знаков · {2} репутации",40*def.chapter,VillageCatalog.SignsReward(def.chapter),VillageCatalog.ReputationReward(def.chapter)),"cost-enough description");
-                else Text(row,L.T("Сюжетная награда уже получена."),"footnote");
-                if(v.missionBestTicks[id]>0)Text(row,L.F("Лучшее время: {0} с",Progression.Number(v.missionBestTicks[id]/60d)),"footnote");
-                string reason=game.ExpeditionUnavailable(id);
-                var start=Button(row,L.T("ОТПРАВИТЬСЯ"),()=>{if(game.StartExpedition(id)){CloseModal();SelectTab(HubTab.Mine);}},"stone-button compact-button");start.name="expedition-start-"+id;start.SetEnabled(reason==null&&game.Phase!=RunPhase.Equipped);
-                if(reason!=null)Text(row,reason,"footnote");
-                if(v.chapter>=7)Button(row,L.T("СЛОЖНОЕ ИСПЫТАНИЕ"),()=>{if(game.StartExpedition(id,true)){CloseModal();SelectTab(HubTab.Mine);}},"stone-button compact-button");
+                int choice=chapter;var button=Button(chapters,chapter.ToString(),()=>{expeditionChapter=choice;OpenExpeditions();},"stone-button village-small"+(chapter==expeditionChapter?" active":""));
+                button.SetEnabled(chapter<=v.chapter);
             }
-            Button(card,L.T("ПОДГОТОВИТЬ ПРИПАСЫ"),OpenPreparation,"stone-button compact-button");
+            BoldText(card,L.T(VillageCatalog.Chapters[expeditionChapter-1]),"section-label");
+            Text(card,L.T("Вход бесплатный. Кирка указана заранее; её улучшения действуют. Выпавшая в рулетке кирка будет ждать возвращения."),"footnote");
+            foreach(var def in VillageCatalog.Missions.Where(d=>d.chapter==expeditionChapter))
+            {
+                int id=def.id;var row=Box(card,"village-order");Icon(row,PixelArt.Pickaxe(def.tier),"village-good-icon");
+                BoldText(row,(v.missions[id]?"✓ ":"")+L.T(def.title),"section-label");
+                string goal=def.goal==ExpeditionGoal.Reach?L.F("Доберись до {0} м.",def.depth):def.goal==ExpeditionGoal.Recover?L.T("Найди и разбей отмеченный сундук."):def.goal==ExpeditionGoal.Samples?L.F("Собери образцы: {0} ×{1}",GameBalance.BlockName(def.sample),def.target):L.F("Разбери отмеченный завал: {0} блоков",def.target);
+                Text(row,goal,"description");Text(row,WorldCatalog.Name(def.map)+" · "+L.T(game.ShopBalance.pickaxes[def.tier].title),"footnote");
+                string reason=game.ExpeditionUnavailable(id);
+                if(reason!=null){Text(row,reason,"village-status");Button(row,L.T("КАК ОТКРЫТЬ"),()=>ResolveExpedition(id),"stone-button compact-button");}
+                else
+                {
+                    var start=Button(row,v.missions[id]?L.T("ПОВТОРИТЬ"):L.T("ПОДГОТОВИТЬСЯ"),()=>OpenExpeditionBrief(id,false),"stone-button primary");start.name="expedition-start-"+id;
+                    if(v.chapter>=7)Button(row,L.T("СЛОЖНОЕ ИСПЫТАНИЕ"),()=>OpenExpeditionBrief(id,true),"stone-button compact-button");
+                }
+            }
+        }
+        void ResolveExpedition(int id)
+        {
+            var p=game.Economy.Profile;var d=VillageCatalog.Missions[id];
+            if(!p.village.started){OpenVillageCommunity();return;}
+            if(d.chapter>p.village.chapter){OpenVillageCommunity();return;}
+            if(!WorldCatalog.Open(p,d.map)){CloseModal();SelectTab(HubTab.Mine);OpenMaps((int)d.map);return;}
+            if(id%4!=0&&!p.village.missions[id-1]){OpenExpeditionBrief(id-1,false);return;}
+            OpenPreparation();
+        }
+        void OpenExpeditionBrief(int id,bool challenge)
+        {
+            var d=VillageCatalog.Missions[id];var v=game.Economy.Profile.village;var card=VillagePanel(L.T(d.title),OpenExpeditions);
+            Icon(card,PixelArt.Pickaxe(d.tier),"village-detail-art");
+            Text(card,L.T(d.story),"description");Text(card,WorldCatalog.Name(d.map)+" · "+L.T(game.ShopBalance.pickaxes[d.tier].title),"section-label");
+            Text(card,d.goal==ExpeditionGoal.Reach?L.F("Доберись до {0} м.",d.depth):d.goal==ExpeditionGoal.Recover?L.T("Разбей отмеченный сундук в конце пещеры."):d.goal==ExpeditionGoal.Samples?L.F("Образцы для общины: {0} ×{1}",GameBalance.BlockName(d.sample),d.target):L.F("Блоков в отмеченном завале: {0}",d.target),"description");
+            if(!v.missions[id])Text(card,L.F("Награда: {0} мон. · {1} знаков · {2} репутации",40*d.chapter,VillageCatalog.SignsReward(d.chapter),VillageCatalog.ReputationReward(d.chapter)),"cost-enough description");
+            else Text(card,L.T("Награда за первое прохождение уже получена."),"footnote");
+            Text(card,L.T("Обычная добыча остаётся при неудаче. Отмеченные образцы передаются общине. Припасы расходуются только в начале спуска."),"footnote");
+            string reason=game.ExpeditionUnavailable(id);
+            if(reason!=null)Text(card,reason,"village-status");
+            Button(card,L.T("ВЫБРАТЬ ПРИПАСЫ"),OpenPreparation,"stone-button compact-button");
+            var start=Button(card,L.T("В ЭКСПЕДИЦИЮ"),()=>{if(game.StartExpedition(id,challenge)){CloseModal();SelectTab(HubTab.Mine);}},"stone-button primary");start.name="expedition-confirm-"+id;start.SetEnabled(reason==null);
         }
     }
 }

@@ -6,7 +6,7 @@ namespace PickaxeFall
     // Replaced as a whole at save time; never mutate an already published snapshot.
     [Serializable] public sealed class RunSnapshot
     {
-        public int version=7,seed,ticks,depth,blocks,benches,toolCount,selectedTool,selectedTier;
+        public int version=8,seed,ticks,depth,blocks,benches,toolCount,selectedTool,selectedTier;
         public MapId map;
         public bool expeditionMode;
         public ExpeditionRun expedition;
@@ -31,7 +31,7 @@ namespace PickaxeFall
                 Array.Resize(ref levels,Progression.KeyCount);var rolls=new EffectRolls();rolls.Reset(seed);var extended=rolls.Capture();Array.Copy(rollStates,extended,17);rollStates=extended;
                 Array.Resize(ref attempts,Progression.KindCount);Array.Resize(ref successes,Progression.KindCount);
             }
-            if((version<1 || version>7) || ticks<0 || depth<0 || toolCount<1 || toolCount>5 || selectedTool<0 || selectedTool>=5 || selectedTier<0 || selectedTier>4 ||
+            if((version<1 || version>8) || ticks<0 || depth<0 || toolCount<1 || toolCount>5 || selectedTool<0 || selectedTool>=5 || selectedTier<0 || selectedTier>4 ||
                 string.IsNullOrEmpty(balanceJson) || levels==null || levels.Length!=Progression.KeyCount || loot==null || loot.Length!=ResourceInventory.SlotCount ||
                 rollStates==null || rollStates.Length!=Progression.KindCount || attempts==null || attempts.Length!=Progression.KindCount || successes==null || successes.Length!=Progression.KindCount ||
                 tools==null || tools.Length!=5 || cells==null || benefits==null || !Finite(energy) || !Finite(energyEarned) || energy<0 || energyEarned<0)

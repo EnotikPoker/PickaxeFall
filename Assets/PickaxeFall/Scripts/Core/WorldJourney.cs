@@ -31,6 +31,6 @@ namespace PickaxeFall
     }
     public sealed partial class EconomyService
     {
-        public bool TrySelectMap(MapId map){if(!System.Enum.IsDefined(typeof(MapId),map)||!WorldCatalog.Open(Profile,map)){LastError=L.T("Сначала построй маршрут.");return false;}var p=Profile.Copy();p.selectedMap=map;return Commit(p);}
+        public bool TrySelectMap(MapId map){if(!System.Enum.IsDefined(typeof(MapId),map)||!WorldCatalog.Open(Profile,map)){LastError=L.T("Сначала построй маршрут.");return false;}var p=Profile.Copy();p.selectedMap=map;p.departure=new PendingDeparture();return Commit(p);}
     }
 }
