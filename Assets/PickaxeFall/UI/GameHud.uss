@@ -365,3 +365,30 @@ Label { white-space: normal; flex-shrink: 0; }
 .journal-top .title { flex-shrink: 1; margin-right: 16px; }
 .journal-close { width: 90px; height: 90px; flex-shrink: 0; font-size: 46px; padding: 0; }
 .daily-claim:disabled { opacity: 1; color: rgb(87, 86, 67); background-color: rgb(194, 190, 165); border-color: rgb(170, 164, 133); }
+
+.village-window { padding: 0; background-color: rgb(56, 84, 63); }
+.village-page { flex-grow: 1; min-height: 0; }
+.village-top { padding: 18px; background-color: rgb(48, 66, 56); }
+.village-heading { color: rgb(247, 226, 168); font-size: 37px; white-space: normal; }
+.village-summary { font-size: 30px; color: rgb(231, 233, 204); white-space: normal; margin: 10px 0; }
+.village-actions { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; }
+.village-small { flex-grow: 1; min-width: 150px; min-height: 86px; font-size: 26px; padding: 10px; margin: 4px; white-space: normal; }
+.village-notice { font-size: 26px; color: rgb(207, 218, 175); white-space: normal; margin-top: 10px; }
+.village-map { flex-grow: 1; min-height: 450px; overflow: hidden; background-color: rgb(62, 99, 74); }
+.village-canvas { position: absolute; width: 2800px; height: 1750px; }
+.village-tile, .village-tree, .village-person { position: absolute; -unity-background-scale-mode: scale-to-fit; }
+.village-building { position: absolute; padding: 0; border-width: 0; background-color: rgba(0,0,0,0); align-items: center; justify-content: flex-end; }
+.village-building:hover { background-color: rgba(247,230,156,.15); }
+.village-building-art { position: absolute; top: 0; left: 0; width: 200px; height: 220px; -unity-background-scale-mode: scale-to-fit; }
+.village-building-name { width: 220px; font-size: 34px; color: rgb(255,241,202); background-color: rgba(37,53,38,.85); padding: 5px; white-space: nowrap; -unity-text-align: middle-center; }
+.village-building-state { font-size: 24px; color: rgb(214,221,167); background-color: rgba(37,53,38,.85); padding: 3px; }
+.village-locked { opacity: .6; }
+.village-dialog { background-color: rgb(218,218,182); }
+.village-detail-art { width: 300px; height: 330px; align-self: center; -unity-background-scale-mode: scale-to-fit; }
+.village-recipe-row, .village-order, .village-resident-row { padding: 18px; margin: 12px 0; background-color: rgba(255,251,214,.4); border-left-width: 5px; border-left-color: rgb(128,142,84); }
+.village-good-cost { flex-direction: row; align-items: center; }
+.village-good-cost .description { flex-shrink: 1; }
+.village-good-icon { width: 66px; height: 66px; margin-right: 12px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.village-resident-portrait { width: 90px; height: 120px; -unity-background-scale-mode: scale-to-fit; }
+.village-preparation-shortcut { min-height: 68px; font-size: 27px; margin-top: 8px; }
+.tabs .tab { min-width: 0; flex-basis: 0; font-size: 29px; }

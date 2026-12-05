@@ -46,7 +46,7 @@ namespace PickaxeFall
         public RunSnapshot CaptureRun()
         {
             if(Phase!=RunPhase.Mining)return null;
-            var saved=new RunSnapshot {map=CurrentMap,spawners=World.CaptureTrials(),seed=Seed,ticks=Clock.Ticks,depth=Depth,blocks=BlocksBroken,benches=WorkbenchesUsed,toolCount=RunToolCount,selectedTool=SelectedToolIndex,selectedTier=selectedTier,
+            var saved=new RunSnapshot {map=CurrentMap,expeditionMode=IsExpedition,expedition=Expedition==null?null:JsonUtility.FromJson<ExpeditionRun>(JsonUtility.ToJson(Expedition)),preparation=Preparation,spawners=World.CaptureTrials(),seed=Seed,ticks=Clock.Ticks,depth=Depth,blocks=BlocksBroken,benches=WorkbenchesUsed,toolCount=RunToolCount,selectedTool=SelectedToolIndex,selectedTier=selectedTier,
                 balanceJson=JsonUtility.ToJson(balance),benchVisits=BenchVisits.ToArray(),liquids=World.Liquids.Capture(),rescueUsed=RescueUsed,levels=RunUpgrades.CaptureLevels(),dashUnlocked=RunUpgrades.DashUnlocked,plungeUnlocked=RunUpgrades.PlungeUnlocked,
                 energy=Energy.Value,energyEarned=Energy.Earned,loot=(long[])OreCounts.Clone(),rollStates=Rolls.Capture(),attempts=(long[])Rolls.Attempts.Clone(),successes=(long[])Rolls.Successes.Clone(),
                 benefits=JsonUtility.FromJson<RunBenefits>(JsonUtility.ToJson(Benefits)),cells=World.CaptureChanges(),tools=new ToolSnapshot[tools.Count]};
@@ -55,7 +55,7 @@ namespace PickaxeFall
         }
         public void RestoreRun(RunSnapshot saved)
         {
-            saved.Validate();StopAllCoroutines();foreach(var tool in tools)tool.Stop();Effects.Clear();UseOriginalBalance();
+            saved.Validate();Expedition=saved.expeditionMode?saved.expedition:null;Preparation=saved.preparation??new();StopAllCoroutines();foreach(var tool in tools)tool.Stop();Effects.Clear();UseOriginalBalance();
             restoredBalance=Instantiate(originalBalance);JsonUtility.FromJsonOverwrite(saved.balanceJson,restoredBalance);if(saved.version==1){restoredBalance.rulesVersion=1;restoredBalance.progression=ProgressionBalance.Legacy();}
             if(saved.version<3)restoredBalance.progression.energyChargeModel=0;
             if(saved.version<4){restoredBalance.map=MapId.Mine;restoredBalance.progression.worldRecipes=false;restoredBalance.progression.ExpandSlots();}else restoredBalance.map=saved.map;

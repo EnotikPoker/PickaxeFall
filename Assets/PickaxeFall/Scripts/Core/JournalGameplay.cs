@@ -14,7 +14,7 @@ namespace PickaxeFall
             Economy.RefreshDailyTasks();
             var journal = Economy.Profile.journal;
             journal.miningTicks = ProfileJournal.Add(journal.miningTicks, 1);
-            journal.Record(DailyGoal.ReachDepth, Depth);
+            if(!IsExpedition)journal.Record(DailyGoal.ReachDepth, Depth);
         }
         void RecordFinishedRun()
         {
@@ -26,7 +26,7 @@ namespace PickaxeFall
             journal.bestRunBlocks = System.Math.Max(journal.bestRunBlocks, BlocksBroken);
             journal.longestRunTicks = System.Math.Max(journal.longestRunTicks, Clock.Ticks);
             journal.Record(DailyGoal.FinishRuns);
-            journal.Record(DailyGoal.ReachDepth, Depth);
+            if(!IsExpedition)journal.Record(DailyGoal.ReachDepth, Depth);
         }
         public bool ClaimDaily(int index, long day)
         {

@@ -18,7 +18,9 @@ namespace PickaxeFall
         static void Check(bool value,string message){if(!value)throw new Exception("Cold resume audit: "+message);}
         IEnumerator Start()
         {
-            yield return null;var game=GetComponent<GameController>();string file=Path.Combine(game.ProfileDirectory,"expected.json");
+            yield return null;var game=GetComponent<GameController>();
+            if(Array.Exists(Environment.GetCommandLineArgs(),a=>a=="--resume-expedition")){yield return RuntimeVillageResume.Run(game);yield break;}
+            string file=Path.Combine(game.ProfileDirectory,"expected.json");
             if(game.TestMode=="savewrite")
             {
                 var p=game.Economy.Profile;p.dashUnlocked=true;p.plungeUnlocked=false;p.coins=4321;p.profileLevel=3;p.revealed[25]=true;p.bridgeStone=123;p.bridgeIron=4;p.portalObsidian=6;p.goalKind=GoalKind.Portal;

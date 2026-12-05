@@ -32,7 +32,7 @@ namespace PickaxeFall
         {
             Toast(text);toast.AddToClassList("celebration");toast.schedule.Execute(()=>toast.RemoveFromClassList("celebration")).ExecuteLater(game.Settings.ReducedEffects?100:650);
         }
-        void StartResults(){if(game.Depth>startingRecords[(int)game.CurrentMap]){game.Audio?.Ui(UiSound.Record);Celebrate(L.T("НОВЫЙ РЕКОРД · ")+game.Depth+L.T(" м"));}resultsAt=Time.unscaledTime;runGrid.Update(_=>0,kind=>game.OreCounts[(int)kind]>0);}
+        void StartResults(){if(!game.IsExpedition&&game.Depth>startingRecords[(int)game.CurrentMap]){game.Audio?.Ui(UiSound.Record);Celebrate(L.T("НОВЫЙ РЕКОРД · ")+game.Depth+L.T(" м"));}resultsAt=Time.unscaledTime;runGrid.Update(_=>0,kind=>game.OreCounts[(int)kind]>0);}
         void TickPresentation()
         {
             if(game.Phase==RunPhase.Ready || !game.Settings.LootMessages)

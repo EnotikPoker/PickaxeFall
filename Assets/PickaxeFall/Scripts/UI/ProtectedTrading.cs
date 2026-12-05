@@ -8,7 +8,7 @@ namespace PickaxeFall
     {
         void OpenSellSurplus()
         {
-            if(!game.CanTrade || game.Economy.Profile.goalKind==GoalKind.None)return;
+            if(!game.CanTrade || !game.Economy.HasTradeGoal)return;
             long[] amounts;long value;
             try{amounts=game.Economy.SurplusQuote(out value);checked{_=game.Wallet+value;}}catch(OverflowException){Toast(L.T("Слишком большая сумма."));return;}
             if(value<=0)return;
@@ -24,7 +24,7 @@ namespace PickaxeFall
         }
         void ReservationWarning(VisualElement card,BlockKind? selected,long quantity)
         {
-            if(game.Economy.Profile.goalKind==GoalKind.None)return;
+            if(!game.Economy.HasTradeGoal)return;
             bool title=false;
             foreach(var kind in ResourceInventory.Materials)
             {

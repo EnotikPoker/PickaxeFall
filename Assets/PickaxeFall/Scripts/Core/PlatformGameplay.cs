@@ -20,7 +20,7 @@ namespace PickaxeFall
         public bool SaveCheckpoint()=>SaveProgress();
         public void ApplyPlatformProfile(PlayerProfile profile)
         {
-            var run=profile.run;Economy.ReplaceSaved(profile);NewRun();if(run!=null)RestoreRun(run);SaveProgress();
+            var run=profile.run;Economy.ReplaceSaved(profile);InitializeVillage();NewRun();if(run!=null)RestoreRun(run);SaveProgress();
         }
         public void ChangeLanguage(string language)
         {

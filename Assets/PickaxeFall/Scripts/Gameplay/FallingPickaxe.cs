@@ -39,7 +39,7 @@ namespace PickaxeFall
         public bool AbilityActive => remaining > 0 && game.Clock.Now < abilityUntil;
         public int DamageHalfUnits => WetDamage(RawDamageHalfUnits);
         public int Durability { get; private set; }
-        public int MaxDurability => Stats.durability + game.RunUpgrades.DurabilityBonus(Tier);
+        public int MaxDurability => Mathf.CeilToInt((Stats.durability + game.RunUpgrades.DurabilityBonus(Tier))*game.Preparation.Durability);
         public PickaxeStats Stats => game.Balance.pickaxes[Tier];
         public Rigidbody2D Body => body;
 
@@ -154,8 +154,8 @@ namespace PickaxeFall
             visual.color = lavaHeat > 0 ? Color.Lerp(Color.white, new Color(1, .48f, .22f), .5f * lavaHeat / 1.25f) : Color.white;
             if (baseWear > 0)
             {
-                game.Benefits.LavaWearSaved += baseWear * (1 - game.RunUpgrades.LavaWearMultiplier);
-                lavaWear += baseWear * game.RunUpgrades.LavaWearMultiplier;
+                game.Benefits.LavaWearSaved += baseWear * (1 - game.RunUpgrades.LavaWearMultiplier*game.Preparation.Lava);
+                lavaWear += baseWear * game.RunUpgrades.LavaWearMultiplier*game.Preparation.Lava;
                 int loss = Mathf.FloorToInt(lavaWear + .00001f);
                 lavaWear = Mathf.Max(0, lavaWear - loss);
 #if PICKAXEFALL_DEVTOOLS
