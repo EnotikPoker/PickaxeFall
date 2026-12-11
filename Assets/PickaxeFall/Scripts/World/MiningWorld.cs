@@ -30,6 +30,17 @@ namespace PickaxeFall
         public IEnumerable<MineBlock> LoadedBlocks { get {foreach(var list in rows.Values)foreach(var block in list)if(!block.IsBroken)yield return block;} }
         public bool IsExpeditionTarget(BlockKind kind,int x,int row)=>!game.IsSimulation&&game.IsExpeditionTarget(kind,row,x);
         public void SetBalance(GameBalance config)=>balance=config;
+        public int CellHealth(BlockKind kind,int x,int row)
+        {
+            int health=balance.BlockHealthHalfUnits(kind,row);
+            if(game.IsExpedition&&game.Expedition.layoutVersion==2&&kind==BlockKind.Cobblestone)
+            {
+                var d=game.ActiveExpeditionDefinition;
+                if(row>=d.depth+4&&row<=d.depth+6&&Mathf.Abs(x)<=7)
+                    health=Mathf.Max(health,balance.pickaxes[d.tier].damage*12);
+            }
+            return health;
+        }
 
         public void Initialize(GameController owner, GameBalance config)
         {
@@ -45,7 +56,7 @@ namespace PickaxeFall
             foreach (var row in rows.Values) foreach (var block in row) Return(block);
             RestoreTrials(null);Liquids.Reset(liquids);rows.Clear(); changes.Clear(); explosions.Clear(); ActiveBlocks = 0;
             if(saved!=null)foreach(var cell in saved)changes[new Vector2Int(cell.x,cell.row)]=new CellState {kind=cell.kind,health=cell.health,broken=cell.broken,litUntil=cell.litUntil};
-            generator = new MineGenerator(balance, runSeed); Stream(0);
+            generator = new MineGenerator(balance, runSeed); ResetSideCache(runSeed); Stream(0);
         }
         public void Stream(float depth) { wallTopHint = -depth + balance.spawnHeight + 12; wallBottomHint = -depth - 12; wantedRows.Clear(); WantWindow(depth); ApplyWindows(); }
         public void StreamTools(IReadOnlyList<FallingPickaxe> tools)
@@ -56,7 +67,7 @@ namespace PickaxeFall
                 float y = tool.Body.position.y; wallTopHint = Mathf.Max(wallTopHint, y + 12); wallBottomHint = Mathf.Min(wallBottomHint, y - 12);
                 WantWindow(-y);
             }
-            if (wantedRows.Count == 0) WantWindow(0);
+            if (wantedRows.Count == 0) return; // Hold the final scene until the next run.
             ApplyWindows();
         }
         void WantWindow(float depth)
@@ -90,7 +101,12 @@ namespace PickaxeFall
                 wall.transform.position = p; wall.size = new Vector2(1, top - bottom);
             }
         }
-        MineGenerator.Cell SampleCell(int x,int row) => game.Expedition==null ? generator.Sample(x,row) : game.Expedition.layoutVersion==0 ? ExpeditionWorld.LegacySample(VillageCatalog.Missions[game.Expedition.mission],game.Seed,x,row,game.Expedition.challenge) : ExpeditionTerrain.Sample(VillageCatalog.Missions[game.Expedition.mission],game.Seed,x,row,game.Expedition.challenge);
+        MineGenerator.Cell SampleCell(int x,int row)
+        {
+            if(game.Expedition==null)return TrySideCache(x,row,out var cache)?cache:generator.Sample(x,row);
+            var d=game.ActiveExpeditionDefinition;int version=game.Expedition.layoutVersion;
+            return version==0?ExpeditionWorld.LegacySample(d,game.Seed,x,row,game.Expedition.challenge):version==1?ExpeditionTerrain091.Sample(d,game.Seed,x,row,game.Expedition.challenge):ExpeditionPrototype.Sample(d,game.Seed,x,row,game.Expedition.challenge);
+        }
         void GenerateRow(int row)
         {
             var blocks = new List<MineBlock>(balance.worldWidth);

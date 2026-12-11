@@ -43,6 +43,7 @@ namespace PickaxeFall
             var card=Box(spawnerOverlay,"modal-card spawner-card");
             BoldText(card,L.T("Сломай спавнер"),"title");
             spawnerHelp=Text(card,L.T("30 нажатий за 8 секунд. Не успеешь — потеряешь 30% максимальной прочности этой кирки."),"spawner-help");
+            var reward=Box(card,"spawner-relic-reward");Icon(reward,RelicArt.Icon(0),"relic-art").name="trial-relic-icon";Text(reward,L.T("За победу — целая реликвия"),"description");
             spawnerTime=BoldText(card,L.T("8,0 с"),"spawner-count");spawnerTime.name="spawner-time";
             spawnerTarget=Box(card,"stone-button spawner-target");spawnerTarget.name="spawner-target";
             spawnerImage=Icon(spawnerTarget,PixelArt.Block(BlockKind.Spawner,0),"spawner-image");spawnerImage.pickingMode=PickingMode.Ignore;
@@ -62,6 +63,7 @@ namespace PickaxeFall
             var state=game.World.ActiveTrial;bool show=state!=null && game.Phase==RunPhase.Mining && !game.Paused && !settingsOpen;
             if(spawnerOverlay.style.display!=DisplayStyle.None&&!show)CancelUiPresses();
             Display(spawnerOverlay,show);if(!show)return;
+            var rewardIcon=root.Q("trial-relic-icon");if(rewardIcon!=null)rewardIcon.style.backgroundImage=Background.FromSprite(RelicArt.Icon(game.PreviewRelic(state.x,state.row,true)));
             SetText(spawnerCount,state.hits+" / "+SpawnerState.RequiredTaps);
             SetText(spawnerTime,state.done?(state.won?L.T("ГОТОВО!"):L.T("ВРЕМЯ ВЫШЛО")):state.remaining.ToString("0.0")+L.T(" с"));
             SetText(spawnerHelp,state.done?(state.won?L.T("Награда в рюкзаке."):L.T("Кирка потеряла 30% максимальной прочности.")):L.T("30 нажатий за 8 секунд. Не успеешь — потеряешь 30% максимальной прочности этой кирки."));

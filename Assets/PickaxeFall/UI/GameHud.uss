@@ -475,3 +475,29 @@ Label { white-space: normal; flex-shrink: 0; }
 .mine-panel .slot-odds { font-size: 32px; }
 .village-preparation-shortcut { min-height: 84px; font-size: 28px; }
 .supply-slots { top: 14px; }
+
+/* 0.10.0 prototype: pictorial guidance and compact equipment. */
+.relic-loadout { flex-direction: row; align-items: center; margin-bottom: 10px; height: 82px; }
+.relic-eyebrow { font-size: 24px; flex-grow: 1; color: rgb(58,66,39); }
+.relic-slot { width: 96px; height: 78px; min-height: 78px; margin-left: 12px; padding: 8px; -unity-background-scale-mode: scale-to-fit; font-size: 32px; }
+.relic-art { width: 96px; height: 96px; flex-shrink: 0; margin-right: 14px; -unity-background-scale-mode: scale-to-fit; }
+.relic-card { padding: 18px; margin-top: 15px; background-color: rgb(230,225,199); }
+.relic-finder { position: absolute; font-size: 24px; color: rgb(255,235,150); background-color: rgba(31,40,36,.9); padding: 8px; }
+.village-goal-icon { width: 110px; height: 112px; position: absolute; top: 10px; right: 12px; -unity-background-scale-mode: scale-to-fit; }
+.village-top .village-heading { margin-right: 125px; }
+.village-top .village-notice { font-size: 30px; padding: 12px; color: rgb(255,238,188); }
+.guided-building-art { width: 210px; height: 225px; align-self: center; -unity-background-scale-mode: scale-to-fit; margin-bottom: 15px; }
+.guided-action { min-height: 116px; padding-left: 105px; font-size: 33px; white-space: normal; }
+.guided-action-icon { position: absolute; width: 76px; height: 76px; left: 12px; top: 12px; -unity-background-scale-mode: scale-to-fit; }
+.guided-worker { padding: 18px; margin-bottom: 12px; background-color: rgb(235,228,198); }
+.guided-food-row { flex-direction: row; align-items: center; justify-content: center; }
+.guided-food-row .village-detail-art { width: 110px; height: 120px; }
+.spawner-relic-reward { flex-direction: row; align-items: center; }
+.relic-choices { flex-direction: row; margin-top: 12px; }
+.relic-choice { flex-basis: 0; flex-grow: 1; height: 110px; margin-right: 10px; align-items: center; padding: 8px; }
+.relic-choice .relic-art { width: 82px; height: 82px; margin-right: 0; }
+.village-goal-banner { flex-direction: row; align-items: center; margin-bottom: 8px; }
+.village-goal-icon { position: relative; top: auto; right: auto; width: 88px; height: 90px; flex-shrink: 0; }
+.village-goal-banner .village-notice { flex-shrink: 1; white-space: normal; }
+.village-top .guided-action { margin-bottom: 8px; min-height: 100px; background-color: rgb(92,121,40); color: rgb(255,249,225); }
+.village-mine-goal { font-size: 26px; white-space: normal; color: rgb(57,79,41); margin-bottom: 10px; }

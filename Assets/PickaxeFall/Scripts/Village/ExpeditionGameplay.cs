@@ -9,6 +9,8 @@ namespace PickaxeFall
         public ExpeditionRun Expedition { get; private set; }
         public RunPreparation Preparation { get; private set; } = new();
         public bool IsExpedition => Expedition != null;
+        public ExpeditionDefinition ActiveExpeditionDefinition=>Expedition==null?null:ExpeditionPrototype.Definition(Expedition.mission,Expedition.layoutVersion);
+        bool ExpeditionGoalReached()=>ActiveExpeditionDefinition.goal==ExpeditionGoal.Reach?Depth>=ActiveExpeditionDefinition.depth&&(Expedition.layoutVersion<2||Expedition.progress>=ActiveExpeditionDefinition.target):Expedition.progress>=ActiveExpeditionDefinition.target;
         bool expeditionSavePending;
         float expeditionRetryAt;
         void RetryExpeditionResult()
@@ -19,14 +21,15 @@ namespace PickaxeFall
         void UpdateExpeditionOutcome()
         {
             if(Expedition==null||Expedition.abandoned)return;
-            var def=VillageCatalog.Missions[Expedition.mission];
-            Expedition.success=def.goal==ExpeditionGoal.Reach?Depth>=def.depth:Expedition.progress>=def.target;
+            var def=ActiveExpeditionDefinition;
+            Expedition.success=ExpeditionGoalReached();
         }
         public bool IsExpeditionTarget(BlockKind kind,int row,int x=0)
         {
             if(Expedition==null||Expedition.settled)return false;
-            var d=VillageCatalog.Missions[Expedition.mission];
-            if(Expedition.layoutVersion>0)return ExpeditionTerrain.Target(d,x,row,kind);
+            var d=ActiveExpeditionDefinition;
+            if(Expedition.layoutVersion==2)return ExpeditionPrototype.Target(d,Seed,x,row,kind);
+            if(Expedition.layoutVersion==1)return ExpeditionTerrain091.Target(d,x,row,kind);
             return d.goal switch {
                 ExpeditionGoal.Recover=>row==d.depth&&kind==BlockKind.Chest,
                 ExpeditionGoal.Samples=>kind==d.sample&&row>=d.depth-5&&row<=d.depth+3,
@@ -36,7 +39,7 @@ namespace PickaxeFall
         public bool IsExpeditionSample(MineBlock block)
         {
             if(Expedition==null)return false;
-            var def=VillageCatalog.Missions[Expedition.mission];
+            var def=ActiveExpeditionDefinition;
             return def.goal==ExpeditionGoal.Samples&&block.Kind==def.sample&&IsExpeditionTarget(block.Kind,block.Row,block.Column);
         }
         public string ExpeditionObjective
@@ -44,8 +47,9 @@ namespace PickaxeFall
             get
             {
                 if(Expedition==null)return "";
-                var d=VillageCatalog.Missions[Expedition.mission];
-                if(Expedition.settled)return L.T(Expedition.success?"ЭКСПЕДИЦИЯ ЗАВЕРШЕНА":"ЭКСПЕДИЦИЯ НЕ ЗАВЕРШЕНА");
+                var d=ActiveExpeditionDefinition;
+                if(Expedition.settled)return EndDescription;
+                if(Expedition.layoutVersion==2&&d.goal==ExpeditionGoal.Reach)return L.F("Метки: {0} / {1} · цель {2} м",Expedition.progress,d.target,d.depth);
                 return d.goal==ExpeditionGoal.Reach?L.F("Цель: {0} м",d.depth):L.F(d.goal==ExpeditionGoal.Samples?"Образцы: {0} / {1}":"Цель: {0} / {1}",Expedition.progress,d.target);
             }
         }
@@ -74,8 +78,8 @@ namespace PickaxeFall
             if(reason!=null){hud?.Toast(reason);return false;}
             if(!RememberDeparture())return false;
             NewRun();
-            Expedition=new ExpeditionRun {mission=mission,challenge=challenge,layoutVersion=1};
-            var def=VillageCatalog.Missions[mission];
+            Expedition=new ExpeditionRun {mission=mission,challenge=challenge,layoutVersion=ExpeditionPrototype.Enabled(mission)?2:1};
+            var def=ActiveExpeditionDefinition;
             restoredBalance=Instantiate(originalBalance);balance=restoredBalance;balance.map=def.map;
             if(challenge)balance.lavaWearPerSecond*=1.35f;
             // These are old, crumbling room walls, not the harder masonry in
@@ -104,8 +108,9 @@ namespace PickaxeFall
         void TickExpedition()
         {
             if(Expedition==null||Expedition.settled||Phase!=RunPhase.Mining||WorldFrozen)return;
-            var d=VillageCatalog.Missions[Expedition.mission];
-            bool success=d.goal==ExpeditionGoal.Reach?Depth>=d.depth:Expedition.progress>=d.target;
+            var d=ActiveExpeditionDefinition;
+            if(Expedition.layoutVersion==2&&d.goal==ExpeditionGoal.Reach)VisitExpeditionMarkers();
+            bool success=ExpeditionGoalReached();
             // A finite mission never becomes a second endless mine. If the goal
             // was missed, the bottom ends the attempt with the mined loot intact.
             if(success || Depth>d.depth+14)
@@ -114,8 +119,8 @@ namespace PickaxeFall
         void RecordExpeditionBlock(MineBlock block)
         {
             if(Expedition==null||Expedition.settled)return;
-            var d=VillageCatalog.Missions[Expedition.mission];
-            bool count=Expedition.layoutVersion>0?ExpeditionTerrain.Target(d,block.Column,block.Row,block.Kind):d.goal switch {
+            var d=ActiveExpeditionDefinition;
+            bool count=Expedition.layoutVersion==2?ExpeditionPrototype.Target(d,Seed,block.Column,block.Row,block.Kind):Expedition.layoutVersion==1?ExpeditionTerrain091.Target(d,block.Column,block.Row,block.Kind):d.goal switch {
                 ExpeditionGoal.Recover => block.Row==d.depth && (block.Kind==BlockKind.Chest||block.Kind==BlockKind.MinecartChest),
                 ExpeditionGoal.Samples => block.Kind==d.sample,
                 ExpeditionGoal.ClearRoom => block.Row>=d.depth-3 && block.Row<=d.depth+3,

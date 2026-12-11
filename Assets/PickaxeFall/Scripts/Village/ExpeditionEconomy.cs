@@ -4,7 +4,7 @@ namespace PickaxeFall
 {
     public sealed partial class EconomyService
     {
-        public bool TrySettleExpedition(ExpeditionRun run,int ticks)
+        public bool TrySettleExpedition(ExpeditionRun run,int ticks,int[] relicRewards=null,int relicChests=0,int relicTrials=0)
         {
             if(run==null||run.settled)return true;
             run.Validate();
@@ -22,6 +22,8 @@ namespace PickaxeFall
                 else if(run.challenge){v.reputation=checked(v.reputation+2);v.signs=checked(v.signs+1);}
                 if(v.missionBestTicks[def.id]==0||ticks<v.missionBestTicks[def.id])v.missionBestTicks[def.id]=ticks;
             }
+            if(relicRewards!=null)ApplyRelicRewards(next,relicRewards,relicChests,relicTrials);
+            if(run.success&&run.mission==0&&!next.relics.introClaimed){next.relics.Grant(0,1);next.relics.introClaimed=true;}
             // Clearing the checkpoint and granting the reward are one write.
             // A retry or a restored pre-write checkpoint cannot grant it twice.
             next.run=null;

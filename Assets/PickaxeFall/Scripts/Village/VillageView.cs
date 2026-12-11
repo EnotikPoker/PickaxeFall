@@ -17,17 +17,20 @@ namespace PickaxeFall
             villageView=Box(parent,"village-page");villageView.name="village-page";
             var top=Box(villageView,"village-top");
             villageChapter=BoldText(top,"","village-heading");villageSummary=Text(top,"","village-summary");
+            var goal=Box(top,"village-goal-banner");
+            villageGoalIcon=Icon(goal,VillageArt.Building(1,1),"village-goal-icon");
+            villageNotice=Text(goal,"","village-notice");
+            GuidedButton(top,L.T("ПРОДОЛЖИТЬ"),UiArt.Icon("map"),FollowVillageGoal,"village-next-goal");
             var actions=Box(top,"village-actions");
-            Button(actions,L.T("ОБЩИНА"),OpenVillageCommunity,"stone-button village-small").name="village-community";
+            Button(actions,L.T("УПРАВЛЕНИЕ"),OpenVillageCommunity,"stone-button village-small").name="village-community";
             Button(actions,L.T("ЭКСПЕДИЦИИ"),OpenExpeditions,"stone-button village-small").name="village-expeditions";
-            villageNotice=Text(top,"","village-notice");
-            Button(top,L.T("СЛЕДУЮЩИЙ ШАГ"),FollowVillageGoal,"stone-button village-small").name="village-next-goal";
             villageMap=new VillageMapView(villageView,()=>game.Economy.Profile.village,OpenVillageBuilding);
             Button(villageView,L.T("ОБЩИЙ ВИД"),villageMap.ResetView,"stone-button map-reset");
             if(game.VillageCamera)villageMap.Attach(game.VillageCamera,game.VillageCamera.gameObject.scene);
         }
         void FollowVillageGoal()
         {
+            if(game.Economy.Profile.villageHints){FollowGuidedGoal();return;}
             var v=game.Economy.Profile.village;
             if(!v.started){OpenVillageCommunity();return;}
             if(v.guideStep<5){FollowVillageGuide();return;}
@@ -46,7 +49,10 @@ namespace PickaxeFall
             var p=game.Economy.Profile;var v=p.village;
             villageChapter.text=game.Economy.VillageOpen?L.T(VillageCatalog.Chapters[v.chapter-1]):L.T("Деревня · уровень профиля 2");
             villageSummary.text=L.F("Репутация {0} · Знаки {1} · Еда {2}/{3} · Жители {4}/{5}",v.reputation,v.signs,v.pantry,VillageCatalog.PantryCapacity(v),v.residents.Count(r=>r.recruited),VillageCatalog.Housing(v));
+            Display(villageSummary,!p.villageHints);
+            if(villageGoalIcon!=null){int goal=GuidedBuildingGoal();villageGoalIcon.style.backgroundImage=Background.FromSprite(goal==11?RelicArt.Icon(0):VillageArt.Building(goal,Math.Max(1,v.buildings[goal].level)));}
             villageNotice.text=v.started&&v.guideStep<5?L.T(VillageGuideSteps[v.guideStep]):!game.Economy.VillageOpen?L.T("Откроется на втором уровне профиля."):!v.started?L.T("Нажми на площадь, чтобы встретить первых жителей."):v.pantry==0?L.T("Пайки закончились. Проверь ферму и кладовую."):L.T("Нажми на дом. Карту можно двигать и приближать.");
+            if(p.villageHints)villageNotice.text=GuidedGoalTitle();
         }
         void TickVillageView()
         {
@@ -64,7 +70,7 @@ namespace PickaxeFall
         void OpenVillageCommunity()
         {
             if(!game.CanTrade)return;
-            var p=game.Economy.Profile;var v=p.village;var card=VillagePanel(L.T("Площадь общины"));
+            var p=game.Economy.Profile;var v=p.village;var card=VillagePanel(L.T("Управление деревней"));
             if(!game.Economy.VillageOpen){Text(card,L.T("Деревня откроется на втором уровне профиля."),"description");return;}
             if(!v.started)
             {
@@ -99,6 +105,7 @@ namespace PickaxeFall
         static readonly string[] VillageGuideSteps={"Восстанови дом у колодца.","Восстанови ферму.","Выбери урожай и назначь работника на ферму.","Дождись урожая и собери его на склад.","Перенеси продукты в кладовую."};
         void OpenVillageGuide(int page)
         {
+            if(game.Economy.TrySetVillageHints(true)){FollowGuidedGoal();return;}
             var v=game.Economy.Profile.village;
             if(v.guideStep>=5){game.Economy.TryVillageGuide(true);v=game.Economy.Profile.village;}
             var card=VillagePanel(L.T("Первые шаги в деревне"));
@@ -117,7 +124,7 @@ namespace PickaxeFall
             if(!game.Economy.Profile.village.started||index==0){OpenVillageCommunity();return;}
             OpenVillageBuildingDetails(index);
         }
-        void OpenVillageBuildingDetails(int index)=>OpenFriendlyBuilding(index,false);
+        void OpenVillageBuildingDetails(int index){if(game.Economy.Profile.villageHints)OpenGuidedBuilding(index);else OpenFriendlyBuilding(index,false);}
         void OpenBuildingUpgrade(int index)
         {
             var p=game.Economy.Profile;var v=p.village;var b=v.buildings[index];
@@ -284,7 +291,7 @@ namespace PickaxeFall
         }
         void ResolveExpedition(int id)
         {
-            var p=game.Economy.Profile;var d=VillageCatalog.Missions[id];
+            var p=game.Economy.Profile;var d=ExpeditionPrototype.Definition(id,2);
             if(!p.village.started){OpenVillageCommunity();return;}
             if(d.chapter>p.village.chapter){OpenVillageCommunity();return;}
             if(!WorldCatalog.Open(p,d.map)){CloseModal();SelectTab(HubTab.Mine);OpenMaps((int)d.map);return;}
@@ -293,10 +300,15 @@ namespace PickaxeFall
         }
         void OpenExpeditionBrief(int id,bool challenge)
         {
-            var d=VillageCatalog.Missions[id];var v=game.Economy.Profile.village;var card=VillagePanel(L.T(d.title),OpenExpeditions);
+            var d=ExpeditionPrototype.Definition(id,2);var v=game.Economy.Profile.village;var card=VillagePanel(L.T(d.title),OpenExpeditions);
             Icon(card,PixelArt.Pickaxe(d.tier),"village-detail-art");
             Text(card,L.T(d.story),"description");Text(card,WorldCatalog.Name(d.map)+" · "+L.T(game.ShopBalance.pickaxes[d.tier].title),"section-label");
-            Text(card,d.goal==ExpeditionGoal.Reach?L.F("Доберись до {0} м.",d.depth):d.goal==ExpeditionGoal.Recover?L.T("Разбей отмеченный сундук в конце пещеры."):d.goal==ExpeditionGoal.Samples?L.F("Образцы для общины: {0} ×{1}",GameBalance.BlockName(d.sample),d.target):L.F("Блоков в отмеченном завале: {0}",d.target),"description");
+            if(ExpeditionPrototype.Enabled(id)&&id!=0&&!purchasedDash()){
+                Text(card,L.T("Рекомендуется рывок. Без него добраться до боковой цели будет трудно."),"village-status");
+                Button(card,L.T("ОТКРЫТЬ РЫВОК"),()=>{CloseModal();SelectTab(HubTab.Shop);},"stone-button compact-button");
+            }
+            bool purchasedDash()=>game.Economy.Profile.dashUnlocked;
+            Text(card,id==0?L.T("Пройди три светящиеся метки и доберись до выхода."):d.goal==ExpeditionGoal.Reach?L.F("Доберись до {0} м.",d.depth):d.goal==ExpeditionGoal.Recover?L.T("Разбей отмеченный сундук в конце пещеры."):d.goal==ExpeditionGoal.Samples?L.F("Образцы для общины: {0} ×{1}",GameBalance.BlockName(d.sample),d.target):L.F("Блоков в отмеченном завале: {0}",d.target),"description");
             if(!v.missions[id])Text(card,L.F("Награда: {0} мон. · {1} знаков · {2} репутации",40*d.chapter,VillageCatalog.SignsReward(d.chapter),VillageCatalog.ReputationReward(d.chapter)),"cost-enough description");
             else Text(card,L.T("Награда за первое прохождение уже получена."),"footnote");
             Text(card,L.T("Обычная добыча остаётся при неудаче. Отмеченные образцы передаются общине. Припасы расходуются только в начале спуска."),"footnote");

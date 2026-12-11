@@ -92,11 +92,12 @@ namespace PickaxeFall
     }
     [Serializable] public sealed class ExpeditionRun
     {
-        public int mission, progress, layoutVersion;
+        public int mission, progress, layoutVersion, markers;
         public bool challenge, success, settled, abandoned;
+        public string endReason;
         public void Validate()
         {
-            if (layoutVersion<0 || layoutVersion>1 || mission < 0 || mission >= 24 || progress < 0 || progress > 100000 || success && abandoned) throw new InvalidOperationException("Invalid expedition.");
+            if (markers<0||markers>7||layoutVersion<0 || layoutVersion>2 || mission < 0 || mission >= 24 || progress < 0 || progress > 100000 || success && abandoned) throw new InvalidOperationException("Invalid expedition.");
         }
     }
 }

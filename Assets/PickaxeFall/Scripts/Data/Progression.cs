@@ -19,7 +19,9 @@ namespace PickaxeFall
     [Serializable]
     public sealed class PlayerProfile
     {
-        public int version = 11;
+        public int version = 12;
+        public RelicState relics = new();
+        public bool villageHints = true;
         public PendingDeparture departure = new();
         public VillageState village = new();
         public ProfileJournal journal = new();
@@ -42,14 +44,15 @@ namespace PickaxeFall
         // optional snapshot as a JSON string so a finished run stays truly absent.
         [NonSerialized] public RunSnapshot run;
         public string activeRunJson;
-        public PlayerProfile Copy() => new() { version = version, departure=departure.Copy(), village = village.Copy(), journal = journal.Copy(), coins = coins, bestDepth = bestDepth,discovered=(bool[])discovered.Clone(),selectedMap=selectedMap,mapRecords=(int[])mapRecords.Clone(),
+        public PlayerProfile Copy() => new() { version = version, relics=relics.Copy(), villageHints=villageHints, departure=departure.Copy(), village = village.Copy(), journal = journal.Copy(), coins = coins, bestDepth = bestDepth,discovered=(bool[])discovered.Clone(),selectedMap=selectedMap,mapRecords=(int[])mapRecords.Clone(),
             profileLevel=profileLevel, lifetimeMined=(long[])lifetimeMined.Clone(), revealed=(bool[])revealed.Clone(),
             bridgeStone=bridgeStone,bridgeIron=bridgeIron,portalObsidian=portalObsidian,goalKind=goalKind,goalIndex=goalIndex,resetNotice=resetNotice,
             resources = (long[])resources.Clone(), upgrades = (int[])upgrades.Clone(), dashUnlocked=dashUnlocked,plungeUnlocked=plungeUnlocked,run=run,activeRunJson=activeRunJson };
         public int Level(UpgradeKey key) => key.IsValid ? upgrades[key.Index] : 0;
         public void Validate()
         {
-            if (version != 11 || coins < 0 || bestDepth < 0 || resources == null || resources.Length != ResourceInventory.SlotCount || upgrades == null || upgrades.Length != Progression.KeyCount)
+            relics?.Validate();if(relics==null)throw new InvalidOperationException("Missing relics.");
+            if (version != 12 || coins < 0 || bestDepth < 0 || resources == null || resources.Length != ResourceInventory.SlotCount || upgrades == null || upgrades.Length != Progression.KeyCount)
                 throw new InvalidOperationException("Invalid player profile.");
             if(profileLevel<1 || profileLevel>5 || lifetimeMined?.Length!=ResourceInventory.SlotCount || revealed?.Length!=Progression.RevealCount || bridgeStone<0 || bridgeStone>1000 || bridgeIron<0 || bridgeIron>50 || portalObsidian<0 || portalObsidian>10 || !ProfileRules.ValidGoal(goalKind,goalIndex))throw new InvalidOperationException("Invalid profile progression.");
             if(discovered?.Length!=ResourceInventory.SlotCount || mapRecords?.Length!=3 || !Enum.IsDefined(typeof(MapId),selectedMap))throw new InvalidOperationException("Invalid world progression.");

@@ -49,7 +49,7 @@ namespace PickaxeFall
         {
             migrated = false;
             // Missing JSON fields must not inherit the defaults of a new, empty player.
-            var profile = new PlayerProfile { version = 0, coins = -1, bestDepth = -1, resources = null, upgrades = null, profileLevel=0,lifetimeMined=null,revealed=null,discovered=null,mapRecords=null,selectedMap=(MapId)(-1),journal=null,village=null };
+            var profile = new PlayerProfile { version = 0, coins = -1, bestDepth = -1, resources = null, upgrades = null, profileLevel=0,lifetimeMined=null,revealed=null,discovered=null,mapRecords=null,selectedMap=(MapId)(-1),journal=null,village=null,relics=null };
             JsonUtility.FromJsonOverwrite(json, profile);
             if(profile.version>=2 && profile.version<=5)
             {
@@ -74,6 +74,7 @@ namespace PickaxeFall
             if(profile.version==8){profile.journal=new ProfileJournal();profile.version=9;migrated=true;}
             if(profile.version==9){profile.village=new VillageState();profile.version=10;migrated=true;}
             if(profile.version==10){profile.departure=new PendingDeparture();profile.village.guideStep=5;profile.version=11;migrated=true;}
+            if(profile.version==11){profile.relics=new RelicState();profile.villageHints=true;profile.version=12;migrated=true;}
             if(!string.IsNullOrEmpty(profile.activeRunJson)){
                 profile.run=JsonUtility.FromJson<RunSnapshot>(profile.activeRunJson);
                 if(profile.run.version<4 && profile.run.loot?.Length==21)Array.Resize(ref profile.run.loot,ResourceInventory.SlotCount);

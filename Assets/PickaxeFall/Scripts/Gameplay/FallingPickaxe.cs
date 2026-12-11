@@ -24,7 +24,7 @@ namespace PickaxeFall
         public bool InWater { get; private set; }
         public Bounds HitBounds=>hitbox.bounds;
         public Vector2 ClosestPoint(Vector2 point)=>hitbox.ClosestPoint(point);
-        public int RawDamageHalfUnits=>Stats.damage*2+game.RunUpgrades.DamageBonusHalfUnits(Tier);
+        public int RawDamageHalfUnits=>Mathf.Max(1,Mathf.RoundToInt((Stats.damage*2+game.RunUpgrades.DamageBonusHalfUnits(Tier))*game.ActiveRelics.Damage));
         int WetDamage(int value)=>value<=0?0:Mathf.Max(1,Mathf.RoundToInt(value*(InWater?game.RunUpgrades.WaterDamageMultiplier(game.Balance.waterDamageMultiplier):1)));
         AbilityKind ability;
         System.Random physicsRandom;
@@ -121,7 +121,7 @@ namespace PickaxeFall
             if (!IsAlive || AbilityActive || !body.simulated) return false;
             ability = kind; remaining = kind == AbilityKind.Dash ? 1 : game.RunUpgrades.PlungeBlocks;
             abilityUntil = game.Clock.Now + (kind == AbilityKind.Dash ? 0.35f : 0.6f); momentumUntil = abilityUntil;
-            Vector2 desired = kind == AbilityKind.Dash ? direction * game.RunUpgrades.DashSpeed : new Vector2(body.linearVelocity.x * 0.5f, -14);
+            Vector2 desired = kind == AbilityKind.Dash ? direction * game.RunUpgrades.DashSpeed * game.ActiveRelics.DashSpeed : new Vector2(body.linearVelocity.x * 0.5f, -14);
             body.AddForce((desired - body.linearVelocity) * body.mass, ForceMode2D.Impulse); body.WakeUp(); nextTrail = 0; return true;
         }
         public void CancelAbility() { remaining = 0; abilityUntil = momentumUntil = 0; }
@@ -273,12 +273,13 @@ namespace PickaxeFall
             bool resting=!impact && normal.y>.35f && game.Clock.Now-lastReboundTime>.55f && Mathf.Abs(normalSpeed)<.35f;
             if (!resting && (!impact || approach < game.Balance.minimumImpactSpeed)) return;
             float desired = resting ? game.Balance.minimumReboundSpeed : Mathf.Clamp(approach * game.Balance.restitution, game.Balance.minimumReboundSpeed, game.Balance.maximumReboundSpeed);
-            desired*=1-.35f*waterImmersion-.5f*lavaImmersion;
+            desired*=game.ActiveRelics.Bounce*(1-.35f*waterImmersion-.5f*lavaImmersion);
             // Keep a real separation/re-approach possible after viscous damping.
             float contactFloor=game.Balance.minimumReboundSpeed*(1-waterImmersion-lavaImmersion)+2.4f*waterImmersion+2.1f*lavaImmersion;
             desired=Mathf.Max(desired,contactFloor);
             float outward = Vector2.Dot(body.linearVelocity, normal);
-            if (outward > game.Balance.maximumReboundSpeed) body.linearVelocity -= normal * (outward - game.Balance.maximumReboundSpeed);
+            float cap=game.Balance.maximumReboundSpeed*game.ActiveRelics.Bounce;
+            if (outward > cap) body.linearVelocity -= normal * (outward - cap);
             else if (outward < desired) body.AddForce(normal * ((desired - outward) * body.mass), ForceMode2D.Impulse);
             lastReboundTime = game.Clock.Now; HopCount++;
         }

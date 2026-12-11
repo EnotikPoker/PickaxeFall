@@ -37,6 +37,7 @@ namespace PickaxeFall
         {
             if(!game.CanTrade)return;
             var p=game.Economy.Profile;var card=OpenModal(L.T("Профиль"));card.AddToClassList("profile-dialog");
+            Button(card,L.T("РЕЛИКВИИ И СНАРЯЖЕНИЕ"),()=>OpenRelics(),"stone-button compact-button");
             var banner=Box(card,"profile-banner");
             BoldText(banner,p.profileLevel.ToString(),"profile-rank");
             var headline=Box(banner,"profile-headline");

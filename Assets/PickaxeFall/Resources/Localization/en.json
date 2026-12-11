@@ -4003,6 +4003,354 @@
     {
       "ru": "Деревня: музыка, природный фон и звуки действий — PickaxeFall · CC0.",
       "en": "Village music, ambience and action sounds: PickaxeFall · CC0."
+    },
+    {
+      "ru": "1. Выбери изделие",
+      "en": "1. Choose a product"
+    },
+    {
+      "ru": "2. Выбери работника",
+      "en": "2. Choose a worker"
+    },
+    {
+      "ru": "3. Начать работу",
+      "en": "3. Start working"
+    },
+    {
+      "ru": "Ближайший шаг",
+      "en": "Next step"
+    },
+    {
+      "ru": "ВЫБРАТЬ",
+      "en": "CHOOSE"
+    },
+    {
+      "ru": "ВЫБРАТЬ ЭКСПЕДИЦИЮ",
+      "en": "CHOOSE EXPEDITION"
+    },
+    {
+      "ru": "ВЫРАСТИТЬ ЕДУ",
+      "en": "GROW FOOD"
+    },
+    {
+      "ru": "Восстанови: ",
+      "en": "Restore: "
+    },
+    {
+      "ru": "Выбрать реликвию",
+      "en": "Choose a relic"
+    },
+    {
+      "ru": "Готово через {0} с",
+      "en": "Ready in {0} s"
+    },
+    {
+      "ru": "ДОБЫТЬ В ШАХТЕ",
+      "en": "MINE MATERIALS"
+    },
+    {
+      "ru": "ДОСТАВИТЬ ЕДУ",
+      "en": "DELIVER FOOD"
+    },
+    {
+      "ru": "Доставь еду работникам",
+      "en": "Bring food to the workers"
+    },
+    {
+      "ru": "Еды достаточно. Можно продолжать.",
+      "en": "Enough food. You can move on."
+    },
+    {
+      "ru": "ЗАКАЗЫ ЖИТЕЛЕЙ",
+      "en": "VILLAGER ORDERS"
+    },
+    {
+      "ru": "За победу — целая реликвия",
+      "en": "Win a whole relic"
+    },
+    {
+      "ru": "Заверши главу поселения",
+      "en": "Complete the village chapter"
+    },
+    {
+      "ru": "ИЗГОТОВИТЬ",
+      "en": "CRAFT"
+    },
+    {
+      "ru": "ИЗМЕНИТЬ ПРОИЗВОДСТВО",
+      "en": "CHANGE PRODUCTION"
+    },
+    {
+      "ru": "Ищи в сундуках и выигрывай испытания спавнеров.",
+      "en": "Search chests and win spawner trials."
+    },
+    {
+      "ru": "К ЗАДАНИЯМ ГЛАВЫ",
+      "en": "CHAPTER MISSIONS"
+    },
+    {
+      "ru": "Кирка сломалась.",
+      "en": "The pickaxe broke."
+    },
+    {
+      "ru": "Кирка сломалась. Добыча в рюкзаке.",
+      "en": "The pickaxe broke. Your loot is in the backpack."
+    },
+    {
+      "ru": "МЕСТО {0}",
+      "en": "SLOT {0}"
+    },
+    {
+      "ru": "МОЯ ЦЕЛЬ",
+      "en": "MY GOAL"
+    },
+    {
+      "ru": "Метки: {0} / {1} · цель {2} м",
+      "en": "Markers: {0} / {1} · exit at {2} m"
+    },
+    {
+      "ru": "НАЙТИ СЫРЬЁ",
+      "en": "FIND MATERIALS"
+    },
+    {
+      "ru": "НАЧАТЬ ПРОИЗВОДСТВО",
+      "en": "START PRODUCTION"
+    },
+    {
+      "ru": "Найди первую реликвию",
+      "en": "Find your first relic"
+    },
+    {
+      "ru": "Не хватает экземпляров, монет или материалов.",
+      "en": "Not enough copies, coins or materials."
+    },
+    {
+      "ru": "Не хватило {0} м.",
+      "en": "You were {0} m short."
+    },
+    {
+      "ru": "Неизвестная реликвия",
+      "en": "Unknown relic"
+    },
+    {
+      "ru": "Новые экспедиции",
+      "en": "New expeditions"
+    },
+    {
+      "ru": "Нужно монет: {0}",
+      "en": "Coins needed: {0}"
+    },
+    {
+      "ru": "Нужно экземпляров: {0}/{1} · монет: {2}",
+      "en": "Copies: {0}/{1} · coins needed: {2}"
+    },
+    {
+      "ru": "Нужны знаки общины. Выполни задание или заказ.",
+      "en": "You need community tokens. Complete a mission or order."
+    },
+    {
+      "ru": "ОТКРЫТЬ РЫВОК",
+      "en": "UNLOCK DASH"
+    },
+    {
+      "ru": "Осталось собрать: {0}.",
+      "en": "Still needed: {0}."
+    },
+    {
+      "ru": "Отмеченный сундук не найден.",
+      "en": "The marked chest was not recovered."
+    },
+    {
+      "ru": "Отскок +{0}% · урон −8%",
+      "en": "Rebound +{0}% · damage −8%"
+    },
+    {
+      "ru": "ПЕРЕНЕСТИ В КЛАДОВУЮ",
+      "en": "MOVE TO PANTRY"
+    },
+    {
+      "ru": "ПОДРОБНОЕ УПРАВЛЕНИЕ",
+      "en": "DETAILED MANAGEMENT"
+    },
+    {
+      "ru": "ПОКА В ШАХТУ",
+      "en": "MINE WHILE YOU WAIT"
+    },
+    {
+      "ru": "ПОСМОТРЕТЬ ЗАПАСЫ",
+      "en": "VIEW STOCK"
+    },
+    {
+      "ru": "ПРОДАТЬ ДОБЫЧУ",
+      "en": "SELL LOOT"
+    },
+    {
+      "ru": "Подготовь первый урожай",
+      "en": "Prepare your first harvest"
+    },
+    {
+      "ru": "Познакомься с жителями",
+      "en": "Meet the villagers"
+    },
+    {
+      "ru": "Пошаговые подсказки деревни",
+      "en": "Step-by-step village guidance"
+    },
+    {
+      "ru": "Производить до запаса 40. Уже оплаченная партия сохранится.",
+      "en": "Produce up to a stock of 40. The paid batch will be kept."
+    },
+    {
+      "ru": "Пройди три светящиеся метки и доберись до выхода.",
+      "en": "Pass three glowing markers and reach the exit."
+    },
+    {
+      "ru": "РЕЛИКВИИ",
+      "en": "RELICS"
+    },
+    {
+      "ru": "РЕЛИКВИИ И СНАРЯЖЕНИЕ",
+      "en": "RELICS AND EQUIPMENT"
+    },
+    {
+      "ru": "РЕЛИКВИЯ: {0}",
+      "en": "RELIC: {0}"
+    },
+    {
+      "ru": "Работник оставит прежнюю работу.",
+      "en": "The worker will leave their previous job."
+    },
+    {
+      "ru": "Рекомендуется рывок. Без него добраться до боковой цели будет трудно.",
+      "en": "Dash recommended. The side objective is difficult to reach without it."
+    },
+    {
+      "ru": "Реликвии",
+      "en": "Relics"
+    },
+    {
+      "ru": "Рецепты откроются с развитием деревни.",
+      "en": "Recipes unlock as the village grows."
+    },
+    {
+      "ru": "СОБРАТЬ С ФЕРМЫ",
+      "en": "COLLECT FROM FARM"
+    },
+    {
+      "ru": "СУНДУК · {0} м",
+      "en": "CHEST · {0} m"
+    },
+    {
+      "ru": "Скорость рывка +{0}% · его цена энергией +15%",
+      "en": "Dash speed +{0}% · dash energy cost +15%"
+    },
+    {
+      "ru": "Сначала найди эту реликвию.",
+      "en": "Find this relic first."
+    },
+    {
+      "ru": "Собери реликвии для новых спусков",
+      "en": "Collect relics for new runs"
+    },
+    {
+      "ru": "Строится: ",
+      "en": "Under construction: "
+    },
+    {
+      "ru": "Ступень {0}/3 · повторных находок: {1}",
+      "en": "Tier {0}/3 · spare copies: {1}"
+    },
+    {
+      "ru": "Тестовое приложение. Перед готовым состоянием сохраняется копия Dev-профиля.",
+      "en": "Test app. A Dev profile backup is made before applying a preset."
+    },
+    {
+      "ru": "Три разных предмета. Снаряжение меняется между спусками.",
+      "en": "Three different items. Change equipment between runs."
+    },
+    {
+      "ru": "Ты вернулся раньше. Добыча сохранена.",
+      "en": "You returned early. Your loot is safe."
+    },
+    {
+      "ru": "УЛУЧШИТЬ ЗДАНИЕ",
+      "en": "UPGRADE BUILDING"
+    },
+    {
+      "ru": "УПРАВЛЕНИЕ",
+      "en": "MANAGEMENT"
+    },
+    {
+      "ru": "Указывает сундуки до {0} м · восстановление энергии −8%",
+      "en": "Reveals chests within {0} m · energy regeneration −8%"
+    },
+    {
+      "ru": "Улучши: ",
+      "en": "Upgrade: "
+    },
+    {
+      "ru": "Улучшить здание",
+      "en": "Upgrade building"
+    },
+    {
+      "ru": "Управление деревней",
+      "en": "Village management"
+    },
+    {
+      "ru": "Урожай {0} · на складе {1} · в кладовой {2}/{3}",
+      "en": "Harvest {0} · storage {1} · pantry {2}/{3}"
+    },
+    {
+      "ru": "Цель выполнена. Добыча доставлена.",
+      "en": "Objective complete. Loot delivered."
+    },
+    {
+      "ru": "Цель осталась выше.",
+      "en": "You passed the objective."
+    },
+    {
+      "ru": "ЧЕГО НЕ ХВАТАЕТ?",
+      "en": "WHAT IS MISSING?"
+    },
+    {
+      "ru": "Эту реликвию пока нельзя улучшить.",
+      "en": "This relic cannot be upgraded yet."
+    },
+    {
+      "ru": "Пружинный сердечник",
+      "en": "Spring core"
+    },
+    {
+      "ru": "Направляющая",
+      "en": "Dash guide"
+    },
+    {
+      "ru": "Линза искателя",
+      "en": "Finder lens"
+    },
+    {
+      "ru": "Отскок +{0}% · урон −{1}%",
+      "en": "Rebound +{0}% · damage −{1}%"
+    },
+    {
+      "ru": "Скорость рывка +{0}% · его цена энергией +{1}%",
+      "en": "Dash speed +{0}% · dash energy cost +{1}%"
+    },
+    {
+      "ru": "Указывает сундуки до {0} м · восстановление энергии −{1}%",
+      "en": "Reveals chests within {0} m · energy regeneration −{1}%"
+    },
+    {
+      "ru": "Для деревни: {0} · {1}/{2}",
+      "en": "For the village: {0} · {1}/{2}"
+    },
+    {
+      "ru": "Сырьё собрано. Вернись к цели в деревне.",
+      "en": "Materials collected. Return to your village goal."
+    },
+    {
+      "ru": "Сначала используй выпавшую кирку, затем смени карту.",
+      "en": "Use your rolled pickaxe first, then change the map."
     }
   ]
 }

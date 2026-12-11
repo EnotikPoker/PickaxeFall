@@ -28,7 +28,7 @@ namespace PickaxeFall
             Array.Fill(p.resources,0);foreach(var kind in ResourceInventory.Materials)p.resources[(int)kind]=1000;
             var old=p.Copy();old.version=10;old.village.guideStep=0;
             var migrated=ProfileStore.Parse(JsonUtility.ToJson(old));
-            Check(migrated.version==11&&migrated.coins==p.coins&&migrated.village.guideStep==5&&!migrated.departure.selected,"v10 profile migration preserves progress");
+            Check(migrated.version==12&&migrated.coins==p.coins&&migrated.village.guideStep==5&&!migrated.departure.selected,"v10 profile migration preserves progress");
             Check(g.Economy.TryStartVillage(),"start village");
             Check(Resources.Load<AudioClip>("Audio/Music/Village")&&Resources.Load<AudioClip>("Audio/Sfx/village-build/village-build"),"village audio imported");
             yield return Capture("hub");
@@ -46,8 +46,8 @@ namespace PickaxeFall
             var restored=ProfileStore.Parse(ProfileStore.Serialize(g.Economy.Profile));Check(restored.village.buildings[3].batchActive&&restored.departure.tier==tier,"production and draw survive save roundtrip");
             Press("village-expeditions");yield return Capture("expeditions");g.GetComponent<UIDocument>().rootVisualElement.Q<Button>("village-close").userData.AsAction()();
             Check(g.StartExpedition(0),"expedition available while ordinary draw waits");g.SelectHubTab(HubTab.Mine);g.Drop();
-            Check(g.Phase==RunPhase.Mining&&g.Expedition.layoutVersion==1,"new expedition starts");
-            var snap=g.CaptureRun();snap.Validate();Check(snap.version==8,"expedition checkpoint version");
+            Check(g.Phase==RunPhase.Mining&&g.Expedition.layoutVersion==2,"new expedition starts");
+            var snap=g.CaptureRun();snap.Validate();Check(snap.version==9,"expedition checkpoint version");
             yield return Capture("expedition");if(g.Phase==RunPhase.Mining)g.AbandonRun();yield return new WaitForSecondsRealtime(1.2f);g.ReturnFromExpedition();
             Check(g.Phase==RunPhase.Equipped&&!g.IsExpedition&&g.Pickaxe.Tier==tier,"original draw restored after expedition");
             yield return Capture("return");

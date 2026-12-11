@@ -39,6 +39,7 @@ namespace PickaxeFall
             brightness.RegisterValueChangedCallback(e=>{options.SetMineBrightness(e.newValue);brightnessLabel.text=L.T("Яркость шахты: ")+Mathf.RoundToInt(options.MineBrightness*100)+"%";});
             Text(card,L.T("Осветляет блоки в шахте. Яркость экрана и интерфейса не меняется."),"footnote");
             AudioSlider(card,L.T("Музыка"),options.MusicVolume,options.SetMusicVolume,"settings-music");AudioSlider(card,L.T("Эффекты"),options.EffectsVolume,options.SetEffectsVolume,"settings-sfx");
+            var hints=new Toggle(L.T("Пошаговые подсказки деревни")){value=game.Economy.Profile.villageHints};card.Add(hints);hints.RegisterValueChangedCallback(e=>{game.Economy.TrySetVillageHints(e.newValue);RefreshVillageSummary();});
             Button(card,L.T("АВТОРЫ ЗВУКА И МУЗЫКИ"),AudioCredits,"stone-button compact-button");
             BoldText(card,L.T("Частота кадров"),"section-label");var fps=Box(card,"settings-row fps-options");
             foreach(int value in GameSettings.FrameRates)

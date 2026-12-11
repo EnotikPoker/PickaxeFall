@@ -87,6 +87,8 @@ namespace PickaxeFall
             var info = Box(hero, "hero-info"); heroName = BoldText(info, L.T("Пять видов кирок"), "hero-name"); heroDetail = Text(info, "", "hero-detail");
             resultArea = Box(mineView, "result-area"); result = Text(resultArea, "", "result");
             runGrid = new ResourceGrid(resultArea, "run-resources", true);BuildPlatformControls();
+            villageMiningGoal=Text(mineView,"","village-mine-goal");
+            BuildRelicSlots(mineView);relicResult=Box(resultArea,"relic-result");
             action = Button(mineView, L.T("КРУТИТЬ РУЛЕТКУ"), MainAction, "stone-button primary"); action.name = "main-action";action.AddToClassList("reliable-button");
             reliablePresses.Add(new ReliablePress(action,()=>{game.Audio?.Ui(UiSound.Tap);MainAction();},false));
             journalShortcut=Button(mineView,L.T("ДНЕВНИК ШАХТЁРА"),()=>OpenJournal(),"stone-button journal-shortcut");journalShortcut.name="legacy-journal-shortcut";
@@ -129,7 +131,7 @@ namespace PickaxeFall
         public void SelectTab(HubTab tab) { CloseModal(); CurrentTab = tab; lastWidth=0; game.PresentVillage(tab==HubTab.Village); Refresh(); }
         public void Tick()
         {
-            TickPlatformControls();TickVillageView();
+            TickPlatformControls();TickVillageView();TickRelics();TickVillageMiningGoal();
 #if PICKAXEFALL_DEVTOOLS
             TickDeveloperShortcut();
 #endif
@@ -207,11 +209,11 @@ namespace PickaxeFall
                 case RunPhase.Finished:
                     SetText(runBenefits, game.Benefits.Summary);
                     title.text = L.T(L.F("Спуск завершён · {0} м", (game.Depth))); description.text = L.T("Добыча в рюкзаке. Продай лишнее и усиль кирки.");
-                    result.text = L.T(L.F("Собрано на {0} монет\nРазрушено блоков: {1}", (Short(game.PotentialSaleValue)), (game.BlocksBroken)));
+                    result.text = game.EndDescription+"\n"+L.F("Добыча: {0} мон.",Short(game.PotentialSaleValue));
 
                     ShowRouletteTier(game.Pickaxe.Tier); action.text = L.T(game.IsExpedition?"В ДЕРЕВНЮ":"ЕЩЁ ОДИН ЗАБЕГ"); break;
             }
-            if(game.IsExpedition){title.text=L.T(VillageCatalog.Missions[game.Expedition.mission].title);description.text=game.ExpeditionObjective;
+            if(game.IsExpedition){title.text=L.T(game.ActiveExpeditionDefinition.title);description.text=game.ExpeditionObjective;
                 if(game.Phase==RunPhase.Finished){title.text=L.T(game.Expedition.success?"ЭКСПЕДИЦИЯ ЗАВЕРШЕНА":"ЦЕЛЬ НЕ ВЫПОЛНЕНА");result.text=game.ExpeditionObjective+"\n"+L.F("Добыча: {0} мон.",Short(game.PotentialSaleValue));}}
 
             Tick();
@@ -233,7 +235,7 @@ namespace PickaxeFall
             shownTier = tier; var stats = game.Balance.pickaxes[tier];
             for (int i = 0; i < slots.Length; i++) slots[i].EnableInClassList("selected", i == tier);
             heroIcon.style.backgroundImage = Background.FromSprite(PixelArt.Pickaxe(tier)); heroName.text = L.T(stats.title);
-            int damage = game.Phase == RunPhase.Finished ? game.Pickaxe.DamageHalfUnits : game.PreviewDamageHalfUnits(tier);
+            int damage = game.Phase == RunPhase.Finished ? game.Pickaxe.DamageHalfUnits : Mathf.Max(1,Mathf.RoundToInt(game.PreviewDamageHalfUnits(tier)*RunRelics.Freeze(game.Economy.Profile.relics).Damage));
             int durability = game.Phase == RunPhase.Finished ? game.Pickaxe.MaxDurability : game.PreviewDurability(tier);
             heroDetail.text = L.T(L.F("Урон {0} · Прочность {1}", (Progression.Number(damage * 0.5)), (durability)));
         }

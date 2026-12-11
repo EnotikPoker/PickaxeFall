@@ -4,7 +4,7 @@ import argparse,hashlib,json,re,struct,subprocess,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
 ANDROID=Path('/home/maxxon/Unity/Hub/Editor/6000.4.0f1/Editor/Data/PlaybackEngines/AndroidPlayer')
-p=argparse.ArgumentParser(description=__doc__);p.add_argument('artifact',type=Path);p.add_argument('--qa',action='store_true');p.add_argument('--offline',action='store_true');p.add_argument('--output',required=True,type=Path);a=p.parse_args()
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('artifact',type=Path);p.add_argument('--qa',action='store_true');p.add_argument('--offline',action='store_true');p.add_argument('--dev',action='store_true');p.add_argument('--output',required=True,type=Path);a=p.parse_args()
 java=ANDROID/'OpenJDK/bin/java';bundletool=ANDROID/'Tools/bundletool-all-1.17.2.jar';sdk=ANDROID/'SDK';artifact=a.artifact.resolve()
 checks={};details={}
 def run(args):return subprocess.check_output([str(x) for x in args],text=True,stderr=subprocess.STDOUT)
@@ -23,7 +23,7 @@ version_source=(ROOT/'Assets/PickaxeFall/Scripts/Data/GameVersion.cs').read_text
 version=re.search(r'Name = "([^"]+)"',version_source).group(1)
 version_code=re.search(r'AndroidVersionCode = (\d+)',version_source).group(1)
 checks['versionMatchesSource']=f'versionName="{version}"' in manifest and f'versionCode="{version_code}"' in manifest
-checks['package']='package="com.enotikpoker.pickaxefall'+('.playqa' if a.qa else '')+'"' in manifest
+checks['package']='package="com.enotikpoker.pickaxefall'+('.dev' if a.dev else '.playqa' if a.qa else '')+'"' in manifest
 if not a.offline:
     checks['target36']='targetSdkVersion="36"' in manifest
     checks['billing']='com.android.vending.BILLING' in manifest
@@ -37,8 +37,10 @@ checks['noForbiddenStoragePermissions']=all(x not in manifest for x in ['MANAGE_
 native=[]
 with zipfile.ZipFile(artifact) as z:
     content=[z.read(x) for x in z.namelist() if x.endswith(('.so','.dat','.dex','.assets'))]
-    if not a.qa:
-        checks['noQaOrDev']=not any(marker in v for v in content for marker in [b'RuntimeGooglePlayChecks',b'PICKAXEFALL_GOOGLE_RUNTIME_OK',b'qa-receipts',b'DeveloperAuth',b'RuntimeSmokeTest',b'RuntimeVillageChecks',b'RuntimeVillageResume',b'RuntimeExpeditionAudit',b'BeginExpeditionSimulation',b'RuntimeRework091',b'ReworkExpeditionPhysics',b'PICKAXEFALL_REWORK091_OK'])
+    if a.dev:
+        checks['developerAccessPresent']=any(b'DeveloperAuth' in v for v in content)
+    if not a.qa and not a.dev:
+        checks['noQaOrDev']=not any(marker in v for v in content for marker in [b'RuntimeGooglePlayChecks',b'PICKAXEFALL_GOOGLE_RUNTIME_OK',b'qa-receipts',b'DeveloperAuth',b'RuntimeSmokeTest',b'RuntimeVillageChecks',b'RuntimeVillageResume',b'RuntimeExpeditionAudit',b'BeginExpeditionSimulation',b'RuntimeRework091',b'ReworkExpeditionPhysics',b'PICKAXEFALL_REWORK091_OK',b'RuntimePrototypeChecks',b'PrototypePhysicsSmoke'])
     for name in z.namelist():
         if not name.endswith('.so'):continue
         data=z.read(name);assert data[:5]==b'\x7fELF\x02',(name,'expected 64-bit ELF')

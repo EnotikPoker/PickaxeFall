@@ -38,6 +38,7 @@ namespace PickaxeFall
             if(!game.DeveloperUnlocked || game.TrialOpen)return;
             if(game.Phase==RunPhase.Mining&&!game.Paused)game.TogglePause();
             var card=OpenModal("PickaxeFall Dev");card.AddToClassList("developer-dialog");Text(card,"Отдельный тестовый профиль. Изменения навыков действуют со следующего спуска.","description");
+            Button(card,"ПРОТОТИП 0.10.0",OpenPrototypeTools,"stone-button primary").SetEnabled(game.CanTrade);
             var amount=new LongField("Количество"){value=1000};card.Add(amount);
             Button(card,"ДОБАВИТЬ МОНЕТЫ",()=>DevResult(game.DeveloperEdit(p=>p.coins=checked(p.coins+Math.Max(0,amount.value)))),"stone-button compact-button");
             var kinds=new System.Collections.Generic.List<string>();foreach(var k in ResourceInventory.Materials)kinds.Add(GameBalance.BlockName(k));

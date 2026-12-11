@@ -1,0 +1,12 @@
+{
+  "chestChance": 0.03,
+  "bouncePenalty": 0.08,
+  "dashCostPenalty": 0.15,
+  "finderPenalty": 0.08,
+  "bounce": [0.15, 0.20, 0.25],
+  "dash": [0.10, 0.15, 0.20],
+  "finder": [10, 14, 18],
+  "copies": [2, 5],
+  "coins": [500, 2000],
+  "materials": [10, 5]
+}

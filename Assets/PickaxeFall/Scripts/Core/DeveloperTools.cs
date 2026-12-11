@@ -73,13 +73,13 @@ namespace PickaxeFall
             });
             Notify();return result;
         }
-        public bool DeveloperRestore(bool backup)
+        public bool DeveloperRestore(bool backup,string backupName="DeveloperBackup")
         {
-            if(!DeveloperUnlocked)return false;string directory=Path.Combine(ProfileDirectory,"DeveloperBackup");
+            if(!DeveloperUnlocked||backupName!="DeveloperBackup"&&backupName!="PrototypeBackup010")return false;string directory=Path.Combine(ProfileDirectory,backupName);
             try {
                 if(backup){new ProfileStore(directory).Save(Economy.Profile.Copy());return true;}
                 if(!File.Exists(Path.Combine(directory,"profile-v2.json")))return false;var saved=new ProfileStore(directory).Load();NewRun();return DeveloperEdit(p=>{
-                    p.coins=saved.coins;p.profileLevel=saved.profileLevel;p.resources=(long[])saved.resources.Clone();p.lifetimeMined=(long[])saved.lifetimeMined.Clone();p.upgrades=(int[])saved.upgrades.Clone();p.revealed=(bool[])saved.revealed.Clone();p.discovered=(bool[])saved.discovered.Clone();p.mapRecords=(int[])saved.mapRecords.Clone();p.bestDepth=saved.bestDepth;p.selectedMap=saved.selectedMap;p.bridgeStone=saved.bridgeStone;p.bridgeIron=saved.bridgeIron;p.portalObsidian=saved.portalObsidian;p.dashUnlocked=saved.dashUnlocked;p.plungeUnlocked=saved.plungeUnlocked;p.goalKind=saved.goalKind;p.goalIndex=saved.goalIndex;p.departure=saved.departure.Copy();p.village=saved.village.Copy();p.journal=saved.journal.Copy();
+                    p.coins=saved.coins;p.profileLevel=saved.profileLevel;p.resources=(long[])saved.resources.Clone();p.lifetimeMined=(long[])saved.lifetimeMined.Clone();p.upgrades=(int[])saved.upgrades.Clone();p.revealed=(bool[])saved.revealed.Clone();p.discovered=(bool[])saved.discovered.Clone();p.mapRecords=(int[])saved.mapRecords.Clone();p.bestDepth=saved.bestDepth;p.selectedMap=saved.selectedMap;p.bridgeStone=saved.bridgeStone;p.bridgeIron=saved.bridgeIron;p.portalObsidian=saved.portalObsidian;p.dashUnlocked=saved.dashUnlocked;p.plungeUnlocked=saved.plungeUnlocked;p.goalKind=saved.goalKind;p.goalIndex=saved.goalIndex;p.relics=saved.relics.Copy();p.villageHints=saved.villageHints;p.departure=saved.departure.Copy();p.village=saved.village.Copy();p.journal=saved.journal.Copy();
                 });
             }catch(Exception){return false;}
         }
