@@ -19,7 +19,10 @@ namespace PickaxeFall.Editor
         [MenuItem("PickaxeFall/Release/Build private developer APK")]
         public static void Developer()=>Build(true);
         public static void DeveloperLinux()=>Build(true,BuildTarget.StandaloneLinux64);
-        static void Build(bool developer,BuildTarget target=BuildTarget.Android)
+        [MenuItem("PickaxeFall/Release/Build standalone APK")]
+        public static void Standalone()=>Build(false,standalone:true);
+        public static void AllAndroid(){Standalone();Public();Developer();}
+        static void Build(bool developer,BuildTarget target=BuildTarget.Android,bool standalone=false)
         {
             const string auth="Assets/PickaxeFall/Resources/DeveloperAuth.json";
             if(File.Exists(auth))throw new InvalidOperationException("Remove stale generated DeveloperAuth before building.");
@@ -28,8 +31,8 @@ namespace PickaxeFall.Editor
             string version=PlayerSettings.bundleVersion;int code=PlayerSettings.Android.bundleVersionCode;
             try {
                 PlayerSettings.bundleVersion=GameVersion.Name;PlayerSettings.Android.bundleVersionCode=GameVersion.AndroidVersionCode;
-                PlayerSettings.productName=developer?"PickaxeFall Dev":"PickaxeFall";
-                PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,developer?"com.enotikpoker.pickaxefall.dev":"com.enotikpoker.pickaxefall");
+                PlayerSettings.productName=developer?"PickaxeFall Dev":standalone?"PickaxeFall 0.8":"PickaxeFall";
+                PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,developer?"com.enotikpoker.pickaxefall.dev087":standalone?"com.enotikpoker.pickaxefall.standalone":"com.enotikpoker.pickaxefall");
                 if(developer)
                 {
                     string directory=Environment.GetEnvironmentVariable("PICKAXEFALL_PRIVATE_DIR");
@@ -39,7 +42,7 @@ namespace PickaxeFall.Editor
                     else {using var rng=RandomNumberGenerator.Create();var secret=new byte[16];var salt=new byte[16];rng.GetBytes(secret);rng.GetBytes(salt);access=new PrivateAccess{code=BitConverter.ToString(secret).Replace("-",""),salt=BitConverter.ToString(salt).Replace("-","")};using var sha=SHA256.Create();access.hash=BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(access.salt+access.code))).Replace("-","").ToLowerInvariant();File.WriteAllText(path,JsonUtility.ToJson(access,true));}
                     File.WriteAllText(auth,JsonUtility.ToJson(new PublicAccess{salt=access.salt,hash=access.hash}));AssetDatabase.ImportAsset(auth,ImportAssetOptions.ForceSynchronousImport);
                 }
-                string output=target==BuildTarget.Android?"Builds/Android/PickaxeFall-"+GameVersion.Name+(developer?"-Dev":"")+".apk":"Builds/DevLinux/PickaxeFallDev.x86_64";Directory.CreateDirectory(Path.GetDirectoryName(output));Directory.CreateDirectory("Builds/Android");EditorUserBuildSettings.buildAppBundle=false;
+                string output=target==BuildTarget.Android?"Builds/Android/PickaxeFall-"+GameVersion.Name+(developer?"-Dev":standalone?"-Standalone":"")+".apk":"Builds/DevLinux/PickaxeFallDev.x86_64";Directory.CreateDirectory(Path.GetDirectoryName(output));Directory.CreateDirectory("Builds/Android");EditorUserBuildSettings.buildAppBundle=false;
                 var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{ProjectTools.ScenePath},target=target,locationPathName=output,options=BuildOptions.None,extraScriptingDefines=developer?new[]{"PICKAXEFALL_DEVTOOLS"}:Array.Empty<string>()});
                 if(result.summary.result!=BuildResult.Succeeded)throw new InvalidOperationException("Android build failed: "+result.summary.result);
                 Debug.Log("PICKAXEFALL_RELEASE_OK: "+output+"; seconds="+result.summary.totalTime.TotalSeconds);

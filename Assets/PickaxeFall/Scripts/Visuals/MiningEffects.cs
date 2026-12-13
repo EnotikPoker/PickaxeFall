@@ -91,6 +91,7 @@ namespace PickaxeFall
 
         public void Explosion(Vector2 point, float radius)
         {
+            if(!silent) Haptics.Pulse(settings,true);
             GetComponentInParent<GameController>()?.Audio?.Play("explosion");
             Impact(point, new Color32(255, 192, 78, 255), 30, true);
             foreach (var chip in chips)

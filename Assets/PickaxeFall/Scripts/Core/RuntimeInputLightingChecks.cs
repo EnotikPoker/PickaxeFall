@@ -44,7 +44,7 @@ namespace PickaxeFall
             TouchEvent(target,1,TouchPhase.Began);Check(game.World.ActiveTrial.hits==2,"secondary finger while primary held");
             TouchEvent(target,1,TouchPhase.Moved);TouchEvent(target,0,TouchPhase.Stationary);Check(game.World.ActiveTrial.hits==2,"motion and holding do not add");
             TouchEvent(target,1,TouchPhase.Ended);TouchEvent(target,0,TouchPhase.Ended);
-            Check(target.worldBound==bounds,"hit area stays still");
+            Check(target.worldBound==bounds,$"hit area stays still {bounds} -> {target.worldBound}");
             TouchEvent(target,0,TouchPhase.Began,bounds.min-Vector2.one*10);TouchEvent(target,0,TouchPhase.Moved,bounds.center);TouchEvent(target,0,TouchPhase.Ended);Check(game.World.ActiveTrial.hits==2,"drag in from outside does not count");
             TouchEvent(target,0,TouchPhase.Began);TouchEvent(target,0,TouchPhase.Canceled);Tap(target);Check(game.World.ActiveTrial.hits==4,"cancel releases finger identity");
             TouchEvent(target,0,TouchPhase.Began);game.SendMessage("OnApplicationFocus",false);Tap(target);Check(game.World.ActiveTrial.hits==6,"focus loss clears held UI pointers");TouchEvent(target,0,TouchPhase.Ended);game.SendMessage("OnApplicationFocus",true);
@@ -67,10 +67,10 @@ namespace PickaxeFall
                 if(cycle==0)
                 {
                     game.SetApplicationSuspended(true);game.AdvanceRoulette(8);Check(game.Phase==RunPhase.Spinning,"suspension freezes roulette");game.SetApplicationSuspended(false);
-                    yield return new WaitForSecondsRealtime(2.5f);Check(game.Phase==RunPhase.Equipped,"roulette progresses with native frames");
+                    yield return new WaitForSecondsRealtime(3.15f);Check(game.Phase==RunPhase.Mining,"roulette progresses with native frames");
                 }
                 else game.AdvanceRoulette(3);
-                int tier=game.Pickaxe.Tier;game.AdvanceRoulette(8);Check(game.Phase==RunPhase.Equipped&&game.Pickaxe.Tier==tier,"spin completes once "+cycle);
+                int tier=game.Pickaxe.Tier;game.AdvanceRoulette(8);Check(game.Phase==RunPhase.Mining&&game.Pickaxe.Tier==tier,"spin completes once "+cycle);
                 Check(!input.ClassListContains("press-held"),"main button releases visual "+cycle);
             }
             game.NewRun();input.Focus();

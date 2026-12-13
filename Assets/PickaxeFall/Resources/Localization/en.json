@@ -2073,7 +2073,7 @@
       "en": "Next level — "
     },
     {
-      "ru": "Следующие показатели считаются с версии 0.8.6. Старые рекорды глубины и добыча сохранены.",
+      "ru": "Статистика ведётся с версии 0.8.6. Прежние рекорды глубины и добычи сохранены.",
       "en": "These statistics are tracked from version 0.8.6. Previous depth records and mining totals are preserved."
     },
     {
@@ -2535,6 +2535,202 @@
     {
       "ru": "портал.",
       "en": "portal."
+    },
+    {
+      "ru": "В горсти земли есть крошки камня, остатки растений, вода и даже воздух.",
+      "en": "A handful of soil holds bits of rock, plant remains, water and even air."
+    },
+    {
+      "ru": "Строишь мост в пустыню? Для него годится и камень из стен комнаты со спавнером.",
+      "en": "Building the desert bridge? Stone from the spawner room walls counts too."
+    },
+    {
+      "ru": "Когда-то на месте угольных пластов росли болотные леса.",
+      "en": "Swamp forests once grew where coal seams lie today."
+    },
+    {
+      "ru": "Медь так хорошо проводит ток, что из неё делают провода для домов.",
+      "en": "Copper carries electricity so well that it is used to wire homes."
+    },
+    {
+      "ru": "Из железа и углерода делают сталь. Из неё получаются и рельсы, и вагонетки.",
+      "en": "Iron and carbon make steel. Both rails and mine carts can be made from it."
+    },
+    {
+      "ru": "Внутри телефона есть немного золота. Оно защищает контакты от коррозии.",
+      "en": "There is a little gold in your phone. It keeps electrical contacts from corroding."
+    },
+    {
+      "ru": "Алмаз состоит из углерода, как и графит в карандаше. Разница в том, как соединены атомы.",
+      "en": "Diamond and pencil graphite are both carbon. Their atoms are joined in different patterns."
+    },
+    {
+      "ru": "Среди этих тёмных блоков прячутся изумруды и жилы красной пыли.",
+      "en": "Look among these dark blocks for emeralds and veins of red dust."
+    },
+    {
+      "ru": "Изумруд и голубой аквамарин — две разновидности одного минерала, берилла.",
+      "en": "Emerald and blue aquamarine are varieties of the same mineral, beryl."
+    },
+    {
+      "ru": "Золотистые точки в лазурите часто оказываются крошечными кристаллами пирита.",
+      "en": "The gold flecks in lapis lazuli are often tiny pyrite crystals."
+    },
+    {
+      "ru": "Коснись жилы, и она вспыхнет. Если свет доберётся до динамита, жди взрыва!",
+      "en": "Touch a vein to light it up. If the glow reaches TNT, get ready for a blast!"
+    },
+    {
+      "ru": "Аметист — фиолетовый кварц. Иногда его кристаллы выстилают целую полость в камне.",
+      "en": "Amethyst is purple quartz. Its crystals can line an entire hollow inside a rock."
+    },
+    {
+      "ru": "Это вулканическое стекло. Оно образуется, когда лава остывает быстрее, чем успевают вырасти кристаллы.",
+      "en": "Obsidian is volcanic glass. It forms when lava cools too fast for crystals to grow."
+    },
+    {
+      "ru": "Из чистого кварцевого песка делают стекло для окон.",
+      "en": "Pure quartz sand is used to make window glass."
+    },
+    {
+      "ru": "Если присмотреться, в песчанике можно разглядеть отдельные песчинки.",
+      "en": "Look closely at sandstone and you can see individual grains of sand."
+    },
+    {
+      "ru": "При сильном нагреве и давлении песчаник превращается в кварцит.",
+      "en": "Heat and pressure can turn sandstone into quartzite."
+    },
+    {
+      "ru": "На срезе малахита видны зелёные полосы, похожие на кольца дерева.",
+      "en": "A slice of malachite can show green bands like the rings of a tree."
+    },
+    {
+      "ru": "Этот камень часто образуется в засушливых местах. Для его роста нужна вода с растворённой медью.",
+      "en": "Turquoise often forms in dry places. It needs water carrying dissolved copper to grow."
+    },
+    {
+      "ru": "Бывают гранаты цвета апельсина и даже свежей травы.",
+      "en": "Some garnets are orange like a tangerine or green like fresh grass."
+    },
+    {
+      "ru": "Кварц темнеет под действием природного излучения горных пород. В рецептах нужен именно дымчатый кварц.",
+      "en": "Natural radiation in rocks can darken quartz. Recipes that ask for smoky quartz need this variety."
+    },
+    {
+      "ru": "В этом красном камне есть и кварц, и сера. Оба можно найти уже у входа в ад.",
+      "en": "Look for both quartz and sulfur in the red rock near the entrance to the Nether."
+    },
+    {
+      "ru": "Когда базальтовая лава застывает под водой, она может образовать округлые «подушки».",
+      "en": "Basalt lava cooling underwater can form rounded shapes called pillows."
+    },
+    {
+      "ru": "За древними обломками и кристаллами душ придётся спуститься до чернита.",
+      "en": "Reach the blackstone layer to hunt for ancient debris and soul crystals."
+    },
+    {
+      "ru": "У кристалла кварца часто шесть граней по бокам. В рецептах это отдельный ресурс от дымчатого кварца.",
+      "en": "Quartz crystals often have six sides. In recipes, quartz and smoky quartz are separate ingredients."
+    },
+    {
+      "ru": "У чистой серы ярко-жёлтые кристаллы. Их можно встретить у вулканов.",
+      "en": "Pure sulfur forms bright yellow crystals that can be found near volcanoes."
+    },
+    {
+      "ru": "Из киновари когда-то делали ярко-красную краску. В этом минерале есть ртуть.",
+      "en": "Cinnabar once supplied a bright red pigment called vermilion. The mineral contains mercury."
+    },
+    {
+      "ru": "Огненный опал получил имя за тёплый цвет — от жёлтого до красного.",
+      "en": "Fire opal gets its name from its warm yellow, orange or red color."
+    },
+    {
+      "ru": "Ищи в глубине ада. Даже в черните древние обломки встречаются реже алмазов в шахте.",
+      "en": "Search deep in the Nether. Ancient debris in blackstone is even rarer than diamonds in the mine."
+    },
+    {
+      "ru": "Самая редкая находка в черните. Смотри, где среди тёмных блоков мелькнёт голубая искра.",
+      "en": "The rarest find in blackstone. Watch for a blue glint among the dark blocks."
+    },
+    {
+      "ru": "В дневнике · {0}",
+      "en": "Added to journal · {0}"
+    },
+    {
+      "ru": "Новый рекорд!",
+      "en": "New record!"
+    },
+    {
+      "ru": "Звук",
+      "en": "Sound"
+    },
+    {
+      "ru": "Об игре",
+      "en": "About"
+    },
+    {
+      "ru": "Игра",
+      "en": "Game"
+    },
+    {
+      "ru": "Экран",
+      "en": "Display"
+    },
+    {
+      "ru": "Рюкзак",
+      "en": "Bag"
+    },
+    {
+      "ru": "Карты",
+      "en": "Maps"
+    },
+    {
+      "ru": "В ШАХТУ",
+      "en": "BACK TO MINE"
+    },
+    {
+      "ru": "ВИБРАЦИЯ: ",
+      "en": "VIBRATION: "
+    },
+    {
+      "ru": "Песчаник",
+      "en": "Sandstone"
+    },
+    {
+      "ru": "Песчаник, кварцит и сокровища храмов.",
+      "en": "Sandstone, quartzite and temple treasure."
+    },
+    {
+      "ru": "Добыча на {0} мон.  ·  Блоков: {1}",
+      "en": "Loot worth {0} coins  ·  Blocks: {1}"
+    },
+    {
+      "ru": "{0} кирка",
+      "en": "{0} pickaxe"
+    },
+    {
+      "ru": "Крути рулетку!",
+      "en": "Spin the wheel!"
+    },
+    {
+      "ru": "Под каждой киркой указан шанс её получить. Когда рулетка остановится, кирка сама упадёт в шахту.",
+      "en": "The odds are shown below each pickaxe. When the wheel stops, your pickaxe drops straight into the mine."
+    },
+    {
+      "ru": "Кирка разбивает блоки и теряет прочность. Вся добыча попадёт в рюкзак. Нажми на книгу вверху, чтобы увидеть свои находки и задания на сегодня.",
+      "en": "Your pickaxe breaks blocks and wears down. Loot goes into your bag. Tap the book at the top to see your finds and daily tasks."
+    },
+    {
+      "ru": "Нажми на навык, чтобы закрепить его. Кнопка «Продать лишнее» оставит в рюкзаке запас на несколько улучшений.",
+      "en": "Tap a skill to pin it. Sell excess keeps materials for upcoming upgrades in your bag."
+    },
+    {
+      "ru": "Любой верстак полностью чинит кирку. Улучшающий верстак ещё и меняет её на более сильную. На новой кирке работают все купленные для неё улучшения.",
+      "en": "Every workbench fully repairs your pickaxe. An upgrade bench also gives you a stronger pickaxe with all the upgrades you bought for its type."
+    },
+    {
+      "ru": "Игра сохраняется сама. Если выйдешь во время спуска, при следующем запуске сможешь продолжить с паузы.",
+      "en": "The game saves automatically. Leave during a run and you can resume it next time."
     }
   ]
 }

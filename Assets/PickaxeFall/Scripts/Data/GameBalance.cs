@@ -173,7 +173,7 @@ namespace PickaxeFall
 
         public static string BlockName(BlockKind kind) => kind switch
         {
-            BlockKind.Sand=>L.T("Песок"),BlockKind.Sandstone=>L.T("Песчанник"),BlockKind.DarkQuartzite=>L.T("Тёмный кварцит"),
+            BlockKind.Sand=>L.T("Песок"),BlockKind.Sandstone=>L.T("Песчаник"),BlockKind.DarkQuartzite=>L.T("Тёмный кварцит"),
             BlockKind.Malachite=>L.T("Малахит"),BlockKind.Turquoise=>L.T("Бирюза"),BlockKind.Garnet=>L.T("Гранат"),BlockKind.SmokyQuartz=>L.T("Дымчатый кварц"),
             BlockKind.Netherrack=>L.T("Незерак"),BlockKind.Basalt=>L.T("Базальт"),BlockKind.Blackstone=>L.T("Чернит"),BlockKind.Quartz=>L.T("Кварц"),BlockKind.Sulfur=>L.T("Сера"),BlockKind.Cinnabar=>L.T("Киноварь"),BlockKind.FireOpal=>L.T("Огненный опал"),BlockKind.AncientDebris=>L.T("Древние обломки"),BlockKind.SoulCrystal=>L.T("Кристалл душ"),BlockKind.Timber=>L.T("Дерево"),BlockKind.Rail=>L.T("Рельсы"),BlockKind.MinecartChest=>L.T("Вагонетка с сундуком"),BlockKind.NetherBrick=>L.T("Кирпичи крепости"),
             BlockKind.Dirt => L.T("Земля"), BlockKind.Stone => L.T("Камень"), BlockKind.Coal => L.T("Уголь"),

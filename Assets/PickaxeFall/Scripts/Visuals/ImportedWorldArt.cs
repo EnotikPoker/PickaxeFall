@@ -5,6 +5,9 @@ namespace PickaxeFall
     public static partial class PixelArt
     {
         static readonly (int key,(string prefix,int count) art)[] ImportedWorldCatalog={
+            ((int)BlockKind.Timber*65, ("Blocks/World/Structures/Timber/Timber_Timber_",1)),
+            ((int)BlockKind.Spawner*65, ("Blocks/World/Structures/Spawner/Spawner_Spawner_",1)),
+            ((int)BlockKind.NetherBrick*65, ("Blocks/World/Structures/NetherBrick/NetherBrick_NetherBrick_",1)),
             ((int)BlockKind.Cobblestone*64+(int)BlockKind.Cobblestone, ("Blocks/World/Structures/Cobblestone/Cobblestone_Cobblestone_",4)),
             ((int)BlockKind.MossyCobblestone*64+(int)BlockKind.MossyCobblestone, ("Blocks/World/Structures/MossyCobblestone/MossyCobblestone_MossyCobblestone_",4)),
             ((int)BlockKind.UpgradeWorkbench*64+(int)BlockKind.UpgradeWorkbench, ("Blocks/World/Structures/Up_Workbench/UpgradeWorkbench_UpgradeWorkbench_",1)),
@@ -42,6 +45,7 @@ namespace PickaxeFall
         static readonly Dictionary<int,Sprite> importedCache=new();
         static Sprite ImportedWorld(BlockKind kind,int variant,BlockKind host)
         {
+            if(kind is BlockKind.Spawner or BlockKind.Timber or BlockKind.NetherBrick)host=kind;
             int key=(int)kind*64+(int)host;int cacheKey=key*4+Mathf.Abs(variant%4);if(importedCache.TryGetValue(cacheKey,out var cached))return cached;
             foreach(var entry in ImportedWorldCatalog)if(entry.key==key)return importedCache[cacheKey]=Resources.Load<Sprite>(entry.art.prefix+Mathf.Abs(variant%entry.art.count));
             // UI icons and standalone structures have no surrounding host rock.

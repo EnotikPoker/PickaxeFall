@@ -43,6 +43,7 @@ namespace PickaxeFall
             playfield.RegisterCallback<PointerCancelEvent>(_ => CancelGesture());
             playfield.RegisterCallback<PointerCaptureOutEvent>(_ => { gesture.Cancel(); gesturePointer = -1; });
             var energy = energyPanel = Box(controls, "energy-panel"); controls.Insert(0, energy);
+            Glyph(energy,"bolt","bolt-icon");
             energyLabel = BoldText(energy, "", "energy-label"); energyLabel.name = "run-energy";
             energyFill = Box(Box(energy, "energy-track"), "energy-fill");
             abilityPrices = Text(energy, "", "ability-help");
@@ -62,15 +63,15 @@ namespace PickaxeFall
             if (shownEnergy != value || shownMaximum != maximum || shownSelection != game.SelectedToolIndex)
             {
                 shownEnergy = value; shownMaximum = maximum; shownSelection = game.SelectedToolIndex;
-                SetText(energyLabel, L.F("ЭНЕРГИЯ {0} / {1}", Mathf.FloorToInt(game.Energy.Value), Mathf.FloorToInt(game.Energy.Maximum)));
+                SetText(energyLabel, L.F("{0}/{1}", Mathf.FloorToInt(game.Energy.Value), Mathf.FloorToInt(game.Energy.Maximum)));
                 energyFill.style.width = Length.Percent(game.Energy.Maximum > 0 ? 100 * game.Energy.Value / game.Energy.Maximum : 0);
             }
             if (shownUpgrades != game.RunUpgrades)
             {
                 shownUpgrades = game.RunUpgrades;
-                string dash=game.AbilityUnlocked(AbilityKind.Dash)?Progression.Number(game.AbilityCost(AbilityKind.Dash)):L.T("в магазине");
-                string plunge=game.AbilityUnlocked(AbilityKind.Plunge)?Progression.Number(game.AbilityCost(AbilityKind.Plunge)):L.T("в магазине");
-                SetText(abilityPrices,(game.AbilityUnlocked(AbilityKind.Dash)?L.T("Свайп: ")+dash:"")+(game.AbilityUnlocked(AbilityKind.Dash)&&game.AbilityUnlocked(AbilityKind.Plunge)?" · ":"")+(game.AbilityUnlocked(AbilityKind.Plunge)?L.T("Нажатие: ")+plunge:"")+" · +"+Progression.Number(game.RunUpgrades.EnergyPerSecond)+L.T("/с"));
+                string dash=game.AbilityUnlocked(AbilityKind.Dash)?Progression.Number(game.AbilityCost(AbilityKind.Dash)):"";
+                string plunge=game.AbilityUnlocked(AbilityKind.Plunge)?Progression.Number(game.AbilityCost(AbilityKind.Plunge)):"";
+                SetText(abilityPrices,(game.AbilityUnlocked(AbilityKind.Dash)?"→ "+dash:"")+(game.AbilityUnlocked(AbilityKind.Dash)&&game.AbilityUnlocked(AbilityKind.Plunge)?" · ":"")+(game.AbilityUnlocked(AbilityKind.Plunge)?"↓ "+plunge:""));
             }
         }
         void ShowBenefits()

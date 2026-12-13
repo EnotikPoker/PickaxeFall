@@ -211,6 +211,24 @@ namespace PickaxeFall
                 _ => Progression.Number(level * Progression.ChanceStep(key.Kind,game.Economy.Config) * 100) + "%"
             };
         }
+        static Sprite SkillArt(UpgradeKey key) => key.Kind switch
+        {
+            UpgradeKind.Damage => PixelArt.Pickaxe(key.Tier),
+            UpgradeKind.Durability or UpgradeKind.LastChance => SlateIcons.Get("heart"),
+            UpgradeKind.EarthDigger => PixelArt.Block(BlockKind.Dirt,0),
+            UpgradeKind.Underwater => PixelArt.Block(BlockKind.Water,0),
+            UpgradeKind.HeatShield => PixelArt.Block(BlockKind.Lava,0),
+            UpgradeKind.TreasureHunter => PixelArt.Block(BlockKind.Chest,0),
+            UpgradeKind.DoubleBench => SlateIcons.Get("anvil"),
+            UpgradeKind.DoubleBlast or UpgradeKind.TntFind => PixelArt.Block(BlockKind.Tnt,0),
+            UpgradeKind.DashForce => SlateIcons.Get("arrow"),
+            UpgradeKind.PlungeDepth => SlateIcons.Get("down"),
+            UpgradeKind.Fortune => PixelArt.ResourceIcon(BlockKind.Diamond),
+            UpgradeKind.TeamSize or UpgradeKind.TeamChance => SlateIcons.Get("star"),
+            UpgradeKind.EnergyCapacity or UpgradeKind.EnergyCharge or UpgradeKind.EnergyEfficiency => SlateIcons.Get("bolt"),
+            _ => SlateIcons.Get("spark")
+        };
+
         sealed class UpgradeCard
         {
             readonly GameHud hud;readonly UpgradeKey key;readonly SkillLock skillLock;
@@ -219,6 +237,7 @@ namespace PickaxeFall
             {
                 hud=owner;key=upgrade;box=Box(parent,"upgrade-card compact-skill");box.name="upgrade-"+key.Kind+"-"+key.Tier;
                 var content=Box(box,"skill-content");var row=Box(content,"skill-heading");
+                Icon(row,SkillArt(key),"skill-art").pickingMode=PickingMode.Ignore;
                 heading=hud.BoldText(row,"","upgrade-title");
                 hud.Button(row,"?",()=>hud.ShowSkillDetails(Progression.Title(key.Kind),Progression.Description(key.Kind,hud.game.Economy.Config)+(key.Kind==UpgradeKind.Damage?"\n\n"+hud.toolHitCounts.text:"")),"skill-info").name="info-"+key.Index;
                 Text(content,SkillSummary(key.Kind),"skill-summary");
@@ -226,7 +245,13 @@ namespace PickaxeFall
                 var priceRow=Box(content,"skill-price-row");cost=hud.BoldText(priceRow,"","upgrade-price");resources=Box(priceRow,"recipe-resources");
                 reason=Text(content,"","upgrade-reason");
                 buy=hud.Button(content,L.T("УЛУЧШИТЬ"),()=>{
-                    if(Time.unscaledTime<hud.nextTrade)return;hud.nextTrade=Time.unscaledTime+.25f;if(hud.game.Buy(key)){box.AddToClassList("purchase-flash");box.schedule.Execute(()=>box.RemoveFromClassList("purchase-flash")).ExecuteLater(350);}
+                    if(Time.unscaledTime<hud.nextTrade)return;hud.nextTrade=Time.unscaledTime+.25f;if(hud.game.Buy(key))
+                    {
+                        Haptics.Pulse(hud.game.Settings);
+                        if(hud.game.Settings.ReducedEffects)return;
+                        box.AddToClassList("purchase-flash");
+                        box.schedule.Execute(()=>box.RemoveFromClassList("purchase-flash")).ExecuteLater(350);
+                    }
                 },"stone-button skill-buy",UiSound.None);buy.name="buy-"+key.Kind+"-"+key.Tier;
                 pin=PaperPin(box);pin.name="goal-pin-"+key.Index;
                 skillLock=new SkillLock(hud,box,key.RevealIndex);

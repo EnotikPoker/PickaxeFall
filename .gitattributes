@@ -18,3 +18,5 @@ Assets/PickaxeFall/Resources/Backgrounds/*.png filter=lfs diff=lfs merge=lfs -te
 Assets/PickaxeFall/Resources/Audio/**/*.ogg filter=lfs diff=lfs merge=lfs -text
 Assets/PickaxeFall/Resources/Audio/**/*.wav filter=lfs diff=lfs merge=lfs -text
 Assets/PickaxeFall/Resources/Audio/**/*.mp3 filter=lfs diff=lfs merge=lfs -text
+Assets/PickaxeFall/AppIcon.png filter=lfs diff=lfs merge=lfs -text
+Assets/PickaxeFall/Resources/UI/*.png filter=lfs diff=lfs merge=lfs -text

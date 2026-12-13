@@ -15,6 +15,7 @@ namespace PickaxeFall
         public float MineBrightness {get;private set;}=1;
         public int FrameRate { get; private set; }=60;
         public int EffectiveFrameRate => FrameRate==0 ? Mathf.Clamp(Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value),30,360) : FrameRate;
+        public bool Vibration { get; private set; }=true;
         public bool ReducedEffects { get; private set; }
         public bool LootMessages { get; private set; }=true;
         public int ReserveSteps {get;private set;}=3;
@@ -30,6 +31,7 @@ namespace PickaxeFall
                 MusicVolume=Mathf.Clamp01(PlayerPrefs.GetFloat(Prefix+"music",.25f));EffectsVolume=Mathf.Clamp01(PlayerPrefs.GetFloat(Prefix+"sfx",.8f));
                 Volume=Mathf.Clamp01(PlayerPrefs.GetFloat(Prefix+"volume",PlayerPrefs.GetInt("soundMuted",0)==1 ? 0 : .8f));
                 int saved=PlayerPrefs.GetInt(Prefix+"fps",60);FrameRate=Array.IndexOf(FrameRates,saved)>=0?saved:60;
+                Vibration=PlayerPrefs.GetInt(Prefix+"vibration",1)==1;
                 ReducedEffects=PlayerPrefs.GetInt(Prefix+"effects",0)==1;
                 LootMessages=PlayerPrefs.GetInt(Prefix+"lootPopups",1)==1;
                 TutorialSeen=PlayerPrefs.GetInt(Prefix+"tutorialSeen",0)==1;
@@ -46,16 +48,18 @@ namespace PickaxeFall
         public void SetMusicVolume(float value){MusicVolume=Mathf.Clamp01(value);dirty=true;}
         public void SetEffectsVolume(float value){EffectsVolume=Mathf.Clamp01(value);dirty=true;}
         public void SetFrameRate(int value){FrameRate=Array.IndexOf(FrameRates,value)>=0?value:60;dirty=true;Apply();}
+        public void SetVibration(bool value){Vibration=value;dirty=true;}
         public void SetReducedEffects(bool value){ReducedEffects=value;dirty=true;}
         public void SetLootMessages(bool value){LootMessages=value;dirty=true;}
         public void SetTutorialSeen(bool value){TutorialSeen=value;dirty=true;}
         public void SetReserveSteps(int value){ReserveSteps=value is 0 or 1 or 3 or 5?value:3;dirty=true;}
         public void SetTutorialHints(int value){TutorialHints=value;dirty=true;}
-        public void Reset(){MineBrightness=1;Volume=.8f;MusicVolume=.25f;EffectsVolume=.8f;FrameRate=60;ReducedEffects=false;LootMessages=true;dirty=true;Apply();}
+        public void Reset(){MineBrightness=1;Volume=.8f;MusicVolume=.25f;EffectsVolume=.8f;FrameRate=60;Vibration=true;ReducedEffects=false;LootMessages=true;dirty=true;Apply();}
         public void Save()
         {
             if(!dirty || temporary)return;
             PlayerPrefs.SetString(Prefix+"language",Language);PlayerPrefs.SetFloat(Prefix+"mineBrightness",MineBrightness);PlayerPrefs.SetFloat(Prefix+"music",MusicVolume);PlayerPrefs.SetFloat(Prefix+"sfx",EffectsVolume);PlayerPrefs.SetFloat(Prefix+"volume",Volume);PlayerPrefs.SetInt("soundMuted",Volume<.001f?1:0);
+            PlayerPrefs.SetInt(Prefix+"vibration",Vibration?1:0);
             PlayerPrefs.SetInt(Prefix+"fps",FrameRate);PlayerPrefs.SetInt(Prefix+"effects",ReducedEffects?1:0);
             PlayerPrefs.SetInt(Prefix+"lootPopups",LootMessages?1:0);PlayerPrefs.SetInt(Prefix+"tutorialSeen",TutorialSeen?1:0);
             PlayerPrefs.SetInt(Prefix+"reserveSteps",ReserveSteps);PlayerPrefs.SetInt(Prefix+"tutorialHints",TutorialHints);

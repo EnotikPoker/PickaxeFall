@@ -59,7 +59,7 @@ namespace PickaxeFall
             Check(calls[^1].method=="configureAds"&&!(bool)calls[^1].args[0],"family initializes child provider only");
             client.QaFreshAudience();client.ChooseAudience();Age(18);Check(client.Frozen,"adult consent shown separately");Click("Без персонализации");
             Check(client.Adult&&client.AdvertisingEnabled&&!(bool)calls[^1].args[1],"adult can refuse personalization and continue");
-            game.Spin();game.AdvanceRoulette(3);game.Drop();game.SimulateMiningStep();float beforeAd=game.Clock.Now;Vector3 position=game.Pickaxe.transform.position;
+            game.Spin();game.AdvanceRoulette(3);game.SimulateMiningStep();float beforeAd=game.Clock.Now;Vector3 position=game.Pickaxe.transform.position;
             int rewards=0,closes=0;game.Platform.Show("qa",true,()=>rewards++,shown=>closes++);var ad=calls[^1];string adId=(string)ad.args[0];
             Check(game.Platform.Busy&&game.PlatformFrozen&&Time.timeScale==0,"ad freezes play");game.SimulateMiningStep();
             Check(game.Clock.Now==beforeAd&&game.Pickaxe.transform.position==position,"an ad freezes real mining time and pickaxe physics");

@@ -24,8 +24,8 @@ namespace PickaxeFall
         }
         public void ChangeLanguage(string language)
         {
-            Settings.SetLanguage(language);Settings.Save();hud?.Dispose();var document=GetComponent<UIDocument>();document.rootVisualElement.Clear();
-            hud=new GameHud(this,document.rootVisualElement,interfaceStyle);hud.OpenSettings();Notify();
+            var page=hud.SettingsPage;var tab=hud.CurrentTab;Settings.SetLanguage(language);Settings.Save();hud?.Dispose();var document=GetComponent<UIDocument>();document.rootVisualElement.Clear();
+            hud=new GameHud(this,document.rootVisualElement,interfaceStyle);hud.SelectTab(tab);hud.SettingsPage=page;hud.OpenSettings();Notify();
         }
         public void RepeatRun()
         {

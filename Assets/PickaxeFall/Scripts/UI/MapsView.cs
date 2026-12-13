@@ -29,7 +29,7 @@ namespace PickaxeFall
             {
                 var kind=page==1?GoalKind.Bridge:GoalKind.Portal;bool complete=ProfileRules.Complete(p,kind);
                 BoldText(project,page==1?L.T("Мост в пустыню"):L.T("Портал в ад"),"map-title");
-                Text(project,complete?(page==1?L.T("Песчанник, кварцит и сокровища храмов."):L.T("Лава, крепости и редчайшие минералы.")):L.T("Построй путь к новой карте."),"skill-summary");
+                Text(project,complete?(page==1?L.T("Песчаник, кварцит и сокровища храмов."):L.T("Лава, крепости и редчайшие минералы.")):L.T("Построй путь к новой карте."),"skill-summary");
                 float fraction=page==1?(p.bridgeStone/1000f+p.bridgeIron/50f)*.5f:p.portalObsidian/10f;
                 var progress=Box(project,"map-progress-row");Display(progress,!complete);
                 Text(progress,complete?L.T("ПОСТРОЕНО"):L.T("ГОТОВНОСТЬ"),"map-status"+(complete?" cost-enough":""));

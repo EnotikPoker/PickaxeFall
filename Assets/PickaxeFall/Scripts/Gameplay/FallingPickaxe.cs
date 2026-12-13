@@ -63,16 +63,27 @@ namespace PickaxeFall
         }
         public void SetSelected(bool selected) { if (selection) selection.enabled = selected && IsAlive && game.LivingToolCount>1; }
         public bool SelectionVisible => selection && selection.enabled;
+        public int WearStage => Durability*10 <= MaxDurability ? 3 :
+            Durability*10 <= MaxDurability*3 ? 2 : Durability*10 <= MaxDurability*6 ? 1 : 0;
+        int displayedWear;
+        bool wasWet, wasHot;
+        void LateUpdate()
+        {
+            if (!game || game.IsSimulation || !IsAlive || displayedWear==WearStage) return;
+            displayedWear=WearStage;
+            visual.sprite=PixelArt.Worn(Tier,displayedWear);
+        }
+
         void SetArt()
         {
-            visual.sprite=PixelArt.Pickaxe(Tier);selection.sprite=PixelArt.PickaxeOutline(Tier);
+            displayedWear=0;visual.sprite=PixelArt.Pickaxe(Tier);selection.sprite=PixelArt.PickaxeOutline(Tier);
             PickaxeGeometry.Apply(hitbox,visual.sprite);shapePaths=PickaxeGeometry.Paths(visual.sprite);
             OpaqueArea=0;foreach(var path in shapePaths)OpaqueArea+=Mathf.Abs((path[1].x-path[0].x)*(path[3].y-path[0].y))*PixelArt.PickaxeScale*PixelArt.PickaxeScale;
         }
         public void Equip(int tier, int toolIndex = 0, float x = 0)
         {
             Tier = OriginalTier = Mathf.Clamp(tier, 0, game.Balance.pickaxes.Length - 1); ToolIndex = toolIndex; spawnX = x;
-            Durability = MaxDurability;lavaWear=0;lavaHeat=0;InWater=false; SetArt(); visual.color = Color.white; visual.enabled = true;
+            wasWet=wasHot=false;Durability = MaxDurability;lavaWear=0;lavaHeat=0;InWater=false; SetArt(); visual.color = Color.white; visual.enabled = true;
             TotalStrikes = NaturalStrikes = HopCount = 0; physicsRandom = new System.Random(unchecked(game.Seed ^ tier * 73856093 ^ (toolIndex + 1) * 19349663));
             body.mass = Stats.mass; ResetPose();
         }
@@ -137,6 +148,13 @@ namespace PickaxeFall
             material.bounciness=game.Balance.restitution*(1-.35f*waterImmersion-.5f*lavaImmersion);
             bool touchingLava = lavaImmersion > 0.00001f;
             float baseWear = 0;
+            if(!game.IsSimulation && !game.Settings.ReducedEffects)
+            {
+                if(InWater && !wasWet) game.Effects.Impact(body.position,new Color32(133,222,255,255),9);
+                if(touchingLava && !wasHot) game.Effects.Impact(body.position,new Color32(255,131,38,255),7);
+            }
+            wasWet=InWater;
+            wasHot=touchingLava;
             if (touchingLava)
             {
                 // Charge a small initial burn once per cooled contact episode.
@@ -256,6 +274,7 @@ namespace PickaxeFall
 #endif
             NaturalStrikes++; game.OnPhysicalHit(this, strong);
             if (strong && game.RunUpgrades.ShrapnelHalfUnits > 0) game.World.DamageShrapnelNeighbour(x, row, WetDamage(game.RunUpgrades.ShrapnelHalfUnits), this, NaturalStrikes);
+            if(strong && !game.Settings.ReducedEffects) game.Effects.Impact(point,new Color32(255,225,129,255),5);
             game.Effects.Impact(point, color, 3); SpendWear();
         }
         void SpendWear()
@@ -296,6 +315,11 @@ namespace PickaxeFall
             Tier = Mathf.Min(Tier + steps, game.Balance.pickaxes.Length - 1); int before = Durability;
             Durability = MaxDurability; game.Benefits.RestoredDurability += Mathf.Max(0, Durability - before);
             body.mass = Stats.mass; SetArt();
+            if(!game.IsSimulation)
+            {
+                game.Effects.Impact(body.position,new Color32(228,255,217,255),10);
+                Haptics.Pulse(game.Settings);
+            }
         }
         public void Revive() { Durability = Mathf.Max(1, Mathf.CeilToInt(MaxDurability * 0.5f)); body.WakeUp(); }
         public void Stop() { CancelAbility(); body.linearVelocity = Vector2.zero; body.angularVelocity = 0; body.simulated = false; SetSelected(false); }

@@ -63,7 +63,7 @@ namespace PickaxeFall
             hud?.CancelUiPresses();SystemSuspended=value;if(!value){skipTrialFrame=true;Platform?.Google?.PurchaseTickOnResume();}RefreshTimeScale();if(value)SaveProgress();
         }
 
-        public bool CanTrade => !PlatformFrozen && (Phase == RunPhase.Ready || Phase == RunPhase.Equipped || Phase == RunPhase.Finished);
+        public bool CanTrade => !PlatformFrozen && (Phase == RunPhase.Ready || Phase == RunPhase.Finished);
         public Rect GameplayViewport => hud != null ? hud.GameplayViewport : new Rect(0.04f, 0.24f, 0.92f, 0.53f);
         public readonly long[] OreCounts = new long[ResourceInventory.SlotCount];
         public event Action Changed;
@@ -198,41 +198,59 @@ namespace PickaxeFall
             World.ResetWorld(Seed); Pickaxe.Equip(0); Pickaxe.gameObject.SetActive(false); Audio?.SetMap(CurrentMap);cameraFollow?.SetMap();cameraFollow?.ResetView();
             Phase = RunPhase.Ready; RefreshTimeScale(); hud?.SelectTab(HubTab.Mine); Notify();
         }
-        const float SpinDuration=2.2f;
-        float spinElapsed;int spinFrame=-1;
-        System.Random spinPresentation;
+        internal const float SpinDuration=3f;
+        float spinElapsed;
+        int reelStep, pendingCount;
+        int[] sequence;
+
         public void Spin()
         {
-            if(Phase!=RunPhase.Ready)return;
-            hud?.CancelUiPresses();selectedTier=balance.Roll(rouletteRandom);
-            spinElapsed=0;spinFrame=-1;spinPresentation=new System.Random(Guid.NewGuid().GetHashCode());
-            Phase=RunPhase.Spinning;Notify();AdvanceRoulette(0);
+            if(Phase!=RunPhase.Ready || WorldFrozen || hud.ModalOpen)return;
+            hud.CancelUiPresses();
+            selectedTier=balance.Roll(rouletteRandom);
+            spinElapsed=0;
+            reelStep=-1;
+            pendingCount=PrepareDrop(0);
+            sequence=GameHud.CreateStrip(selectedTier);
+            Phase=RunPhase.Spinning;
+            Notify();
+            AdvanceRoulette(0);
         }
+
         internal void AdvanceRoulette(float seconds)
         {
-            if(Phase!=RunPhase.Spinning || SystemSuspended || seconds<0 || float.IsNaN(seconds)||float.IsInfinity(seconds))return;
+            if(Phase!=RunPhase.Spinning || WorldFrozen || seconds<0 || !float.IsFinite(seconds))return;
             spinElapsed+=seconds;
-            if(spinElapsed>=SpinDuration){CompleteRoulette();return;}
-            int frame=Mathf.Min(22,Mathf.FloorToInt(Mathf.Sqrt(spinElapsed/SpinDuration)*23));
-            if(frame==spinFrame)return;spinFrame=frame;Audio?.Play("roll");
-            hud?.ShowRouletteTier(balance.Roll(spinPresentation));
+            cameraFollow.SetIntro(Mathf.SmoothStep(0,1,Mathf.Clamp01(spinElapsed/.4f)));
+            int frame=hud.AnimateReel(sequence,spinElapsed,selectedTier,pendingCount);
+            if(frame!=reelStep)
+            {
+                if(frame==GameHud.FinalStep)
+                {
+                    Audio?.Play("reward");
+                    if(selectedTier>=3) Haptics.Pulse(Settings,selectedTier==4);
+                }
+                else if(frame>=0)Audio?.Play("roll");
+                reelStep=frame;
+            }
+            if(spinElapsed<SpinDuration)return;
+            Phase=RunPhase.Equipped;
+            StartDrop(pendingCount,true);
         }
-        void CompleteRoulette()
+
+        int PrepareDrop(int forcedCount)
         {
-            if(Phase!=RunPhase.Spinning)return;
-            // Always present the original draw, including recovery from interruption.
-            RunUpgrades=new RunUpgrades(Economy.Profile,balance.progression);Pickaxe.Equip(selectedTier);
-            Phase=RunPhase.Equipped;hud?.CancelUiPresses();Audio?.Play("reward");Notify();
-        }
-        public void Drop() => StartDrop(0);
-        void StartDrop(int forcedCount)
-        {
-            if (Phase != RunPhase.Equipped) return;
-            RunUpgrades = new RunUpgrades(Economy.Profile,balance.progression); Rolls.Reset(unchecked(Seed ^ 0x6AC690C5));
+            RunUpgrades=new RunUpgrades(Economy.Profile,balance.progression);
+            Rolls.Reset(unchecked(Seed ^ 0x6AC690C5));
 #if BALANCE_LAB || UNITY_EDITOR
             if (IsSimulation) { Rolls.Forced[(int)UpgradeKind.TeamChance] = forcedTeam; Rolls.Forced[(int)UpgradeKind.LastChance] = forcedRescue; }
 #endif
-            RunToolCount = forcedCount > 0 ? Mathf.Clamp(forcedCount, 1, 5) : RollEffect(UpgradeKind.TeamChance) ? RunUpgrades.TeamSize : 1;
+            return forcedCount>0?Mathf.Clamp(forcedCount,1,5):RollEffect(UpgradeKind.TeamChance)?RunUpgrades.TeamSize:1;
+        }
+        void StartDrop(int forcedCount,bool fromReel=false)
+        {
+            if (Phase != RunPhase.Equipped) return;
+            RunToolCount=fromReel?forcedCount:PrepareDrop(forcedCount);
             for (int i = 0; i < tools.Count; i++)
             {
                 if (i >= RunToolCount) { tools[i].gameObject.SetActive(false); continue; }
@@ -240,7 +258,7 @@ namespace PickaxeFall
             }
             Energy.Reset(RunUpgrades); SelectTool(0);
             if(!IsSimulation&&Platform!=null&&Platform.HasAdvertising)Platform.Ads.StartRun();
-            Phase = RunPhase.Mining; World.StreamTools(tools); cameraFollow?.ResetView(); Notify();
+            Phase = RunPhase.Mining; World.StreamTools(tools); if(!fromReel)cameraFollow?.ResetView(); Notify();
             if (RunToolCount > 1) hud?.Toast(L.T("УДАЧА! КИРОК В ОТРЯДЕ: ") + RunToolCount);
         }
         public bool RollEffect(UpgradeKind kind) => Rolls.Roll(kind, RunUpgrades.Chance(kind));
@@ -405,7 +423,6 @@ namespace PickaxeFall
         {
             if (!CanTrade) return false;
             bool success = Economy.TryBuy(key);
-            if (success && Phase == RunPhase.Equipped) { RunUpgrades = new RunUpgrades(Economy.Profile,balance.progression); Pickaxe.Equip(selectedTier); }
             if(success)Audio?.Ui(UiSound.Skill);else Audio?.Play("error");hud.Toast(success ? L.T("УЛУЧШЕНИЕ КУПЛЕНО") : Economy.LastError); Notify(); return success;
         }
         public bool Sell(BlockKind kind, long quantity)

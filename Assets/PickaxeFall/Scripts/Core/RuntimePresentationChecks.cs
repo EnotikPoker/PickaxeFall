@@ -20,7 +20,7 @@ namespace PickaxeFall
             check(game.Settings.FrameRate==120 && Application.targetFrameRate==120,"120 FPS actually applies");
             Press(root,"settings-fps-240");check(game.Settings.FrameRate==240,"240 FPS selectable");
             Press(root,"settings-fps-0");check(Application.targetFrameRate==game.Settings.EffectiveFrameRate,"display-rate option applies detected refresh");
-            check(root.Q<Label>("game-version").text.Contains(GameVersion.Name) && root.Q<Button>("telegram-channel").text=="@gamedevmaxon","settings show current version and channel");
+            check(root.Q<Label>("game-version").text.Contains(GameVersion.Name) && root.Q<Button>("telegram-channel").text=="@mapachgames","settings show current version and channel");
             Press(root,"settings-close");
             Array.Clear(game.Economy.Profile.upgrades,0,Progression.KeyCount);game.BeginProbeRun(0,8127,1);
             check(!game.Pickaxe.SelectionVisible,"one tool has no outline");

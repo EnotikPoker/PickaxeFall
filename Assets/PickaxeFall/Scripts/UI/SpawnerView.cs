@@ -65,7 +65,11 @@ namespace PickaxeFall
             SetText(spawnerCount,state.hits+" / "+SpawnerState.RequiredTaps);
             SetText(spawnerTime,state.done?(state.won?L.T("ГОТОВО!"):L.T("ВРЕМЯ ВЫШЛО")):state.remaining.ToString("0.0")+L.T(" с"));
             SetText(spawnerHelp,state.done?(state.won?L.T("Награда в рюкзаке."):L.T("Кирка потеряла 30% максимальной прочности.")):L.T("30 нажатий за 8 секунд. Не успеешь — потеряешь 30% максимальной прочности этой кирки."));
-            Display(spawnerStart,!state.started&&!state.done);if(spawnerTarget.enabledSelf&&(!state.started||state.done))CancelUiPresses();spawnerTarget.SetEnabled(state.started&&!state.done);
+            // Reserve the same row throughout the trial so starting it cannot move the tap target.
+            bool waiting=!state.started&&!state.done;
+            spawnerStart.style.visibility=waiting?Visibility.Visible:Visibility.Hidden;
+            spawnerStart.SetEnabled(waiting);
+            if(spawnerTarget.enabledSelf&&(!state.started||state.done))CancelUiPresses();spawnerTarget.SetEnabled(state.started&&!state.done);
             if(state.started&&!state.done&&!game.SystemSuspended)ReadSpawnerTouches();
             int stage=Mathf.Clamp(Mathf.CeilToInt(state.hits/(float)SpawnerState.RequiredTaps*8),0,8);
             Display(spawnerCracks,stage>0);if(stage>0)spawnerCracks.style.backgroundImage=Background.FromSprite(PixelArt.Cracks(stage));

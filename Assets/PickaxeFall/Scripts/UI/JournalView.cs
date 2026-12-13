@@ -147,7 +147,7 @@ namespace PickaxeFall
             Text(banner, L.F("Открыто ресурсов: {0} / {1}", MineralCatalog.FoundCount(profile), ResourceInventory.Materials.Length), "journal-summary");
             foreach (MapId map in Enum.GetValues(typeof(MapId))) RecordRow(card, WorldCatalog.Name(map), Exact(profile.mapRecords[(int)map]) + L.T(" м"));
             RecordRow(card, L.T("Всего добыто блоков"), Exact(MineralCatalog.TotalMined(profile)));
-            Text(card, L.T("Следующие показатели считаются с версии 0.8.6. Старые рекорды глубины и добыча сохранены."), "journal-note");
+            Text(card, L.T("Статистика ведётся с версии 0.8.6. Прежние рекорды глубины и добычи сохранены."), "journal-note");
             RecordRow(card, L.T("Завершено спусков"), Exact(journal.completedRuns));
             RecordRow(card, L.T("Время под землёй"), Duration(journal.miningTicks));
             RecordRow(card, L.T("Самый долгий спуск"), Duration(journal.longestRunTicks));
@@ -165,12 +165,12 @@ namespace PickaxeFall
         {
             var row = Box(parent, "journal-record"); Text(row, title, "journal-record-title"); BoldText(row, value, "journal-record-value");
         }
-        void TickJournalShortcut()
+        bool HasRewards()
         {
-            if (journalShortcut == null) return;
-            int rewards = 0;
-            foreach (var task in game.Economy.Profile.journal.tasks) if (!task.claimed && task.progress >= task.target) rewards++;
-            journalShortcut.text = rewards > 0 ? L.F("ДНЕВНИК · НАГРАДЫ: {0}", rewards) : L.T("ДНЕВНИК ШАХТЁРА");
+            foreach(var task in game.Economy.Profile.journal.tasks)
+                if(!task.claimed&&task.progress>=task.target)return true;
+            return false;
         }
+        void TickJournalShortcut(){if(badge!=null)Display(badge,HasRewards());}
     }
 }

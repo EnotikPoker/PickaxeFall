@@ -18,7 +18,12 @@ namespace PickaxeFall
         }
         void TickDeveloperShortcut()
         {
-            Display(developerShortcut,game.DeveloperUnlocked);
+
+            root.EnableInClassList("dev-unlocked",game.DeveloperUnlocked);
+            if(game.Phase==RunPhase.Mining && developerShortcut.parent!=sceneInfo)
+                sceneInfo.Insert(2,developerShortcut);
+            if(game.CanTrade && developerShortcut.parent!=stats)stats.Add(developerShortcut);
+            Display(developerShortcut,game.DeveloperUnlocked&&!hudHidden);
             developerShortcut.SetEnabled(!game.TrialOpen);
         }
         void RegisterDeveloperAccess(VisualElement version)

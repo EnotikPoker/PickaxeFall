@@ -21,7 +21,9 @@ namespace PickaxeFall
         }
         void GiveResource(BlockKind kind,int count,FallingPickaxe source,Vector2 position,bool popup=true)
         {
+            bool discovery=!Economy.Profile.discovered[(int)kind];
             if(!Economy.Collect(kind,count))throw new InvalidOperationException(Economy.LastError);
+            if(discovery)hud?.Discovery(kind);
             OreCounts[(int)kind]+=count;dirty=true;
             if(!IsSimulation && popup)hud?.ShowLoot(source!=null?source.Body.position:position,kind,count,source!=null?source.ToolIndex:-1);
         }

@@ -35,6 +35,11 @@ namespace PickaxeFall
             ResetView();
         }
 
+        public void SetIntro(float progress)
+        {
+            transform.position=new Vector3(0,Mathf.Lerp(SurfaceCameraY,game.Balance.spawnHeight,progress),-10);
+            velocity=Vector3.zero;
+        }
         public void ResetView()
         {
             SetFraming(); zoomVelocity = 0; transform.position = new Vector3(0, SurfaceCameraY, -10); velocity = Vector3.zero;

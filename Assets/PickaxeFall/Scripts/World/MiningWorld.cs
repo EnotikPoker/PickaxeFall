@@ -55,7 +55,7 @@ namespace PickaxeFall
                 float y = tool.Body.position.y; wallTopHint = Mathf.Max(wallTopHint, y + 12); wallBottomHint = Mathf.Min(wallBottomHint, y - 12);
                 WantWindow(-y);
             }
-            if (wantedRows.Count == 0) WantWindow(0);
+            if (wantedRows.Count == 0) return; // Hold the final scene until the next run.
             ApplyWindows();
         }
         void WantWindow(float depth)
@@ -123,6 +123,7 @@ namespace PickaxeFall
             foreach(var tool in game.Pickaxes)if(tool.IsAlive && tool.LiquidOverlapArea(rect)>.00001f)return false;
             MineBlock block;
             if(pool.Count>0)block=pool.Pop();else {var obj=new GameObject("Cooled obsidian");obj.transform.SetParent(transform);block=obj.AddComponent<MineBlock>();}
+            if(!game.IsSimulation && !game.Settings.ReducedEffects)game.Effects.Impact(new Vector2(x,-row),new Color32(207,227,239,160),8);
             block.Setup(this,BlockKind.Obsidian,x,row,0,row>=balance.Block(BlockKind.Deepstone).minimumDepth);
             rows[row].Add(block);ActiveBlocks++;Remember(block);return true;
         }
