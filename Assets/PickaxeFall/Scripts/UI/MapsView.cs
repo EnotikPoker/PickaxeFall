@@ -12,8 +12,7 @@ namespace PickaxeFall
             string[] names={L.T("Шахта"),L.T("Пустыня"),L.T("Ад")};
             var card=OpenModal(L.T("Маршруты"));card.AddToClassList("map-card");
             Text(card,L.T("Выбери, куда отправиться в следующий спуск."),"map-intro");
-            var navigation=Box(card,"map-navigation");
-            for(int i=0;i<3;i++){int tab=i;Button(navigation,names[i].ToUpperInvariant(),()=>OpenMaps(tab),"stone-button map-tab"+(page==i?" active":"")).name="map-page-"+i;}
+            Button(card,L.P("ВСЕ КАРТЫ","ALL WORLDS"),ShowPanoramas,"stone-button compact-button");
             var p=game.Economy.Profile;
             var project=Box(card,"map-project");project.name="map-project-"+page;
             var scene=Box(project,"construction-scene");scene.name="construction-scene";

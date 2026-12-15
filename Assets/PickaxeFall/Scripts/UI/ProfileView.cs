@@ -41,10 +41,11 @@ namespace PickaxeFall
             BoldText(banner,p.profileLevel.ToString(),"profile-rank");
             var headline=Box(banner,"profile-headline");
             BoldText(headline,L.T("УРОВЕНЬ ")+p.profileLevel,"profile-heading");
-            Text(headline,p.profileLevel<5?L.T("Следующая ступень — ")+(p.profileLevel+1):L.T("Все ветви доступны"),"skill-summary");
-            if(p.profileLevel<5)
+            Text(headline,p.profileLevel<10?L.T("Следующая ступень — ")+(p.profileLevel+1):L.T("Все ветви доступны"),"skill-summary");
+            if(p.profileLevel<10)
             {
                 int gate=p.profileLevel-1,done=0,total=1;long coins=ProfileRules.LevelCoins[gate];
+                if(gate>=4){total++;if(DeepProgression.Total(p)>=ProfileRules.Blocks[gate])done++;}
                 foreach(var material in ResourceInventory.Materials){int i=(int)material;if(ProfileRules.MiningRequirements[gate][i]>0){total++;if(p.lifetimeMined[i]>=ProfileRules.MiningRequirements[gate][i])done++;}}
                 foreach(var r in ProfileRules.Skills[gate]){total++;if(r.Met(p))done++;}
                 if(p.coins>=coins)done++;
@@ -52,6 +53,7 @@ namespace PickaxeFall
                 BoldText(progressRow,L.T("УСЛОВИЯ"),"section-label");Text(progressRow,done+" / "+total,"skill-summary");
                 var track=Box(card,"profile-progress-track");Box(track,"profile-progress-fill").style.width=Length.Percent(100f*done/total);
                 BoldText(card,L.T("ДОБЫЧА ЗА ВСЁ ВРЕМЯ"),"profile-section");
+                if(gate>=4)Text(card,L.P("Всего блоков ","Total blocks ")+Short(DeepProgression.Total(p))+" / "+Short(ProfileRules.Blocks[gate]),"skill-summary");
                 var materials=Box(card,"profile-requirements");
                 foreach(var material in ResourceInventory.Materials)
                 {
@@ -112,9 +114,11 @@ namespace PickaxeFall
         void JumpToSkill(UpgradeKey key)
         {
             CloseModal();CurrentTab=HubTab.Shop;shopTier=key.Tier;
+            affordableOnly=false;
             shopCategory=key.Kind<=UpgradeKind.Durability?0:
-                key.Kind==UpgradeKind.Fortune||key.Kind==UpgradeKind.TntFind||key.Kind==UpgradeKind.Careful||key.Kind==UpgradeKind.ImpactPower||key.Kind==UpgradeKind.Shrapnel||key.Kind==UpgradeKind.Underwater||key.Kind==UpgradeKind.HeatShield||key.Kind==UpgradeKind.EarthDigger?1:
-                key.Kind>=UpgradeKind.EnergyCapacity&&key.Kind<=UpgradeKind.PlungeDepth?3:2;
+                key.Kind is UpgradeKind.TreasureHunter or UpgradeKind.Archaeologist or UpgradeKind.Collector?4:
+                key.Kind is UpgradeKind.Fortune or UpgradeKind.TntFind or UpgradeKind.Careful or UpgradeKind.ImpactPower or UpgradeKind.Shrapnel or UpgradeKind.EarthDigger or UpgradeKind.Geologist or UpgradeKind.GoldRush or UpgradeKind.Prospector or UpgradeKind.Sapper or UpgradeKind.Drill or UpgradeKind.FirstStrike?1:
+                key.Kind is >=UpgradeKind.EnergyCapacity and <=UpgradeKind.PlungeDepth or UpgradeKind.Steering or UpgradeKind.Tailwind or UpgradeKind.Precision?3:2;
             RebuildShop();Refresh();
             root.schedule.Execute(()=>root.Q<ScrollView>("shop-page-scroll")?.ScrollTo(root.Q("upgrade-"+key.Kind+"-"+key.Tier))).ExecuteLater(50);
         }

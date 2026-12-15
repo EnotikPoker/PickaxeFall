@@ -56,7 +56,7 @@ namespace PickaxeFall
                 int index=32*(14+lines.Length-2*y)+16-lines[0].Length+2*x;
                 pixels[index]=pixels[index+1]=pixels[index+32]=pixels[index+33]=new Color32((byte)(c>>16),(byte)(c>>8),(byte)c,255);
             }
-            tex.SetPixels32(pixels);tex.Apply(false,true);
+            tex.SetPixels32(pixels);tex.Apply(false,!Application.isEditor);
             return cache[id]=Sprite.Create(tex,new Rect(0,0,32,32),Vector2.one*.5f,32);
         }
     }

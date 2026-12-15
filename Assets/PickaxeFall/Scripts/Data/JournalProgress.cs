@@ -2,7 +2,7 @@ using System;
 
 namespace PickaxeFall
 {
-    public enum DailyGoal { MineBlocks, MineOre, MineResource, FinishRuns, ReachDepth, SellCoins }
+    public enum DailyGoal { MineBlocks, MineOre, MineResource, FinishRuns, ReachDepth, SellCoins, Repair, Detonate, Chest, Structure, Obsidian, Seal, Travel, Dash, Plunge, Strong, Variety, Value, Equipped, Deep }
 
     [Serializable]
     public sealed class DailyTask
@@ -27,11 +27,13 @@ namespace PickaxeFall
         public long miningTicks, completedRuns, soldCoins, chests, workbenches, trialsWon, abilities;
         public long bestRunValue, bestRunBlocks, longestRunTicks, dailyRewardsClaimed;
         // A high-water day prevents clock rollback from regenerating already claimed tasks.
+        public DeepJournal deep=new();
         public long day = -1;
         public DailyTask[] tasks = Array.Empty<DailyTask>();
         public ProfileJournal Copy()
         {
             var copy = (ProfileJournal)MemberwiseClone();
+            copy.deep=deep.Copy();
             copy.tasks = Array.ConvertAll(tasks, task => task.Copy());
             return copy;
         }
@@ -40,7 +42,9 @@ namespace PickaxeFall
             foreach (long n in new[] { miningTicks, completedRuns, soldCoins, chests, workbenches, trialsWon,
                 abilities, bestRunValue, bestRunBlocks, longestRunTicks, dailyRewardsClaimed })
                 if (n < 0) throw new InvalidOperationException("Invalid journal statistics.");
-            if (day < -1 || day > 3652058 || tasks == null || tasks.Length != (day < 0 ? 0 : 3))
+            if(deep==null || deep.history?.Length!=20 || deep.seconds?.Length!=20 || deep.milestones?.Length!=3 || deep.cursor<0 || deep.cursor>=20)
+                throw new InvalidOperationException("Invalid journal history.");
+            if (day < -1 || day > 3652058 || tasks == null || (day<0?tasks.Length!=0:tasks.Length!=3&&tasks.Length!=5))
                 throw new InvalidOperationException("Invalid daily journal.");
             foreach (var task in tasks) { if (task == null) throw new InvalidOperationException("Missing daily task."); task.Validate(); }
         }
@@ -50,7 +54,7 @@ namespace PickaxeFall
             foreach (var task in tasks)
             {
                 if (task.goal != goal || task.goal == DailyGoal.MineResource && task.resource != resource) continue;
-                task.progress = goal == DailyGoal.ReachDepth
+                task.progress = goal is DailyGoal.ReachDepth or DailyGoal.Variety or DailyGoal.Value or DailyGoal.Travel
                     ? Math.Min(task.target, Math.Max(task.progress, amount))
                     : task.progress + Math.Min(amount, task.target - task.progress);
             }
@@ -64,21 +68,23 @@ namespace PickaxeFall
         public static bool Ensure(PlayerProfile profile, long utcMilliseconds)
         {
             long day = Math.Max(0, utcMilliseconds) / DayMilliseconds;
-            if (day <= profile.journal.day) return false;
+            if (day < profile.journal.day) return false;
+            if (day == profile.journal.day)
+            {
+                // Keep all three existing challenges and their rewards on upgrade day.
+                if (profile.journal.tasks.Length != 3) return false;
+                var expanded = new System.Collections.Generic.List<DailyTask>(profile.journal.tasks);
+                var rng = new Random(unchecked((int)day * 7919 + 63847));
+                while (expanded.Count < 5) expanded.Add(DeepJournal.Choose(profile,rng,expanded));
+                profile.journal.tasks = expanded.ToArray();
+                return true;
+            }
             var random = new Random(unchecked((int)day * 7919 + 63847));
-            int level = profile.profileLevel;
-            var tasks = new DailyTask[3];
-            tasks[0] = new DailyTask { goal = DailyGoal.MineBlocks, target = (60 + random.Next(4) * 20) * level, reward = 35 * level };
-            var choices = new System.Collections.Generic.List<BlockKind> { BlockKind.Stone };
-            if (WorldCatalog.Open(profile, MapId.Desert) && profile.discovered[(int)BlockKind.Sandstone]) choices.Add(BlockKind.Sandstone);
-            if (WorldCatalog.Open(profile, MapId.Nether) && profile.discovered[(int)BlockKind.Netherrack]) choices.Add(BlockKind.Netherrack);
-            tasks[1] = random.Next(2) == 0
-                ? new DailyTask { goal = DailyGoal.MineOre, target = 6 + level * 3, reward = 45 * level }
-                : new DailyTask { goal = DailyGoal.MineResource, resource = choices[random.Next(choices.Count)], target = 25 + level * 15, reward = 45 * level };
-            int third = random.Next(3);
-            tasks[2] = third == 0 ? new DailyTask { goal = DailyGoal.FinishRuns, target = 3, reward = 50 * level }
-                : third == 1 ? new DailyTask { goal = DailyGoal.ReachDepth, target = Math.Min(45, 8 + profile.bestDepth / 4), reward = 50 * level }
-                : new DailyTask { goal = DailyGoal.SellCoins, target = 100 * level, reward = 50 * level };
+            var list=new System.Collections.Generic.List<DailyTask>{DeepJournal.Create(profile,DailyGoal.MineBlocks)};
+            while(list.Count<5)list.Add(DeepJournal.Choose(profile,random,list));
+            var tasks=list.ToArray();
+            profile.journal.deep.changed=profile.journal.deep.bonus=false;
+            profile.journal.deep.visited=0;
             profile.journal.day = day;
             profile.journal.tasks = tasks;
             return true;

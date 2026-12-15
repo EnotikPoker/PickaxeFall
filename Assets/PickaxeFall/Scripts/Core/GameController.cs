@@ -35,7 +35,9 @@ namespace PickaxeFall
         public RunBenefits Benefits { get; } = new();
         public int SelectedToolIndex { get; private set; }
         public FallingPickaxe SelectedTool => tools.Count > SelectedToolIndex ? tools[SelectedToolIndex] : null;
-        public float AbilityCost(AbilityKind kind) => RunUpgrades.EnergyCost(kind == AbilityKind.Dash ? RunUpgrades.Config.dashCost : RunUpgrades.Config.plungeCost);
+        public RelicEffects Relics {get;private set;}=new();
+        public int Steer { get; set; }
+        public float AbilityCost(AbilityKind kind) => RunUpgrades.EnergyCost(kind == AbilityKind.Dash ? RunUpgrades.Config.dashCost : RunUpgrades.Config.plungeCost)*Relics.Price(kind);
         public bool ControlsAvailable => Phase == RunPhase.Mining && !WorldFrozen && (IsSimulation || hud != null && !hud.ModalOpen);
         public RunUpgrades RunUpgrades { get; private set; }
         public ResourceInventory Inventory { get; private set; }
@@ -43,7 +45,7 @@ namespace PickaxeFall
         public int BlocksBroken { get; private set; }
         public int BestDepth => Economy.Profile.mapRecords[(int)CurrentMap];
         public long Wallet => Economy.Profile.coins;
-        public long PotentialSaleValue { get { long value = 0; foreach(var kind in ResourceInventory.Materials)value+=OreCounts[(int)kind]*RunUpgrades.Config.sellPrices[(int)kind];return value; } }
+        public long PotentialSaleValue { get { long value = 0; foreach(var kind in ResourceInventory.Materials)value+=OreCounts[(int)kind]*Economy.Price((int)kind);return value; } }
         public int WorkbenchesUsed { get; private set; }
         public int RunToolCount { get; private set; } = 1;
         public int LivingToolCount { get { int count=0;foreach(var tool in tools)if(tool.IsAlive)count++;return count; } }
@@ -53,7 +55,7 @@ namespace PickaxeFall
         public bool Paused { get; private set; }
         public bool SystemSuspended { get; private set; }
         public bool TrialOpen => World != null && World.ActiveTrial != null;
-        public bool WorldFrozen => Paused || SystemSuspended || TrialOpen || PlatformFrozen;
+        public bool WorldFrozen => Paused || SystemSuspended || TrialOpen || Presenting || PlatformFrozen;
         public float SessionSeconds => Clock.Now + Benefits.TrialSeconds;
         void RefreshTimeScale() { if(!IsSimulation)Time.timeScale=WorldFrozen?0:1; }
         internal void TrialChanged() { trialFrameDelta=0;hud?.CancelUiPresses(); RefreshTimeScale(); Notify(); SaveProgress(); }
@@ -250,6 +252,7 @@ namespace PickaxeFall
         void StartDrop(int forcedCount,bool fromReel=false)
         {
             if (Phase != RunPhase.Equipped) return;
+            Relics=new RelicEffects(Economy.Profile.relics);
             RunToolCount=fromReel?forcedCount:PrepareDrop(forcedCount);
             for (int i = 0; i < tools.Count; i++)
             {
@@ -268,7 +271,7 @@ namespace PickaxeFall
         void Update()
         {
             if (!initialized || IsSimulation) return;
-            if (Input.GetKeyDown(KeyCode.Escape)) { if (!hud.CloseModal()) TogglePause(); }
+            if (!Presenting && Input.GetKeyDown(KeyCode.Escape)) { if (!hud.CloseModal()) TogglePause(); }
             if (Phase == RunPhase.Mining && !Paused)
             {
                 if (Time.unscaledTime >= nextSave || Platform!=null&&Platform.IsYandex&&dirty&&Time.unscaledTime>=nextWebSave) SaveProgress();
@@ -297,10 +300,11 @@ namespace PickaxeFall
         public void SimulateMiningStep(Action<GameController> policy = null)
         {
             if (Phase != RunPhase.Mining || WorldFrozen) return;
-            Clock.Advance(); TickJournal(); if(!IsSimulation&&Platform!=null&&Platform.HasAdvertising)Platform.Ads.Advance(Clock.Delta);if(Clock.Now-lastMinedTime>15)Benefits.SlowMiningSeconds+=Clock.Delta; Energy.Regenerate(Clock.Delta, RunUpgrades); StepMiningWorld(); World.Liquids.Tick(); World.TickTrials(); policy?.Invoke(this);
+            Clock.Advance(); TickJournal(); if(!IsSimulation&&Platform!=null&&Platform.HasAdvertising)Platform.Ads.Advance(Clock.Delta);if(Clock.Now-lastMinedTime>15)Benefits.SlowMiningSeconds+=Clock.Delta; Energy.Regenerate(Clock.Delta*Relics.Regen(Clock.Now), RunUpgrades); StepMiningWorld(); World.Liquids.Tick(); World.TickTrials(); policy?.Invoke(this);
             foreach (var tool in tools) if (tool.IsAlive) tool.PhysicsTick();
             if(WorldFrozen)return;
             Physics2D.SyncTransforms(); PhysicsScene.Simulate(Clock.Delta);
+            foreach(var tool in tools) tool.CheckRecoveryLanding();
         }
         public void StepMiningWorld()
         {
@@ -322,6 +326,7 @@ namespace PickaxeFall
         }
         public bool TryUseAbility(AbilityKind kind, Vector2 direction)
         {
+            if (kind == AbilityKind.Dash && direction.y < 0 && direction.y <= -Mathf.Abs(direction.x)) kind = AbilityKind.Plunge;
             if(!AbilityUnlocked(kind))return false;
             if (!ControlsAvailable || SelectedTool == null || !SelectedTool.IsAlive || SelectedTool.AbilityActive || !Energy.CanSpend(AbilityCost(kind))) return false;
             if (kind != AbilityKind.Dash && kind != AbilityKind.Plunge) return false;
@@ -336,12 +341,19 @@ namespace PickaxeFall
         public void OnPhysicalHit(FallingPickaxe source, bool strong)
         {
             if (Phase != RunPhase.Mining || WorldFrozen) return;
-            if (strong) Benefits.StrongHits++;
+            if (strong){Benefits.StrongHits++;Economy.Profile.journal.Record(DailyGoal.Strong);}
         }
         // Bonus TNT is detonated by the world after the mined cell has been retired.
         public bool OnBlockBroken(MineBlock block, FallingPickaxe source, DamageOrigin origin)
         {
             if (Phase != RunPhase.Mining) return false;
+            var daily=Economy.Profile.journal;
+            if(origin==DamageOrigin.Dash)daily.Record(DailyGoal.Dash);
+            if(origin==DamageOrigin.Plunge)daily.Record(DailyGoal.Plunge);
+            if(block.Kind==BlockKind.Obsidian)daily.Record(DailyGoal.Obsidian);
+            if(block.Kind==BlockKind.Tnt)daily.Record(DailyGoal.Detonate);
+            if(World.Generator.IsStructureCell(block.Column,block.Row))daily.Record(DailyGoal.Structure);
+            if(GameBalance.IsWorkbench(block.Kind))daily.Record(DailyGoal.Repair);
             Audio?.Play(GameBalance.IsWorkbench(block.Kind)?"bench":"break");
             if (GameBalance.IsWorkbench(block.Kind))
             {
@@ -352,6 +364,7 @@ namespace PickaxeFall
                 int steps=balance.rulesVersion<2?(doubled?2:1):upgrading?(doubled?2:1):doubled?1:0;
                 int before=source.Durability,tierBefore=source.Tier,maximumBefore=source.MaxDurability;
                 source.RepairAndUpgrade(steps);
+                Relics.shield[source.ToolIndex]=Mathf.Max(Relics.shield[source.ToolIndex],RunUpgrades.Level(UpgradeKind.Mechanic));
                 if(doubled){Benefits.DoubleBenches++;if(balance.rulesVersion<2 || source.Tier==balance.pickaxes.Length-1)Energy.Ensure(Energy.Maximum);}
                 if(upgrading)Benefits.UpgradeBenches++;
                 RecordBench(source,block,before,maximumBefore,tierBefore);
@@ -366,11 +379,14 @@ namespace PickaxeFall
                 if (ResourceInventory.IsMaterial(block.Kind))
                 {
                     Economy.RecordMined(block.Kind);
-                    int quantity = Progression.IsOre(block.Kind) && RollEffect(UpgradeKind.Fortune) ? 2 : 1;
-                    if((block.Kind==BlockKind.Dirt||block.Kind==BlockKind.Sand) && origin is DamageOrigin.Physical or DamageOrigin.Dash or DamageOrigin.Plunge && RollEffect(UpgradeKind.EarthDigger)){quantity++;Benefits.BonusEarth++;}
+                    if(block.Kind==BlockKind.Stone&&Relics.Has(3)&&++Relics.stone%30==0&&source)
+                        Relics.shield[source.ToolIndex]=Mathf.Max(Relics.shield[source.ToolIndex],2+Relics.ranks[3]);
+                    int quantity = Progression.IsOre(block.Kind) && origin!=DamageOrigin.Shrapnel && RollEffect(UpgradeKind.Fortune) ? 2 : 1;
+                    if((block.Kind==BlockKind.Dirt||block.Kind==BlockKind.Sand) && origin is DamageOrigin.Physical or DamageOrigin.Dash or DamageOrigin.Plunge && RollEffect(UpgradeKind.EarthDigger)){int extra=balance.rulesVersion<4 ? 1 : 1+(int)((uint)(Seed ^ (block.Column*73856093) ^ (block.Row*19349663))%5);quantity+=extra;Benefits.BonusEarth+=extra;}
+                    if(Progression.IsOre(block.Kind))quantity+=Relics.OreBonus(this,block,source,origin);
                     Benefits.BonusOre += Progression.IsOre(block.Kind)?quantity-1:0;GiveResource(ResourceInventory.DropKind(block.Kind),quantity,source,block.transform.position);
                 }
-                else if(block.Kind==BlockKind.Chest || block.Kind==BlockKind.MinecartChest)AwardChest(block.Column,block.Row,source);
+                else if(block.Kind==BlockKind.Chest || block.Kind==BlockKind.MinecartChest)AwardChest(block.Column,block.Row,source,block.Kind==BlockKind.MinecartChest);
                 Effects.Impact(block.transform.position, block.BaseColor, 7);
             }
             bool tnt = (origin == DamageOrigin.Physical || origin == DamageOrigin.Dash || origin == DamageOrigin.Plunge) && source != null && Progression.IsOre(block.Kind) && RollEffect(UpgradeKind.TntFind);
@@ -391,6 +407,12 @@ namespace PickaxeFall
                     hud?.Toast(L.T("ПОСЛЕДНИЙ ШАНС! +50% ПРОЧНОСТИ И ЭНЕРГИЯ")); Notify(); return;
                 }
             }
+            if(Relics.Has(13)&&!Relics.revived)
+            {
+                Relics.revived=true;tool.Revive(.1f*Relics.Boost(13));Benefits.Rescues++;
+                hud?.Toast(RelicCatalog.Name(13));return;
+            }
+            if(Relics.Has(14))Relics.Splash(this,tool,Mathf.RoundToInt(tool.Body.position.x),Mathf.FloorToInt(-tool.Body.position.y),2*Relics.Boost(14),100000);
             tool.BreakApart();
             if (tool == SelectedTool) for (int i = 0; i < tools.Count; i++) if (SelectTool(i)) break;
             foreach(var other in tools)other.SetSelected(other.ToolIndex==SelectedToolIndex);

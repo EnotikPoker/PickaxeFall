@@ -30,7 +30,7 @@ namespace PickaxeFall.Editor
             {
                 foreach (int next in new[] { 1, Progression.MaxLevel(key.Kind) })
                 {
-                    var profile = new PlayerProfile { profileLevel = 5, dashUnlocked = true, plungeUnlocked = true };
+                    var profile = new PlayerProfile { profileLevel = 10, dashUnlocked = true, plungeUnlocked = true };
                     Array.Fill(profile.revealed, true);
                     profile.upgrades[key.Index] = next - 1;
                     if (key.Kind == UpgradeKind.TeamSize) profile.upgrades[new UpgradeKey(UpgradeKind.TeamChance).Index] = 1;

@@ -30,6 +30,8 @@ namespace PickaxeFall
             try { Profile.resources[(int)kind] = checked(Profile.resources[(int)kind] + quantity); Profile.discovered[(int)kind]=true; return true; }
             catch (OverflowException) { LastError = L.T("Слишком много ресурсов."); return false; }
         }
+        public long Price(int i)=>i==(int)BlockKind.Gold ?
+            (long)Math.Round(Config.sellPrices[i]*(1+Profile.Level(new(UpgradeKind.GoldRush))*.025),MidpointRounding.AwayFromZero):Config.sellPrices[i];
         public bool CanBuy(UpgradeKey key, out string reason)
         {
             reason = null;
@@ -84,14 +86,14 @@ namespace PickaxeFall
             { LastError = L.T("Укажи целое количество от 1 до имеющегося."); return false; }
             RefreshDailyTasks();
             var next = Profile.Copy();
-            try { long value = checked(quantity * Config.sellPrices[(int)kind]); next.coins = checked(next.coins + value); RecordSale(next, value); }
+            try { long value = checked(quantity * Price((int)kind)); next.coins = checked(next.coins + value); RecordSale(next, value); }
             catch (OverflowException) { LastError = L.T("Слишком большая сумма."); return false; }
             next.resources[(int)kind] -= quantity; return Commit(next);
         }
         public long InventoryValue()
         {
             long sum = 0;
-            checked { for (int i = 0; i < ResourceInventory.SlotCount; i++) sum += Profile.resources[i] * Config.sellPrices[i]; }
+            checked { for (int i = 0; i < ResourceInventory.SlotCount; i++) sum += Profile.resources[i] * Price(i); }
             return sum;
         }
         public bool TryInventoryValue(out long value)

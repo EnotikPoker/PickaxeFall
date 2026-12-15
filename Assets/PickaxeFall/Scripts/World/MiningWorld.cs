@@ -25,7 +25,7 @@ namespace PickaxeFall
         public int LoadedRows => rows.Count;
         public GameBalance Balance => balance;
         public MineGenerator Generator=>generator;
-        public bool CanMine => game.Phase == RunPhase.Mining && !game.WorldFrozen;
+        public bool CanMine => game.Phase == RunPhase.Mining && (detonating || !game.WorldFrozen);
         public float Now=>game.Clock.Now;
         public IEnumerable<MineBlock> LoadedBlocks { get {foreach(var list in rows.Values)foreach(var block in list)if(!block.IsBroken)yield return block;} }
         public void SetBalance(GameBalance config)=>balance=config;
@@ -174,6 +174,7 @@ namespace PickaxeFall
             Vector2 position = block.transform.position;
             bool createTnt = game.OnBlockBroken(block, source, origin);
             ActiveBlocks--; Remember(block); block.gameObject.SetActive(false);
+            Operate(block,source,origin);
             if (wasTnt || createTnt)
             {
                 source?.CancelAbility(); explosions.Enqueue((position, source, !wasTnt)); DetonateQueued();

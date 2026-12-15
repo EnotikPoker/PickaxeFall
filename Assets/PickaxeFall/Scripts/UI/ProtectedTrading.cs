@@ -39,7 +39,7 @@ namespace PickaxeFall
         void ConfirmTargetSale(BlockKind kind,long count)
         {
             long value;
-            try{value=checked(count*game.Economy.Config.sellPrices[(int)kind]);checked{_=game.Wallet+value;}}
+            try{value=checked(count*game.Economy.Price((int)kind));checked{_=game.Wallet+value;}}
             catch(OverflowException){Toast(L.T("Слишком большая сумма."));return;}
             long reserved=game.Economy.Reserved(kind);
             if(count<=game.Inventory[kind]-reserved){if(game.Sell(kind,count))CloseModal();return;}

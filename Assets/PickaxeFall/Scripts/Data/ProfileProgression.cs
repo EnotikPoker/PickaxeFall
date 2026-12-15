@@ -13,15 +13,22 @@ namespace PickaxeFall
     }
     public static class ProfileRules
     {
-        public static readonly long[] LevelCoins={250,1200,6000,18000};
+        public static readonly long[] LevelCoins={250,1200,6000,18000,30000,50000,80000,125000,200000};
         public static readonly long[][] MiningRequirements={
-            Materials(150,300,30,0,0,0,0),Materials(0,1800,160,60,15,0,0),
-            DesertGate(),NetherGate()};
+            Materials(110,300,30,0,0,0,0),Materials(0,1800,160,60,15,0,0),
+            DesertGate(),NetherGate(),Materials(),Materials(),Materials(),Materials(),Materials()};
         public static readonly SkillRequirement[][] Skills={
             new[]{new SkillRequirement(UpgradeKind.Damage,3,true),new SkillRequirement(UpgradeKind.Durability,3,true)},
             new[]{new SkillRequirement(UpgradeKind.Fortune,3),new SkillRequirement(UpgradeKind.DoubleBench,3)},
             new[]{new SkillRequirement(UpgradeKind.Careful,5),new SkillRequirement(UpgradeKind.Fortune,5)},
-            new[]{new SkillRequirement(UpgradeKind.DoubleBlast,5),new SkillRequirement(UpgradeKind.ImpactPower,3),new SkillRequirement(UpgradeKind.TeamChance,3)}};
+            new[]{new SkillRequirement(UpgradeKind.DoubleBlast,5),new SkillRequirement(UpgradeKind.ImpactPower,3),new SkillRequirement(UpgradeKind.TeamChance,3)},
+            Gate(UpgradeKind.Fortune,8,UpgradeKind.EarthDigger,5),
+            Gate(UpgradeKind.Geologist,3,UpgradeKind.Prospector,3),
+            Gate(UpgradeKind.Steering,4,UpgradeKind.Geologist,5),
+            Gate(UpgradeKind.Sapper,5,UpgradeKind.Drill,4),
+            Gate(UpgradeKind.Archaeologist,5,UpgradeKind.Mechanic,5)};
+        static SkillRequirement[] Gate(UpgradeKind a,int x,UpgradeKind b,int y)=>new SkillRequirement[]{new(a,x),new(b,y)};
+        public static readonly int[] Blocks={0,0,0,0,20000,35000,55000,80000,120000};
         static long[] DesertGate(){var a=Materials(0,3500,0,250,100,20,0);a[(int)BlockKind.Sandstone]=1000;a[(int)BlockKind.Malachite]=35;a[(int)BlockKind.Turquoise]=12;return a;}
         static long[] NetherGate(){var a=Materials(0,8000,1400,450,200,75,3);a[(int)BlockKind.DarkQuartzite]=500;a[(int)BlockKind.Netherrack]=1200;a[(int)BlockKind.Basalt]=400;a[(int)BlockKind.Quartz]=50;a[(int)BlockKind.Sulfur]=20;a[(int)BlockKind.Cinnabar]=10;return a;}
         static long[] Materials(params long[] counts){var a=new long[ResourceInventory.SlotCount];Array.Copy(counts,a,counts.Length);return a;}
@@ -31,7 +38,7 @@ namespace PickaxeFall
             10 or 14 or 18 or 21=>2,
             16 or 19 or 22=>3,
             15 or 17 or 23 or 11=>4,
-            _=>5};
+            31 or 32 or 33=>6,34 or 35 or 36=>7,37 or 38=>8,39 or 40=>9,41 or 42=>10,_=>5};
         public static UpgradeKey RevealKey(int index)=>Key(index>=27?index-2:index);
         public static bool Revealed(PlayerProfile p,int index)=>index<10 || p.revealed[index];
         public static bool ValidGoal(GoalKind kind,int index)=>kind switch {GoalKind.None or GoalKind.Bridge or GoalKind.Portal=>index==0,GoalKind.Upgrade=>index>=0&&index<Progression.KeyCount,GoalKind.Ability=>index==0||index==1,_=>false};
@@ -56,8 +63,9 @@ namespace PickaxeFall
         }
         public bool CanLevelUp(out string reason)
         {
-            reason=null;if(Profile.profileLevel>=5){reason=L.T("Максимальный уровень профиля");return false;}
+            reason=null;if(Profile.profileLevel>=10){reason=L.T("Максимальный уровень профиля");return false;}
             int i=Profile.profileLevel-1;
+            if(i>=4 && DeepProgression.Total(Profile)<ProfileRules.Blocks[i]){reason=L.P("Добудь больше блоков","Mine more blocks");return false;}
             foreach(var r in ProfileRules.Skills[i])if(!r.Met(Profile)){reason=L.T("Нужен навык «")+Progression.Title(r.Kind)+L.T("» уровня ")+r.Level;return false;}
             foreach(var kind in ResourceInventory.Materials)if(Profile.lifetimeMined[(int)kind]<ProfileRules.MiningRequirements[i][(int)kind]){reason=L.T("Недостаточно добыто: ")+GameBalance.BlockName(kind);return false;}
             if(Profile.coins<ProfileRules.LevelCoins[i]){reason=L.T("Не хватает монет");return false;}return true;
@@ -65,7 +73,7 @@ namespace PickaxeFall
         public bool TryLevelUp()
         {
             if(!CanLevelUp(out string reason)){LastError=reason;return false;}
-            var next=Profile.Copy();next.coins-=ProfileRules.LevelCoins[next.profileLevel-1];next.profileLevel++;return Commit(next);
+            var next=Profile.Copy();next.coins-=ProfileRules.LevelCoins[next.profileLevel-1];next.profileLevel++;next.relics.Welcome(next.profileLevel);return Commit(next);
         }
         public void RecordMined(BlockKind kind)
         {
@@ -113,7 +121,7 @@ namespace PickaxeFall
         public long[] SurplusQuote(out long value)
         {
             value=0;var quantities=new long[ResourceInventory.SlotCount];var cost=ReservationCost();
-            foreach(var kind in ResourceInventory.Materials){int i=(int)kind;quantities[i]=Math.Max(0,Profile.resources[i]-cost.Resources[i]);value=checked(value+checked(quantities[i]*Config.sellPrices[i]));}
+            foreach(var kind in ResourceInventory.Materials){int i=(int)kind;quantities[i]=Math.Max(0,Profile.resources[i]-cost.Resources[i]);value=checked(value+checked(quantities[i]*Price(i)));}
             return quantities;
         }
         public bool TrySellSurplus()

@@ -40,7 +40,7 @@ namespace PickaxeFall
     [CreateAssetMenu(menuName = "PickaxeFall/Game balance")]
     public partial class GameBalance : ScriptableObject
     {
-        public int rulesVersion = 3;
+        public int rulesVersion = 4;
         public MapId map;
         void OnEnable() { ExpandBlocks(); progression.ExpandSlots();if(locations==null||locations.Length!=3)locations=LocationBalance.Defaults(); }
         public void ExpandBlocks() { int count=Enum.GetValues(typeof(BlockKind)).Length;int old=blocks.Length;Array.Resize(ref blocks,count);for(int i=old;i<count;i++)blocks[i]=new BlockStats((BlockKind)i,WorldCatalog.Health((BlockKind)i),0); }

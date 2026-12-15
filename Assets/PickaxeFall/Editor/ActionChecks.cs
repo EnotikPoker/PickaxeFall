@@ -11,7 +11,7 @@ namespace PickaxeFall.Editor
         public static void Validate()
         {
             checks = 0;
-            var profile = new PlayerProfile(); Check(profile.version == 9 && profile.upgrades.Length == Progression.KeyCount, "schema v9");
+            var profile = new PlayerProfile(); Check(profile.version==13 && profile.upgrades.Length == Progression.KeyCount, "schema v9");
             for (int i = 0; i < Progression.Keys.Length; i++) Check(Progression.Keys[i].Index == i && Progression.Keys[i].IsValid, "stable upgrade index " + i);
             var run = new RunUpgrades(profile); var energy = new RunEnergy(); energy.Reset(run);
             Check(energy.Maximum == 60 && energy.Value == 60, "initial energy allows one action");
@@ -21,13 +21,14 @@ namespace PickaxeFall.Editor
             energy.Regenerate(1000, run); Check(energy.Value == 60 && energy.Earned == 45, "regeneration clamps and records actual gain");
             energy.TrySpend(60);
             for(int i=0;i<899;i++)energy.Regenerate(1f/60,run);
-            Check(!energy.CanSpend(45), "base dash needs at least 15 seconds from empty");
-            energy.Regenerate(1f/60,run); Check(energy.CanSpend(45), "base dash recharges after 15 seconds");
+            Check(!energy.CanSpend(45), "base plunge needs at least 15 seconds from empty");
+            energy.Regenerate(1f/60,run); Check(energy.CanSpend(45), "base plunge recharges after 15 seconds");
             energy.Ensure(60); Check(energy.Value == 60, "rescue energy");
             foreach (var key in Progression.Keys) profile.upgrades[key.Index] = Progression.MaxLevel(key.Kind);
             run = new RunUpgrades(profile); energy.Reset(run);
             Check(Math.Abs(run.MaxEnergy - 121.5f)<.001f && Math.Abs(run.EnergyPerSecond - 9f) < .001f && Math.Abs(run.EnergyCost(45) - 40.5f) < 0.001f && run.PlungeBlocks == 4 && run.DashSpeed == 13, "bounded maximum action upgrades");
             float use=run.EnergyUseCost;
+            Check(run.Config.dashCost==30 && Mathf.FloorToInt(run.MaxEnergy/run.EnergyCost(run.Config.dashCost))==4,"four dashes");
             Check(energy.TrySpend(use)&&energy.TrySpend(use)&&energy.TrySpend(use)&&!energy.TrySpend(use)&&energy.Value<.001f,"exactly three stored uses at maximum");
             for(int i=0;i<269;i++)energy.Regenerate(1f/60,run);
             Check(!energy.CanSpend(use),"new maximum cannot recharge before 4.5 seconds");
@@ -51,7 +52,7 @@ namespace PickaxeFall.Editor
             gesture.Begin(Vector2.zero, 0); Check(gesture.End(new Vector2(10, 0), 0.2f, out var kind, out _) && kind == AbilityKind.Plunge, "short tap");
             Vector2[] motions = { Vector2.right * 100, Vector2.left * 100, Vector2.up * 100, Vector2.down * 100 };
             Vector2[] expected = { Vector2.right, Vector2.left, Vector2.down, Vector2.up };
-            for (int i = 0; i < motions.Length; i++) { gesture.Begin(Vector2.zero, 0); Check(gesture.End(motions[i], 0.3f, out kind, out var direction) && kind == AbilityKind.Dash && direction == expected[i], "swipe " + i); }
+            for (int i = 0; i < motions.Length; i++) { gesture.Begin(Vector2.zero, 0); Check(gesture.End(motions[i], 0.3f, out kind, out var direction) && kind == (i==2?AbilityKind.Plunge:AbilityKind.Dash) && direction == expected[i], "swipe " + i); }
             gesture.Begin(Vector2.zero, 0); Check(!gesture.End(new Vector2(30, 0), 0.2f, out _, out _), "dead zone");
             gesture.Begin(Vector2.zero, 0); Check(!gesture.End(Vector2.zero, 0.4f, out _, out _), "long press");
             gesture.Begin(Vector2.zero, 0); gesture.Move(Vector2.right * 100); Check(!gesture.End(Vector2.zero, 0.2f, out _, out _), "drag back is not a tap");

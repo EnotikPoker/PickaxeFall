@@ -12,7 +12,7 @@ namespace PickaxeFall.Editor
         public static void Validate(GameBalance source)
         {
             checks=0;Physics2D.simulationMode=SimulationMode2D.Script;
-            var root=new GameObject("Patch checks");var config=UnityEngine.Object.Instantiate(source);
+            var root=new GameObject("Patch checks");var config=UnityEngine.Object.Instantiate(source);config.rulesVersion=3; // Saved 0.8.7 tap trials
             try
             {
                 var game=root.AddComponent<GameController>();game.InitializeSimulation(config);

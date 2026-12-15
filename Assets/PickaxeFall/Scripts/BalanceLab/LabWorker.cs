@@ -91,6 +91,13 @@ namespace PickaxeFall.BalanceLab
         {
             var state=game.World.ActiveTrial;if(state==null)return;
             if(!state.started&&!state.done)game.World.StartTrial();
+            if(state.seals)
+            {
+                if(!state.done && SealTrial.Inside(state) && tapsPerSecond>=3+state.hits*.5f)
+                    game.World.TapTrial();
+                game.World.AdvanceTrial(1f/60);
+                return;
+            }
             float elapsed=SpawnerState.Duration-state.remaining;
             if(!state.done && state.hits<Mathf.FloorToInt(elapsed*tapsPerSecond+.00001f))game.World.TapTrial();
             game.World.AdvanceTrial(1f/60);

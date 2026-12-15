@@ -28,6 +28,7 @@ namespace PickaxeFall
             Button(card,L.T("ПОНЯТНО"),()=>CloseModal(),"stone-button compact-button");
         }
         static string SkillSummary(UpgradeKind kind)=>kind switch{
+            >=UpgradeKind.Geologist=>Progression.Description(kind),
             UpgradeKind.Underwater=>L.T("Меньше штраф урона в воде."),
             UpgradeKind.HeatShield=>L.T("Меньше износ в лаве."),
             UpgradeKind.TreasureHunter=>L.T("Шанс на дополнительную добычу из сундука."),
@@ -42,7 +43,7 @@ namespace PickaxeFall
             UpgradeKind.DoubleBlast=>L.T("Шанс удвоить площадь взрыва."),
             UpgradeKind.Careful=>L.T("Шанс сохранить прочность при ударе."),
             UpgradeKind.LastChance=>L.T("Шанс спасти последнюю кирку один раз за спуск."),
-            UpgradeKind.EnergyCapacity=>L.T("Накапливай запас до трёх применений."),
+            UpgradeKind.EnergyCapacity=>L.P("До трёх пробоев или четырёх рывков.","Up to three plunges or four dashes."),
             UpgradeKind.EnergyCharge=>L.T("Восстанавливай энергию быстрее."),
             UpgradeKind.EnergyEfficiency=>L.T("Меньше энергии на каждый приём."),
             UpgradeKind.DashForce=>L.T("Более сильный направленный рывок."),

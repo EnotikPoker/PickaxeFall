@@ -8,6 +8,7 @@ namespace PickaxeFall
     {
         readonly VisualElement[] motes = new VisualElement[6], coins = new VisualElement[5];
         readonly Queue<(Sprite icon, string text)> notices = new();
+        Label nextDepth;
         VisualElement ambient, recordLine, notice, noticeIcon, coinLayer;
         Label noticeText;
         int previousDepth, previousMap = -1;
@@ -25,6 +26,10 @@ namespace PickaxeFall
 
         void BuildFeedback()
         {
+            nextDepth=BoldText(playfield,"","section-label");
+            nextDepth.style.position=Position.Absolute;nextDepth.style.right=18;
+            nextDepth.pickingMode=PickingMode.Ignore;
+            Display(nextDepth,false);
             recordLine=Box(playfield,"record-line");
             recordLine.pickingMode=PickingMode.Ignore;
             Glyph(recordLine,"flag");
@@ -95,6 +100,14 @@ namespace PickaxeFall
             if(game.Phase!=RunPhase.Mining)return;
             int record=startingRecords[(int)game.CurrentMap];
             bool visible=!hudHidden && !game.WorldFrozen;
+            int marker=DeepJournal.Next(game.Economy.Profile.journal.deep.milestones[(int)game.CurrentMap]);
+            while(marker<=record)marker=DeepJournal.Next(marker);
+            bool near=visible&&marker>=game.Depth&&marker-game.Depth<11&&Camera.main;
+            Display(nextDepth,near);
+            if(near){
+                nextDepth.style.top=LootPoint(new Vector2(0,-marker)).y-playfield.worldBound.yMin;
+                SetText(nextDepth,"◆ "+marker+L.P(" м"," m"));
+            }
             Display(recordLine,false);
             if(visible && record>0 && game.Depth<=record && Camera.main)
             {

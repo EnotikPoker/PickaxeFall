@@ -49,7 +49,8 @@ namespace PickaxeFall
             var resource=new DropdownField("Ресурс",kinds,0);card.Add(resource);
             Button(card,"ДОБАВИТЬ РЕСУРС",()=>{var kind=ResourceInventory.Materials[resource.index];DevResult(game.DeveloperEdit(p=>{p.resources[(int)kind]=checked(p.resources[(int)kind]+Math.Max(0,amount.value));p.discovered[(int)kind]=true;}));},"stone-button compact-button");
             var profile=new IntegerField("Уровень профиля"){value=game.Economy.Profile.profileLevel};card.Add(profile);
-            Button(card,"ПРИМЕНИТЬ УРОВЕНЬ",()=>DevResult(game.DeveloperEdit(p=>p.profileLevel=Mathf.Clamp(profile.value,1,5))),"stone-button compact-button");
+            Button(card,"ПРИМЕНИТЬ УРОВЕНЬ",()=>DevResult(game.DeveloperEdit(p=>{p.profileLevel=Mathf.Clamp(profile.value,1,10);p.relics.Welcome(p.profileLevel);for(int i=RelicState.Capacity(p.profileLevel);i<3;i++)p.relics.slots[i]=-1;})),"stone-button compact-button");
+            Button(card,"0.8.8 · НАХОДКИ И ИСПЫТАНИЯ",DeepDeveloper,"stone-button compact-button");
             var skillNames=new System.Collections.Generic.List<string>();foreach(var k in Progression.Keys)skillNames.Add(Progression.Title(k.Kind)+(k.Kind<=UpgradeKind.Durability?" · "+game.ShopBalance.pickaxes[k.Tier].title:""));
             var skill=new DropdownField("Навык",skillNames,0);card.Add(skill);var level=new IntegerField("Ступень навыка"){value=0};card.Add(level);
             Button(card,"ПРИМЕНИТЬ НАВЫК",()=>{var key=Progression.Keys[skill.index];DevResult(game.DeveloperEdit(p=>{p.upgrades[key.Index]=Mathf.Clamp(level.value,0,Progression.MaxLevel(key.Kind));p.revealed[key.RevealIndex]=true;}));},"stone-button compact-button");

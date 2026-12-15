@@ -48,7 +48,7 @@ namespace PickaxeFall
             try {
                 if(backup){new ProfileStore(directory).Save(Economy.Profile.Copy());return true;}
                 if(!File.Exists(Path.Combine(directory,"profile-v2.json")))return false;var saved=new ProfileStore(directory).Load();NewRun();return DeveloperEdit(p=>{
-                    p.coins=saved.coins;p.profileLevel=saved.profileLevel;p.resources=(long[])saved.resources.Clone();p.lifetimeMined=(long[])saved.lifetimeMined.Clone();p.upgrades=(int[])saved.upgrades.Clone();p.revealed=(bool[])saved.revealed.Clone();p.discovered=(bool[])saved.discovered.Clone();p.mapRecords=(int[])saved.mapRecords.Clone();p.bestDepth=saved.bestDepth;p.selectedMap=saved.selectedMap;p.bridgeStone=saved.bridgeStone;p.bridgeIron=saved.bridgeIron;p.portalObsidian=saved.portalObsidian;p.dashUnlocked=saved.dashUnlocked;p.plungeUnlocked=saved.plungeUnlocked;p.goalKind=saved.goalKind;p.goalIndex=saved.goalIndex;
+                    p.relics=saved.relics.Copy();p.journal=saved.journal.Copy();p.sealTrained=saved.sealTrained;p.coins=saved.coins;p.profileLevel=saved.profileLevel;p.resources=(long[])saved.resources.Clone();p.lifetimeMined=(long[])saved.lifetimeMined.Clone();p.upgrades=(int[])saved.upgrades.Clone();p.revealed=(bool[])saved.revealed.Clone();p.discovered=(bool[])saved.discovered.Clone();p.mapRecords=(int[])saved.mapRecords.Clone();p.bestDepth=saved.bestDepth;p.selectedMap=saved.selectedMap;p.bridgeStone=saved.bridgeStone;p.bridgeIron=saved.bridgeIron;p.portalObsidian=saved.portalObsidian;p.dashUnlocked=saved.dashUnlocked;p.plungeUnlocked=saved.plungeUnlocked;p.goalKind=saved.goalKind;p.goalIndex=saved.goalIndex;
                 });
             }catch(Exception){return false;}
         }

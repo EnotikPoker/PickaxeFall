@@ -5,7 +5,7 @@ namespace PickaxeFall
 {
     // A cell depends only on the map seed, its coordinates and the balance asset.
     // There is deliberately no reference to the pickaxe, camera or streaming order.
-    public sealed class MineGenerator
+    public sealed partial class MineGenerator
     {
         public readonly struct Cell
         {
@@ -74,6 +74,7 @@ namespace PickaxeFall
                         if(row>=(balance.rulesVersion>=3&&balance.map==MapId.Nether?5:balance.lavaMinimumDepth) && UnitHash(x,row,0x18b3a5c)<balance.lavaPocketChance*(balance.rulesVersion>=3?balance.Location.lavaPocketMultiplier:1))kind=(byte)BlockKind.Lava;
                 }
                 if(TryStructureCell(x,row,out byte structure)){kind=structure;if(balance.rulesVersion>=3)structureCells.Add(new Vector2Int(x,row));}
+                var room=RoomAt(x,row);if(room!=null){var pos=new Vector2Int(x,row);kind=room.cells[pos];structureCells.Add(pos);}
                 cells[x + half] = kind;
             }
             terrain.Add(cells);
@@ -203,6 +204,7 @@ namespace PickaxeFall
 
         public bool TryLakeCell(int x,int row,out byte kind)
         {
+            if(balance.rulesVersion>=4)return Basin(x,row,out kind);
             kind=Air;
             if(balance.rulesVersion>=3 && balance.map!=MapId.Mine)return MapLake(x,row,out kind);
             if(row<balance.waterMinimumDepth-3)return false;

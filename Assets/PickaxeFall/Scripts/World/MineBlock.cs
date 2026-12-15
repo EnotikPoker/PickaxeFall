@@ -37,8 +37,14 @@ namespace PickaxeFall
             transform.position = new Vector3(x, -row - 0.5f, 0);
             transform.rotation=Quaternion.identity;
             visual.sprite = owner.Balance.rulesVersion>=3?PixelArt.WorldBlock(kind,variant,owner.Balance.TerrainAt(row,owner.SurfaceRow(x)),surface):PixelArt.Block(kind, variant, deep, surface); visual.color = Color.white;
-            hitbox.size = new Vector2(0.99f, 0.99f); hitbox.enabled = kind!=BlockKind.Rail;
+            hitbox.size = new Vector2(0.99f, 0.99f); hitbox.enabled = kind!=BlockKind.Rail && owner.CanOpenFixture(this,DamageOrigin.Physical);
             gameObject.SetActive(true);
+        }
+        // Locked chests are scenery, so a pickaxe cannot get trapped on an indestructible cell.
+        internal void UnlockChest()
+        {
+            if(!IsBroken && Kind==BlockKind.Chest && world.CanOpenFixture(this,DamageOrigin.Physical))
+                hitbox.enabled=true;
         }
         public void RestoreHealth(int halfUnits)
         {
@@ -54,7 +60,7 @@ namespace PickaxeFall
         public bool HitHalfUnits(int damage, FallingPickaxe source, DamageOrigin origin = DamageOrigin.Physical)
         {
             if(Kind==BlockKind.Spawner && world.Balance.rulesVersion>=3){world.TrialHit(this,source,origin);return false;}
-            if (IsBroken || damage <= 0 || !world.CanMine || origin == DamageOrigin.Shrapnel && !ResourceInventory.IsMaterial(Kind)) return false;
+            if (!world.CanOpenFixture(this,origin) || IsBroken || damage <= 0 || !world.CanMine || origin == DamageOrigin.Shrapnel && !ResourceInventory.IsMaterial(Kind)) return false;
             if(Kind==BlockKind.Redstone && origin!=DamageOrigin.Shrapnel)world.ActivateRedstone(Column,Row,source);
             HealthHalfUnits = damage >= HealthHalfUnits ? 0 : HealthHalfUnits - damage;
             if (HealthHalfUnits == 0) return DestroyBlock(source, origin);
@@ -63,6 +69,7 @@ namespace PickaxeFall
         public bool DestroyBlock(FallingPickaxe source, bool explosion) => DestroyBlock(source, explosion ? DamageOrigin.Explosion : DamageOrigin.Physical);
         public bool DestroyBlock(FallingPickaxe source, DamageOrigin origin = DamageOrigin.Physical)
         {
+            if(!world.CanOpenFixture(this,origin))return false;
             if(Kind==BlockKind.Spawner && world.Balance.rulesVersion>=3){world.TrialHit(this,source,origin);return false;}
             if (IsBroken || !world.CanMine || origin == DamageOrigin.Explosion && GameBalance.IsWorkbench(Kind) || origin == DamageOrigin.Shrapnel && !ResourceInventory.IsMaterial(Kind)) return false;
             if(Kind==BlockKind.Redstone && (origin==DamageOrigin.Physical || origin==DamageOrigin.Dash || origin==DamageOrigin.Plunge))

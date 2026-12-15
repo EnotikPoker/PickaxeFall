@@ -12,7 +12,15 @@ namespace PickaxeFall
         public bool done,started,won;
         // Retained for importing saves made before 0.8.1.
         public int[] lastHits={-1,-1,-1,-1,-1};
-        public SpawnerState Copy()=>new(){x=x,row=row,hits=hits,sourceTool=sourceTool,until=until,remaining=remaining,resultRemaining=resultRemaining,done=done,started=started,won=won,lastHits=(int[])lastHits.Clone()};
+        public bool seals,practice;
+        public int layoutSeed,direction;
+        public float angle,target,speed=1,width=1;
+        public SpawnerState Copy()
+        {
+            var copy=(SpawnerState)MemberwiseClone();
+            copy.lastHits=(int[])lastHits.Clone();
+            return copy;
+        }
     }
     public partial class MiningWorld
     {
@@ -43,7 +51,18 @@ namespace PickaxeFall
             if(!CanMine || block.IsBroken || source==null || !source.IsAlive || origin==DamageOrigin.Explosion || origin==DamageOrigin.Shrapnel)return;
             var key=new Vector2Int(block.Column,block.Row);
             if(trials.ContainsKey(key) || ActiveTrial!=null)return;
-            var state=new SpawnerState{x=key.x,row=key.y,sourceTool=source.ToolIndex};trials.Add(key,state);
+            var state=new SpawnerState{x=key.x,row=key.y,sourceTool=source.ToolIndex};if (game.Balance.rulesVersion>=4)
+            {
+                state.seals=true;
+#if PICKAXEFALL_DEVTOOLS
+                state.speed=game.SealSpeed;state.width=game.SealWidth;
+#endif
+                state.practice=!game.IsSimulation && !game.Economy.Profile.sealTrained;
+                state.layoutSeed=game.Seed ^ key.x*73856093 ^ key.y*19349663;
+                state.remaining=SealTrial.Duration;
+                SealTrial.SetTarget(state);
+            }
+            trials.Add(key,state);
             foreach(var tool in game.Pickaxes)tool.CancelAbility();
             game.TrialEvent(false);game.TrialChanged();
         }
@@ -55,6 +74,27 @@ namespace PickaxeFall
         public bool TapTrial()
         {
             var t=ActiveTrial;if(t==null || !t.started || t.done || t.remaining<=0 || game.Paused || game.SystemSuspended)return false;
+            if (t.seals)
+            {
+                if(game.PlatformFrozen)return false;
+                if (!SealTrial.Inside(t))
+                {
+                    if(t.practice) game.Audio?.Play("error"); else CompleteTrial(t,false);
+                    return true;
+                }
+                game.Audio?.Play("break");
+                if(!game.IsSimulation) Haptics.Pulse(game.Settings);
+                if(++t.hits<3) SealTrial.SetTarget(t);
+                else if(t.practice)
+                {
+                    game.Economy.Profile.sealTrained=true;
+                    t.hits=0;t.angle=0;t.started=t.practice=false;
+                    SealTrial.SetTarget(t);
+                }
+                else { CompleteTrial(t,true); return true; }
+                game.TrialChanged();
+                return true;
+            }
             t.hits++;if(t.hits>=SpawnerState.RequiredTaps)CompleteTrial(t,true);return true;
         }
         public void AdvanceTrial(float seconds)
@@ -67,6 +107,8 @@ namespace PickaxeFall
                 if(t.resultRemaining<=.00001f){t.resultRemaining=0;game.TrialChanged();}return;
             }
             if(!t.started)return;
+            if(t.seals) SealTrial.Move(t,Mathf.Min(seconds,t.remaining));
+            if(t.practice)return;
             float delta=Mathf.Min(seconds,t.remaining);game.Benefits.TrialSeconds+=delta;t.remaining=Mathf.Max(0,t.remaining-delta);
             if(t.remaining<=.00001f){t.remaining=0;CompleteTrial(t,false);}
         }

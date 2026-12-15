@@ -14,7 +14,7 @@ namespace PickaxeFall
                 var body=Box(card,"skill-content");var heading=Box(body,"skill-heading");
                 string title=kind==AbilityKind.Dash?L.T("Рывок · свайп"):L.T("Пробой · нажатие");
                 hud.BoldText(heading,title,"upgrade-title");
-                string detail=kind==AbilityKind.Dash?L.T("Свайп толкает выбранную кирку в одну из четырёх сторон и мгновенно пробивает первый блок."):L.T("Нажатие направляет выбранную кирку вниз и мгновенно пробивает блок. Отдельная прокачка увеличивает глубину.");
+                string detail=kind==AbilityKind.Dash?L.P("Смахни вбок или вверх. Кирка пробьёт первый блок за 30 энергии.","Swipe sideways or up. Break through one block for 30 energy."):L.P("Нажми или смахни вниз. Пробой стоит 45 энергии.","Tap or swipe down. A plunge costs 45 energy.");
                 hud.Button(heading,"?",()=>hud.ShowSkillDetails(title,detail),"skill-info");
                 Text(body,kind==AbilityKind.Dash?L.T("Импульс в выбранную сторону."):L.T("Удар вниз с пробитием."),"skill-summary");
                 state=hud.BoldText(body,"","upgrade-effect");var row=Box(body,"skill-price-row");price=hud.BoldText(row,"","upgrade-price");materials=Box(row,"recipe-resources");reason=Text(body,"","upgrade-reason");

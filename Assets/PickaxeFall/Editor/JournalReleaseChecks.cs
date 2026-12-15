@@ -18,7 +18,7 @@ namespace PickaxeFall.Editor
                 var p = new PlayerProfile { profileLevel = level };
                 DailyTasks.Ensure(p, today + day * DailyTasks.DayMilliseconds);
                 p.Validate();
-                Check(p.journal.tasks.Length == 3 && p.journal.tasks.Select(t => t.goal).Distinct().Count() == 3, "three distinct achievable tasks");
+                Check(p.journal.tasks.Length == 5 && p.journal.tasks.Select(t => t.goal).Distinct().Count() == 5, "five distinct achievable tasks");
                 Check(p.journal.tasks.All(t => t.goal != DailyGoal.MineResource || t.resource == BlockKind.Stone), "new players never need locked maps");
                 string before = JsonUtility.ToJson(p.journal);
                 Check(!DailyTasks.Ensure(p, today + day * DailyTasks.DayMilliseconds + 3600000) && before == JsonUtility.ToJson(p.journal), "same-day tasks stable");
@@ -69,8 +69,8 @@ namespace PickaxeFall.Editor
             {
                 string text = JsonUtility.ToJson(legacy), path = Path.Combine(dir, "profile-v2.json"); File.WriteAllText(path, text);
                 var migrated = new ProfileStore(dir).Load();
-                Check(migrated.version == 9 && migrated.coins == 987 && migrated.bestDepth == 73 && migrated.resources[(int)BlockKind.Quartz] == 25 && migrated.lifetimeMined[(int)BlockKind.Stone] == 456 && migrated.journal.completedRuns == 0, "v8 migration preserves progress without inventing history");
-                Check(File.ReadAllText(path + ".pre-v9.bak") == text, "migration retains exact backup");
+                Check(migrated.version==13 && migrated.coins == 987 && migrated.bestDepth == 73 && migrated.resources[(int)BlockKind.Quartz] == 25 && migrated.lifetimeMined[(int)BlockKind.Stone] == 456 && migrated.journal.completedRuns == 0, "v8 migration preserves progress without inventing history");
+                Check(File.ReadAllText(path + ".pre-v13.bak") == text, "migration retains exact backup");
             }
             finally { Directory.Delete(dir, true); }
             Debug.Log("PICKAXEFALL_JOURNAL_DATA_OK: " + checks + " checks; daily rotation, transactions, clock rollback, migration, catalog and sales.");

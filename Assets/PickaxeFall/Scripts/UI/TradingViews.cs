@@ -21,9 +21,11 @@ namespace PickaxeFall
         float nextTrade;
         int shownShopKey=-1;readonly System.Collections.Generic.Dictionary<int,Vector2> shopScroll=new();
 
+        bool affordableOnly;
         void BuildInventory(VisualElement parent)
         {
             BoldText(parent, L.T("Твой рюкзак"), "title");
+            Button(parent,L.P("РЕЛИКВИИ","RELICS"),()=>OpenRelics(),"stone-button compact-button");
             bagValue = Text(parent, "", "description"); bagValue.name = "bag-value";
             bagGoal = Text(parent, "", "goal-note"); bagGoal.name = "bag-goal";
             bagGoalResources=Box(parent,"recipe-resources");bagGoalResources.name="goal-materials";
@@ -35,7 +37,7 @@ namespace PickaxeFall
                 Icon(card, PixelArt.ResourceIcon(kind), "bag-icon");
                 BoldText(card, kind == BlockKind.Deepstone ? L.T("Глубинный сланец") : GameBalance.BlockName(kind), "bag-name");
                 bagCounts[i] = BoldText(card, "0", "bag-count"); bagCounts[i].name = "count-" + kind;
-                Text(card, game.Economy.Config.sellPrices[i] + L.T(" мон. за шт."), "bag-price");
+                Text(card, game.Economy.Price(i) + L.T(" мон. за шт."), "bag-price").name="price-"+i;
             }
             var reserve=Box(parent,"reserve-options");
             Text(reserve,L.T("ОСТАВЛЯТЬ НА"), "micro");
@@ -47,6 +49,7 @@ namespace PickaxeFall
         }
         void RefreshInventory()
         {
+            SetText(root.Q<Label>("price-"+(int)BlockKind.Gold),game.Economy.Price((int)BlockKind.Gold)+L.T(" мон. за шт."));
             bool quote = game.Economy.TryInventoryValue(out long total);
             bagValue.text = L.T(quote ? L.F("Предметов: {0}\nМожно продать за {1} монет", (Short(game.Inventory.Total)), (Exact(total))) : L.T("Большой запас: продавай ресурсы частями."));
             sellBag.SetEnabled(quote && total > 0 && game.CanTrade);
@@ -79,7 +82,7 @@ namespace PickaxeFall
         {
             if (!game.CanTrade) return;
             long available = game.Inventory[kind]; var card = OpenModal(GameBalance.BlockName(kind));
-            Text(card, L.F("В рюкзаке: {0}\nЦена: {1} монет за шт.", (Exact(available)), (game.Economy.Config.sellPrices[(int)kind])), "description");
+            Text(card, L.F("В рюкзаке: {0}\nЦена: {1} монет за шт.", (Exact(available)), (game.Economy.Price((int)kind))), "description");
             Text(card, L.T("Сколько продать?"), "section-label");
             var input = new TextField { value = available > 0 ? "1" : "0", maxLength = 19, keyboardType = TouchScreenKeyboardType.NumberPad, name = "sale-quantity" };
             input.AddToClassList("quantity-input"); card.Add(input);
@@ -93,7 +96,7 @@ namespace PickaxeFall
             {
                 bool valid = TrySaleQuantity(input.value, game.Inventory[kind], out long count);
                 long money = 0;
-                if (valid) { try { money = checked(count * game.Economy.Config.sellPrices[(int)kind]); checked { _ = money + game.Wallet; } } catch (OverflowException) { valid = false; } }
+                if (valid) { try { money = checked(count * game.Economy.Price((int)kind)); checked { _ = money + game.Wallet; } } catch (OverflowException) { valid = false; } }
                 quote.text = L.T(valid ? L.F("Ты получишь {0} монет", (Exact(money))) : L.T("Укажи доступное целое количество.")); confirm.SetEnabled(valid);
             }
             input.RegisterValueChangedCallback(_ => UpdateQuote()); UpdateQuote();
@@ -116,11 +119,13 @@ namespace PickaxeFall
         void BuildShop(VisualElement parent)
         {
             BoldText(parent, L.T("Улучшения"), "title");
-            var categories = Box(parent, "shop-categories"); string[] names = { L.T("КИРКИ"), L.T("ДОБЫЧА"), L.T("УДАЧА"), L.T("ПРИЁМЫ") };
+            var categories = Box(parent, "shop-categories"); string[] names = { L.T("КИРКИ"), L.T("ДОБЫЧА"), L.P("ЗАЩИТА","SURVIVAL"), L.T("ПРИЁМЫ"), L.P("РЕЛИКВИИ","RELICS") };
             for (int i = 0; i < names.Length; i++)
             {
                 int index = i; var b = Button(categories, names[i], () => { shopCategory = index; RebuildShop(); }, "stone-button category"); b.name = "shop-category-" + i; categoryButtons.Add(b);
             }
+            var only = Button(parent,L.P("ТОЛЬКО ДОСТУПНЫЕ","AFFORDABLE ONLY"),()=>{affordableOnly=!affordableOnly;RebuildShop();},"stone-button compact-button");
+            only.RegisterCallback<ClickEvent>(_=>only.EnableInClassList("active",affordableOnly));
             tierSelector = Box(parent, "tier-selector");
             for (int i = 0; i < 5; i++)
             {
@@ -141,18 +146,19 @@ namespace PickaxeFall
             shownShopKey=shopCategory*10+(shopCategory==0?shopTier:0);Vector2 restore=shopScroll.TryGetValue(shownShopKey,out var saved)?saved:Vector2.zero;
             if(scroll!=null)scroll.schedule.Execute(()=>scroll.scrollOffset=restore).ExecuteLater(1);
             shopCards.Clear(); upgradeCards.Clear();abilityCards.Clear();
-            Display(tierSelector, shopCategory == 0); Display(selectedToolName, shopCategory == 0); Display(toolHitCounts, false); Display(soonPanel, shopCategory == 4);
+            Display(tierSelector, shopCategory == 0); Display(selectedToolName, shopCategory == 0); Display(toolHitCounts, false); Display(soonPanel, false);
             if (shopCategory == 0) { AddCard(new(UpgradeKind.Damage, shopTier)); AddCard(new(UpgradeKind.Durability, shopTier)); }
-            else if (shopCategory == 1) foreach (var kind in new[] { UpgradeKind.Fortune, UpgradeKind.TntFind, UpgradeKind.Careful, UpgradeKind.ImpactPower, UpgradeKind.Shrapnel, UpgradeKind.EarthDigger, UpgradeKind.Underwater, UpgradeKind.HeatShield }) AddCard(new(kind));
-            else if (shopCategory == 2) foreach (var kind in new[] { UpgradeKind.TeamChance, UpgradeKind.TeamSize, UpgradeKind.DoubleBench, UpgradeKind.DoubleBlast, UpgradeKind.LastChance, UpgradeKind.TreasureHunter }) AddCard(new(kind));
+            else if (shopCategory == 1) foreach (var kind in new[] { UpgradeKind.Fortune, UpgradeKind.TntFind, UpgradeKind.Careful, UpgradeKind.ImpactPower, UpgradeKind.Shrapnel, UpgradeKind.EarthDigger, UpgradeKind.Geologist, UpgradeKind.GoldRush,UpgradeKind.Prospector,UpgradeKind.Drill,UpgradeKind.Sapper,UpgradeKind.FirstStrike }) AddCard(new(kind));
+            else if (shopCategory == 2) foreach (var kind in new[] { UpgradeKind.TeamChance, UpgradeKind.TeamSize, UpgradeKind.DoubleBench, UpgradeKind.DoubleBlast, UpgradeKind.LastChance,UpgradeKind.Underwater,UpgradeKind.HeatShield,UpgradeKind.Mechanic }) AddCard(new(kind));
+            else if(shopCategory==4)foreach(var k in new[]{UpgradeKind.TreasureHunter,UpgradeKind.Archaeologist,UpgradeKind.Collector}) AddCard(new(k));
             else if (shopCategory == 3)
             {
-                foreach(var kind in new[] {AbilityKind.Dash,AbilityKind.Plunge})abilityCards.Add(new AbilityCard(this,shopCards,kind));
-                foreach (var kind in new[] { UpgradeKind.EnergyCapacity, UpgradeKind.EnergyCharge, UpgradeKind.EnergyEfficiency, UpgradeKind.DashForce, UpgradeKind.PlungeDepth }) AddCard(new(kind));
+                foreach(var kind in new[] {AbilityKind.Dash,AbilityKind.Plunge})if(!affordableOnly||game.Economy.CanUnlock(kind,out _))abilityCards.Add(new AbilityCard(this,shopCards,kind));
+                foreach (var kind in new[] { UpgradeKind.EnergyCapacity, UpgradeKind.EnergyCharge, UpgradeKind.EnergyEfficiency, UpgradeKind.DashForce, UpgradeKind.PlungeDepth,UpgradeKind.Steering,UpgradeKind.Tailwind,UpgradeKind.Precision }) AddCard(new(kind));
             }
             RefreshShop();
         }
-        void AddCard(UpgradeKey key) => upgradeCards.Add(new UpgradeCard(this, shopCards, key));
+        void AddCard(UpgradeKey key) {if(!affordableOnly||game.Economy.CanBuy(key,out _)) upgradeCards.Add(new UpgradeCard(this, shopCards, key));}
         void RefreshShop()
         {
             for (int i = 0; i < categoryButtons.Count; i++) categoryButtons[i].EnableInClassList("active", i == shopCategory);
@@ -199,8 +205,11 @@ namespace PickaxeFall
             if (key.Kind == UpgradeKind.TeamSize) return (2 + level) + L.T(" кирки");
             return key.Kind switch
             {
-                UpgradeKind.EnergyCapacity => Progression.Number(EnergyPreview(key,level).StoredUses)+L.T(" примен."),
-                UpgradeKind.EnergyCharge => Progression.Number(EnergyPreview(key,level).RechargeSeconds)+L.T(" с/примен."),
+                UpgradeKind.Steering=>Progression.Number(20+level*1.2)+"°",
+                UpgradeKind.Mechanic=>level.ToString(),
+                UpgradeKind.Collector=>"+"+Progression.Number(level*.1)+L.P(" оск. за повтор"," shards per duplicate"),
+                UpgradeKind.EnergyCapacity => EnergyPair(EnergyPreview(key,level),false),
+                UpgradeKind.EnergyCharge => EnergyPair(EnergyPreview(key,level),true),
                 UpgradeKind.EnergyEfficiency => "−" + Progression.Number(level*game.Economy.Config.efficiencyStep*100) + L.T("% расхода"),
                 UpgradeKind.DashForce => Progression.Number(game.Economy.Config.dashSpeed + game.Economy.Config.dashSpeedStep * level) + L.T(" м/с"),
                 UpgradeKind.PlungeDepth => (1 + level) + L.T(" блоков"),
@@ -223,7 +232,16 @@ namespace PickaxeFall
             UpgradeKind.DoubleBlast or UpgradeKind.TntFind => PixelArt.Block(BlockKind.Tnt,0),
             UpgradeKind.DashForce => SlateIcons.Get("arrow"),
             UpgradeKind.PlungeDepth => SlateIcons.Get("down"),
-            UpgradeKind.Fortune => PixelArt.ResourceIcon(BlockKind.Diamond),
+            UpgradeKind.Geologist or UpgradeKind.Fortune => PixelArt.ResourceIcon(BlockKind.Diamond),
+            UpgradeKind.Prospector=>PixelArt.ResourceIcon(BlockKind.Iron),
+            UpgradeKind.Steering or UpgradeKind.Tailwind=>SlateIcons.Get("arrow"),
+            UpgradeKind.GoldRush=>PixelArt.ResourceIcon(BlockKind.Gold),
+            UpgradeKind.Precision=>PixelArt.Relic(6),
+            UpgradeKind.Sapper=>PixelArt.Block(BlockKind.Tnt,0),
+            UpgradeKind.Drill=>PixelArt.ResourceIcon(BlockKind.Obsidian),
+            UpgradeKind.Archaeologist=>PixelArt.Chest(),
+            UpgradeKind.Mechanic=>SlateIcons.Get("anvil"),
+            UpgradeKind.Collector=>PixelArt.Relic(14),
             UpgradeKind.TeamSize or UpgradeKind.TeamChance => SlateIcons.Get("star"),
             UpgradeKind.EnergyCapacity or UpgradeKind.EnergyCharge or UpgradeKind.EnergyEfficiency => SlateIcons.Get("bolt"),
             _ => SlateIcons.Get("spark")

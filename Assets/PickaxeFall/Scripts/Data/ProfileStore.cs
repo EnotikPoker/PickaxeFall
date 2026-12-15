@@ -72,6 +72,18 @@ namespace PickaxeFall
                 Array.Resize(ref profile.upgrades,Progression.KeyCount);Array.Resize(ref profile.revealed,Progression.RevealCount);profile.version=8;migrated=true;
             }
             if(profile.version==8){profile.journal=new ProfileJournal();profile.version=9;migrated=true;}
+            if(profile.version==9)
+            {
+                if(profile.upgrades?.Length==29 && profile.revealed?.Length==31){
+                    Array.Resize(ref profile.upgrades,Progression.KeyCount);
+                    Array.Resize(ref profile.revealed,Progression.RevealCount);
+                }
+                profile.journal.deep=new DeepJournal();
+                profile.version=13;
+                profile.relics=new RelicState();
+                profile.relics.Welcome(profile.profileLevel);
+                migrated=true;
+            }
             if(!string.IsNullOrEmpty(profile.activeRunJson)){
                 profile.run=JsonUtility.FromJson<RunSnapshot>(profile.activeRunJson);
                 if(profile.run.version<4 && profile.run.loot?.Length==21)Array.Resize(ref profile.run.loot,ResourceInventory.SlotCount);

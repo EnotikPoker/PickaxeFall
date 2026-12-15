@@ -77,7 +77,7 @@ namespace PickaxeFall
             if (found)
             {
                 Text(card, MineralCatalog.Note(kind), "journal-body");
-                RecordRow(card, L.T("Цена продажи"), Exact(game.Economy.Config.sellPrices[(int)kind]) + L.T(" мон."));
+                RecordRow(card, L.T("Цена продажи"), Exact(game.Economy.Price((int)kind)) + L.T(" мон."));
                 RecordRow(card, L.T("Добыто блоков"), Exact(profile.lifetimeMined[(int)kind]));
                 RecordRow(card, L.T("В рюкзаке"), Exact(game.Inventory[kind]));
             }
@@ -90,6 +90,7 @@ namespace PickaxeFall
             DailyGoal.MineResource => GameBalance.BlockName(task.resource),
             DailyGoal.FinishRuns => L.T("Ещё один спуск"),
             DailyGoal.ReachDepth => L.T("Курс на глубину"),
+            >=DailyGoal.Repair=>DeepJournal.Title(task.goal),
             _ => L.T("Удачная торговля")
         };
         static string DailyDescription(DailyTask task) => task.goal switch
@@ -97,8 +98,9 @@ namespace PickaxeFall
             DailyGoal.MineBlocks => L.F("Добудь {0} блоков. Бонусные ресурсы не считаются.", task.target),
             DailyGoal.MineOre => L.F("Разбей {0} блоков любой руды.", task.target),
             DailyGoal.MineResource => L.F("Добудь блоков этого вида: {0}.", task.target),
-            DailyGoal.FinishRuns => L.F("Заверши {0} спуска. Продолженный спуск считается один раз.", task.target),
+            DailyGoal.FinishRuns => L.P("Спусков до награды · ","Runs to complete · ")+task.target,
             DailyGoal.ReachDepth => L.F("Достигни {0} м на любой карте.", task.target),
+            >=DailyGoal.Repair=>L.P("Цель · ","Goal · ")+task.target,
             _ => L.F("Продай ресурсы на {0} монет. Награды заданий не считаются.", task.target)
         };
         void BuildDailyTasks(VisualElement card)
@@ -106,7 +108,7 @@ namespace PickaxeFall
             var journal = game.Economy.Profile.journal;
             long shownDay = journal.day;
             var banner = Box(card, "journal-banner");
-            BoldText(banner, L.T("ТРИ ДЕЛА НА СЕГОДНЯ"), "journal-heading");
+            BoldText(banner, L.P("ЗАДАНИЯ НА СЕГОДНЯ","DAILY TASKS"), "journal-heading");
             var timer = Text(banner, "", "journal-summary"); timer.name = "daily-reset-timer";
             Text(card, L.T("Новый список в 00:00 UTC · 03:00 МСК. Награды забирай до смены дня. За пропуск дня ничего не теряешь."), "journal-note");
             void TickTimer()
@@ -117,6 +119,17 @@ namespace PickaxeFall
                 long seconds = Math.Max(0, ((shownDay + 1) * DailyTasks.DayMilliseconds - game.Platform.UtcMilliseconds) / 1000);
                 timer.text = L.F("До новых заданий: {0}", TimeSpan.FromSeconds(seconds).ToString(@"hh\:mm\:ss"));
             }
+            if(journal.tasks.Length==5){
+                int complete=DeepJournal.Completed(journal);
+                var chest=Button(card,(journal.deep.bonus?L.P("ПОЛУЧЕНО","CLAIMED"):L.P("СУНДУК","CHEST"))+"   "+Math.Min(4,complete)+" / 4",()=>{
+                    if(game.Economy.DailyChest(shownDay)){
+                        int level=game.Economy.Profile.profileLevel;
+                        OpenJournal(1);
+                        game.Present(new ChestPresentation(System.Array.Empty<LootStack>(),-1,level>=2?2:0,false,false){coins=level*250});
+                    }
+                },"stone-button compact-button");
+                chest.SetEnabled(!journal.deep.bonus&&complete>=4);
+            }
             card.schedule.Execute(TickTimer).Every(1000);
             for (int i = 0; i < journal.tasks.Length; i++)
             {
@@ -124,7 +137,7 @@ namespace PickaxeFall
                 var tile = Box(card, "daily-card"); tile.name = "daily-card-" + i;
                 tile.EnableInClassList("daily-done", task.claimed);
                 var head = Box(tile, "daily-head");
-                BoldText(head, (i + 1).ToString("00"), "daily-number");
+                Icon(head,PixelArt.TaskIcon(task.goal),"tier-icon");
                 BoldText(head, DailyTitle(task), "daily-title");
                 Text(tile, DailyDescription(task), "journal-body");
                 var track = Box(tile, "daily-track");
@@ -134,6 +147,8 @@ namespace PickaxeFall
                 Text(footer, "+" + Exact(task.reward) + L.T(" мон."), "daily-reward");
                 var claim = Button(tile, task.claimed ? L.T("ПОЛУЧЕНО") : task.progress >= task.target ? L.T("ЗАБРАТЬ НАГРАДУ") : L.T("В ПРОЦЕССЕ"),
                     () => { bool success = game.ClaimDaily(index, shownDay); OpenJournal(1); if(success)Celebrate("+" + Exact(task.reward) + L.T(" мон.")); }, "stone-button daily-claim");
+                if(!journal.deep.changed&&task.progress<task.target)
+                    Button(tile,L.P("ЗАМЕНИТЬ · 1 В ДЕНЬ","SWAP · ONCE A DAY"),()=>{game.Economy.ExchangeDaily(index,shownDay);OpenJournal(1);},"stone-button compact-button");
                 claim.name = "daily-claim-" + i;
                 claim.SetEnabled(!task.claimed && task.progress >= task.target);
                 claim.EnableInClassList("buy-ready", !task.claimed && task.progress >= task.target);
@@ -146,6 +161,11 @@ namespace PickaxeFall
             BoldText(banner, L.T("ЛИЧНЫЕ РЕКОРДЫ"), "journal-heading");
             Text(banner, L.F("Открыто ресурсов: {0} / {1}", MineralCatalog.FoundCount(profile), ResourceInventory.Materials.Length), "journal-summary");
             foreach (MapId map in Enum.GetValues(typeof(MapId))) RecordRow(card, WorldCatalog.Name(map), Exact(profile.mapRecords[(int)map]) + L.T(" м"));
+            for(int m=0;m<3;m++){
+                int map=m,depth=DeepJournal.Next(journal.deep.milestones[m]);
+                var b=Button(card,WorldCatalog.Name((MapId)m)+" · "+depth+" m  +"+depth*5+L.P(" мон."," coins"),()=>{if(game.Economy.Milestone(map,depth))OpenJournal(2);},"stone-button compact-button");
+                b.SetEnabled(profile.mapRecords[m]>=depth);
+            }
             RecordRow(card, L.T("Всего добыто блоков"), Exact(MineralCatalog.TotalMined(profile)));
             Text(card, L.T("Статистика ведётся с версии 0.8.6. Прежние рекорды глубины и добычи сохранены."), "journal-note");
             RecordRow(card, L.T("Завершено спусков"), Exact(journal.completedRuns));

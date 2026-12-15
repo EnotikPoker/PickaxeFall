@@ -26,6 +26,14 @@ namespace PickaxeFall
             journal.bestRunBlocks = System.Math.Max(journal.bestRunBlocks, BlocksBroken);
             journal.longestRunTicks = System.Math.Max(journal.longestRunTicks, Clock.Ticks);
             journal.Record(DailyGoal.FinishRuns);
+            journal.deep.Finish(BlocksBroken,(int)Clock.Now);
+            journal.deep.visited|=1<<(int)CurrentMap;
+            int visited=journal.deep.visited;
+            journal.Record(DailyGoal.Travel,(visited&1)+((visited>>1)&1)+((visited>>2)&1));
+            journal.Record(DailyGoal.Variety,System.Array.FindAll(OreCounts,x=>x>0).Length);
+            journal.Record(DailyGoal.Value,PotentialSaleValue);
+            if(System.Array.Exists(Relics.ranks,r=>r>0))journal.Record(DailyGoal.Equipped);
+            if(Depth>=WorldCatalog.Deep(CurrentMap))journal.Record(DailyGoal.Deep);
             journal.Record(DailyGoal.ReachDepth, Depth);
         }
         public bool ClaimDaily(int index, long day)

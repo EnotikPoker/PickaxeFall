@@ -103,7 +103,7 @@ namespace PickaxeFall
                 var button=tabButtons[i]=Button(tabs,"",()=>{
                     if(!game.CanTrade)return;
                     game.Audio?.Ui(UiSound.Navigate);
-                    if(index==3)OpenMaps((int)game.CurrentMap);
+                    if(index==3)ShowPanoramas();
                     else if(CurrentTab!=tab)game.SelectHubTab(tab);
                 },"stone-button tab",UiSound.None);
                 button.name=i==3?"open-maps":"tab-"+tab.ToString().ToLowerInvariant();
@@ -126,7 +126,7 @@ namespace PickaxeFall
 #if PICKAXEFALL_DEVTOOLS
             TickDeveloperShortcut();
 #endif
-            TickSpawner();TickBlockHealth();TickTreasure();TickCombat(); TickPresentation(); TickProfile(); TickTutorial();
+            TickChest();TickSpawner();TickBlockHealth();TickTreasure();TickCombat(); TickPresentation(); TickProfile(); TickTutorial();
             TickFeedback();
             SetText(depth, game.Depth + L.T(" м"));
             if (game.Phase == RunPhase.Mining || game.Phase == RunPhase.Breaking)

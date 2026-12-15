@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace PickaxeFall
 {
-    public enum UpgradeKind { Damage, Durability, Fortune, TeamChance, TeamSize, TntFind, DoubleBench, DoubleBlast, Careful, LastChance, EnergyCapacity, EnergyCharge, EnergyEfficiency, DashForce, PlungeDepth, ImpactPower, Shrapnel, Underwater, HeatShield, TreasureHunter, EarthDigger }
+    public enum UpgradeKind { Damage, Durability, Fortune, TeamChance, TeamSize, TntFind, DoubleBench, DoubleBlast, Careful, LastChance, EnergyCapacity, EnergyCharge, EnergyEfficiency, DashForce, PlungeDepth, ImpactPower, Shrapnel, Underwater, HeatShield, TreasureHunter, EarthDigger, Geologist, GoldRush, Prospector, Steering, Tailwind, Precision, Sapper, Drill, Archaeologist, Mechanic, Collector, FirstStrike }
 
     public readonly struct UpgradeKey
     {
@@ -19,7 +19,8 @@ namespace PickaxeFall
     [Serializable]
     public sealed class PlayerProfile
     {
-        public int version = 9;
+        public int version = 13;
+        public RelicState relics=new();
         public ProfileJournal journal = new();
         public bool[] discovered = new bool[ResourceInventory.SlotCount];
         public MapId selectedMap;
@@ -30,7 +31,7 @@ namespace PickaxeFall
         public int bridgeStone, bridgeIron, portalObsidian;
         public GoalKind goalKind;
         public int goalIndex;
-        public bool resetNotice;
+        public bool resetNotice,sealTrained;
         public long coins;
         public int bestDepth;
         public long[] resources = new long[ResourceInventory.SlotCount];
@@ -42,14 +43,15 @@ namespace PickaxeFall
         public string activeRunJson;
         public PlayerProfile Copy() => new() { version = version, journal = journal.Copy(), coins = coins, bestDepth = bestDepth,discovered=(bool[])discovered.Clone(),selectedMap=selectedMap,mapRecords=(int[])mapRecords.Clone(),
             profileLevel=profileLevel, lifetimeMined=(long[])lifetimeMined.Clone(), revealed=(bool[])revealed.Clone(),
-            bridgeStone=bridgeStone,bridgeIron=bridgeIron,portalObsidian=portalObsidian,goalKind=goalKind,goalIndex=goalIndex,resetNotice=resetNotice,
+            bridgeStone=bridgeStone,bridgeIron=bridgeIron,portalObsidian=portalObsidian,goalKind=goalKind,goalIndex=goalIndex,resetNotice=resetNotice,sealTrained=sealTrained, relics=relics.Copy(),
             resources = (long[])resources.Clone(), upgrades = (int[])upgrades.Clone(), dashUnlocked=dashUnlocked,plungeUnlocked=plungeUnlocked,run=run,activeRunJson=activeRunJson };
         public int Level(UpgradeKey key) => key.IsValid ? upgrades[key.Index] : 0;
         public void Validate()
         {
-            if (version != 9 || coins < 0 || bestDepth < 0 || resources == null || resources.Length != ResourceInventory.SlotCount || upgrades == null || upgrades.Length != Progression.KeyCount)
+            relics.Validate(profileLevel);
+            if (version != 13 || coins < 0 || bestDepth < 0 || resources == null || resources.Length != ResourceInventory.SlotCount || upgrades == null || upgrades.Length != Progression.KeyCount)
                 throw new InvalidOperationException("Invalid player profile.");
-            if(profileLevel<1 || profileLevel>5 || lifetimeMined?.Length!=ResourceInventory.SlotCount || revealed?.Length!=Progression.RevealCount || bridgeStone<0 || bridgeStone>1000 || bridgeIron<0 || bridgeIron>50 || portalObsidian<0 || portalObsidian>10 || !ProfileRules.ValidGoal(goalKind,goalIndex))throw new InvalidOperationException("Invalid profile progression.");
+            if(profileLevel<1 || profileLevel>10 || lifetimeMined?.Length!=ResourceInventory.SlotCount || revealed?.Length!=Progression.RevealCount || bridgeStone<0 || bridgeStone>1000 || bridgeIron<0 || bridgeIron>50 || portalObsidian<0 || portalObsidian>10 || !ProfileRules.ValidGoal(goalKind,goalIndex))throw new InvalidOperationException("Invalid profile progression.");
             if(discovered?.Length!=ResourceInventory.SlotCount || mapRecords?.Length!=3 || !Enum.IsDefined(typeof(MapId),selectedMap))throw new InvalidOperationException("Invalid world progression.");
             foreach(int n in mapRecords)if(n<0)throw new InvalidOperationException("Invalid world record.");
             foreach(long count in lifetimeMined)if(count<0)throw new InvalidOperationException("Negative lifetime mining.");
@@ -87,11 +89,11 @@ namespace PickaxeFall
                 if(Config.energyChargeModel==0)return Config.energyCapacity+Config.capacityStep*level;
                 float original=Config.energyCapacity+Config.capacityStep*Math.Min(5,level);
                 // Preserve levels 0–5; new levels approach exactly three paid uses.
-                float target=3*EnergyCost(Math.Min(Config.dashCost,Config.plungeCost));
+                float target=3*EnergyCost(Config.plungeCost);
                 return level<=5?original:Mathf.Lerp(original,target,(level-5)/15f);
             }
         }
-        public float EnergyUseCost => EnergyCost(Math.Min(Config.dashCost,Config.plungeCost));
+        public float EnergyUseCost => EnergyCost(Config.plungeCost);
         public float StoredUses => MaxEnergy/EnergyUseCost;
         public float RechargeSeconds => EnergyUseCost/EnergyPerSecond;
         // EnergyCharge keeps its saved index; purchased levels now improve regeneration.
@@ -113,7 +115,7 @@ namespace PickaxeFall
 
     public static class Progression
     {
-        public const int KindCount=21, KeyCount=29, RevealCount=31;
+        public const int KindCount=33, KeyCount=41, RevealCount=43;
         public static readonly UpgradeKey[] Keys = CreateKeys();
         public static readonly ProgressionBalance Default = new();
         public static long[] SellPrices => Default.sellPrices;
@@ -126,6 +128,7 @@ namespace PickaxeFall
             UpgradeKind.EnergyCharge => 40,
             UpgradeKind.EnergyEfficiency or UpgradeKind.ImpactPower or UpgradeKind.Shrapnel or UpgradeKind.Underwater or UpgradeKind.HeatShield or UpgradeKind.TreasureHunter => 10,
             UpgradeKind.EarthDigger => 20,
+            >=UpgradeKind.Geologist=>10,
             UpgradeKind.Fortune or UpgradeKind.DoubleBench or UpgradeKind.DoubleBlast => 25,
             UpgradeKind.LastChance or UpgradeKind.TntFind or UpgradeKind.Careful => 40,
             _ => 20
@@ -153,7 +156,7 @@ namespace PickaxeFall
             UpgradeKind.EnergyCapacity => L.T("Запас энергии"), UpgradeKind.EnergyCharge => L.T("Восстановление энергии"),
             UpgradeKind.EnergyEfficiency => L.T("Экономия энергии"), UpgradeKind.DashForce => L.T("Сила рывка"),
             UpgradeKind.PlungeDepth => L.T("Глубокий пробой"), UpgradeKind.ImpactPower => L.T("Мощный удар"), UpgradeKind.Shrapnel => L.T("Осколочный удар"),
-            UpgradeKind.Underwater => L.T("Подводник"), UpgradeKind.HeatShield => L.T("Термозащита"), UpgradeKind.TreasureHunter => L.T("Искатель сокровищ"), _ => L.T("Землекоп")
+            UpgradeKind.Underwater => L.T("Подводник"), UpgradeKind.HeatShield => L.T("Термозащита"), UpgradeKind.TreasureHunter => L.T("Искатель сокровищ"), UpgradeKind.EarthDigger => L.T("Землекоп"), _=>DeepProgression.Name(kind)
         };
         public static string Description(UpgradeKind kind, ProgressionBalance config=null) => kind switch
         {
@@ -167,7 +170,7 @@ namespace PickaxeFall
             UpgradeKind.DoubleBlast => L.T("Шанс взорвать вдвое большую площадь. Урон и добыча работают как у обычного взрыва."),
             UpgradeKind.Careful => L.T("Шанс не потратить прочность при ударе. От лавы защищает отдельный навык."),
             UpgradeKind.LastChance => L.T("Последняя кирка может восстановить половину прочности и энергию на пробой. Одна попытка за спуск."),
-            UpgradeKind.EnergyCapacity => L.T("Увеличивает запас энергии. На полной прокачке помещается три применения приёмов."),
+            UpgradeKind.EnergyCapacity => L.P("На максимуме хватит на три пробоя или четыре рывка.","At maximum, store three plunges or four dashes."),
             UpgradeKind.EnergyCharge => L.T("Ускоряет восстановление энергии. На карточке показано время до одного применения."),
             UpgradeKind.EnergyEfficiency => L.T("Снижает расход энергии на рывок и пробой."),
             UpgradeKind.DashForce => L.T("Усиливает толчок рывка. Как и раньше, рывок сразу пробивает один блок."),
@@ -176,7 +179,8 @@ namespace PickaxeFall
             UpgradeKind.Shrapnel => L.T("Сильный удар повреждает один соседний блок. Дополнительная прочность не тратится."),
             UpgradeKind.Underwater => L.T("Уменьшает штраф урона в воде. На последнем уровне кирка бьёт так же, как на суше. Сопротивление воды остаётся."),
             UpgradeKind.HeatShield => L.T("Уменьшает потерю прочности в лаве. Полная прокачка снижает её вдвое."),
-            UpgradeKind.EarthDigger => L.T("Шанс добыть ещё один блок земли или песка прямым ударом. Взрывы и осколки бонус не дают."),
+            UpgradeKind.EarthDigger => L.P("Шанс добыть ещё 1–5 блоков земли или песка прямым ударом. Взрывы и осколки бонус не дают.","Chance to get 1–5 extra dirt or sand on direct hits. Explosions and shrapnel do not count."),
+            >=UpgradeKind.Geologist=>DeepProgression.Name(kind,true),
             _ => L.T("Сундук может дать дополнительную порцию ресурсов. Редчайшие находки и гарантированный обсидиан не дублируются. На спавнер не действует.")
         };
 

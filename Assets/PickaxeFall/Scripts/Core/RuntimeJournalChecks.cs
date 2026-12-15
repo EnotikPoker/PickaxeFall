@@ -51,7 +51,7 @@ namespace PickaxeFall
             Press(root, "catalog-map-2"); yield return null;
             check(root.Q("mineral-Quartz") != null && root.Q("mineral-SmokyQuartz") == null, "Nether catalog has correct minerals");
             Press(root, "journal-tab-1"); yield return null; yield return null;
-            check(root.Query(className: "daily-card").ToList().Count == 3 && !root.Q<Button>("daily-claim-0").enabledSelf, "three daily cards and disabled incomplete reward");
+            check(root.Query(className: "daily-card").ToList().Count == 5 && !root.Q<Button>("daily-claim-0").enabledSelf, "five daily cards and disabled incomplete reward");
             long day = p.journal.day;
             p.journal.tasks[0].progress = p.journal.tasks[0].target;
             long before = p.coins, reward = p.journal.tasks[0].reward;

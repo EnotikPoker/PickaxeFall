@@ -27,7 +27,7 @@ namespace PickaxeFall.BalanceLab
             var watch=Stopwatch.StartNew();var bank=new EconomyService(new PlayerProfile(),config:balance.progression);var random=new System.Random(job.seed);
             int horizon=job.limit;
             var result=new LabResult {id=job.Id,scenario=job.scenario.id,seed=job.seed,limit=horizon,branches=1,firstPurchase=-1,dashOpenedAt=-1,plungeOpenedAt=-1,
-                profileLevelTimes=new double[]{0,-1,-1,-1,-1},profileCoinsBlocked=new double[4],profileMiningBlocked=new double[4],profileSkillsBlocked=new double[4]};
+                profileLevelTimes=new double[]{0,-1,-1,-1,-1,-1,-1,-1,-1,-1},profileCoinsBlocked=new double[9],profileMiningBlocked=new double[9],profileSkillsBlocked=new double[9]};
             var purchases=new List<PurchaseEvent>();double elapsed=0;int cursor=0;UpgradeCost pending=null;
             while(elapsed+8<horizon)
             {
@@ -52,9 +52,9 @@ namespace PickaxeFall.BalanceLab
                 finally{UnityEngine.Object.DestroyImmediate(root);LabWorker.Unload(scene);}
                 if(!finished)break;
                 int gate=bank.Profile.profileLevel-1;
-                if(gate<4)
+                if(gate<9)
                 {
-                    bool missingSkills=false,missingMining=false;
+                    bool missingSkills=false,missingMining=DeepProgression.Total(bank.Profile)<ProfileRules.Blocks[gate];
                     foreach(var req in ProfileRules.Skills[gate])missingSkills|=!req.Met(bank.Profile);
                     foreach(var material in ResourceInventory.Materials)missingMining|=bank.Profile.lifetimeMined[(int)material]<ProfileRules.MiningRequirements[gate][(int)material];
                     if(missingSkills)result.profileSkillsBlocked[gate]+=segment;
@@ -81,9 +81,10 @@ namespace PickaxeFall.BalanceLab
                     for(int i=10;i<Progression.RevealCount;i++)if(!bank.Profile.revealed[i]&&bank.Profile.profileLevel>=ProfileRules.RequiredLevel(i))
                         if(!bank.TryReveal(i))throw new InvalidOperationException(bank.LastError);
                     bool missingSkills=false,missingMining=false;UpgradeKey? mandatory=null;
-                    if(bank.Profile.profileLevel<5)
+                    if(bank.Profile.profileLevel<10)
                     {
                         gate=bank.Profile.profileLevel-1;
+                        missingMining=DeepProgression.Total(bank.Profile)<ProfileRules.Blocks[gate];
                         foreach(var req in ProfileRules.Skills[gate])if(!req.Met(bank.Profile)){missingSkills=true;mandatory??=K(req.Kind);}
                         foreach(var material in ResourceInventory.Materials)missingMining|=bank.Profile.lifetimeMined[(int)material]<ProfileRules.MiningRequirements[gate][(int)material];
                         if(!missingSkills&&!missingMining)
@@ -137,7 +138,7 @@ namespace PickaxeFall.BalanceLab
         }
         static MapId ChooseMap(EconomyService bank,UpgradeCost pending)
         {
-            var p=bank.Profile;int gate=Math.Min(3,p.profileLevel-1);
+            var p=bank.Profile;int gate=Math.Min(8,p.profileLevel-1);
             // Visit the map for the largest unmet lifetime target. Ratios avoid
             // one large stone requirement starving the new locations.
             float best=0;MapId chosen=MapId.Mine;

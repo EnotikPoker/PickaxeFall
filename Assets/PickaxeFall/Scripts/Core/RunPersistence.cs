@@ -27,9 +27,9 @@ namespace PickaxeFall
             OreCounts[(int)kind]+=count;dirty=true;
             if(!IsSimulation && popup)hud?.ShowLoot(source!=null?source.Body.position:position,kind,count,source!=null?source.ToolIndex:-1);
         }
-        void AwardChest(int x,int row,FallingPickaxe source)
+        void AwardChest(int x,int row,FallingPickaxe source,bool cart=false)
         {
-            if(balance.rulesVersion>=3){AwardTreasure(x,row,source);return;}
+            if(balance.rulesVersion>=3){var room=World.Generator.RoomAt(x,row);AwardTreasure(x,row,source,false,cart,room==null?.05:room.type==6?.1:.2);return;}
             var random=new System.Random(unchecked(Seed^(x*73856093)^(row*19349663)^0x23bfa71));
             int[] weights={0,25,20,15,10,7,3,8,0,0,1,6,8,5,0,0,0,0,0,0,1};
             int total=0;foreach(var kind in ResourceInventory.Materials)if((int)kind<balance.blocks.Length && (int)kind<weights.Length && weights[(int)kind]>0 && row>=balance.Block(kind).minimumDepth)total+=weights[(int)kind];
@@ -48,7 +48,7 @@ namespace PickaxeFall
         public RunSnapshot CaptureRun()
         {
             if(Phase!=RunPhase.Mining)return null;
-            var saved=new RunSnapshot {map=CurrentMap,spawners=World.CaptureTrials(),seed=Seed,ticks=Clock.Ticks,depth=Depth,blocks=BlocksBroken,benches=WorkbenchesUsed,toolCount=RunToolCount,selectedTool=SelectedToolIndex,selectedTier=selectedTier,
+            var saved=new RunSnapshot {rewards=Rewards.ToArray(),effects=JsonUtility.FromJson<RelicEffects>(JsonUtility.ToJson(Relics)),map=CurrentMap,spawners=World.CaptureTrials(),seed=Seed,ticks=Clock.Ticks,depth=Depth,blocks=BlocksBroken,benches=WorkbenchesUsed,toolCount=RunToolCount,selectedTool=SelectedToolIndex,selectedTier=selectedTier,
                 balanceJson=JsonUtility.ToJson(balance),benchVisits=BenchVisits.ToArray(),liquids=World.Liquids.Capture(),rescueUsed=RescueUsed,levels=RunUpgrades.CaptureLevels(),dashUnlocked=RunUpgrades.DashUnlocked,plungeUnlocked=RunUpgrades.PlungeUnlocked,
                 energy=Energy.Value,energyEarned=Energy.Earned,loot=(long[])OreCounts.Clone(),rollStates=Rolls.Capture(),attempts=(long[])Rolls.Attempts.Clone(),successes=(long[])Rolls.Successes.Clone(),
                 benefits=JsonUtility.FromJson<RunBenefits>(JsonUtility.ToJson(Benefits)),cells=World.CaptureChanges(),tools=new ToolSnapshot[tools.Count]};
@@ -63,6 +63,8 @@ namespace PickaxeFall
             if(saved.version<4){restoredBalance.map=MapId.Mine;restoredBalance.progression.worldRecipes=false;restoredBalance.progression.ExpandSlots();}else restoredBalance.map=saved.map;
             restoredBalance.progression.Validate();balance=restoredBalance;World.SetBalance(balance);Physics2D.gravity=new Vector2(0,balance.gravity);
             RunUpgrades=new RunUpgrades(new PlayerProfile {upgrades=(int[])saved.levels.Clone(),dashUnlocked=saved.dashUnlocked,plungeUnlocked=saved.plungeUnlocked},balance.progression);
+            Rewards.Clear();if(saved.rewards!=null)Rewards.AddRange(saved.rewards);
+            Relics=saved.effects??new RelicEffects();
             BenchVisits.Clear();if(saved.benchVisits!=null)BenchVisits.AddRange(saved.benchVisits);
             Seed=saved.seed;Clock.Restore(saved.ticks);lastMinedTime=Clock.Now;Depth=saved.depth;BlocksBroken=saved.blocks;WorkbenchesUsed=saved.benches;RunToolCount=saved.toolCount;selectedTier=saved.selectedTier;RescueUsed=saved.rescueUsed;
             Array.Copy(saved.loot,OreCounts,OreCounts.Length);Rolls.Restore(saved.rollStates,saved.attempts,saved.successes);Energy.Reset(RunUpgrades);Energy.Restore(saved.energy,saved.energyEarned);

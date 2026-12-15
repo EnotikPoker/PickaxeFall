@@ -6,7 +6,9 @@ namespace PickaxeFall
     // Replaced as a whole at save time; never mutate an already published snapshot.
     [Serializable] public sealed class RunSnapshot
     {
-        public int version=6,seed,ticks,depth,blocks,benches,toolCount,selectedTool,selectedTier;
+        public int version=10,seed,ticks,depth,blocks,benches,toolCount,selectedTool,selectedTier;
+        public ChestPresentation[] rewards;
+        public RelicEffects effects;
         public MapId map;
         public SpawnerState[] spawners;
         public string balanceJson;
@@ -26,16 +28,41 @@ namespace PickaxeFall
                 Array.Resize(ref levels,Progression.KeyCount);var rolls=new EffectRolls();rolls.Reset(seed);var extended=rolls.Capture();Array.Copy(rollStates,extended,17);rollStates=extended;
                 Array.Resize(ref attempts,Progression.KindCount);Array.Resize(ref successes,Progression.KindCount);
             }
-            if((version<1 || version>6) || ticks<0 || depth<0 || toolCount<1 || toolCount>5 || selectedTool<0 || selectedTool>=5 || selectedTier<0 || selectedTier>4 ||
+            if(version<=6 && levels?.Length==29 && attempts?.Length==21 && successes?.Length==21 && rollStates?.Length==21)
+            {
+                Array.Resize(ref levels,Progression.KeyCount);
+                Array.Resize(ref attempts,Progression.KindCount);
+                Array.Resize(ref successes,Progression.KindCount);
+                var expanded=new EffectRolls();expanded.Reset(seed);
+                var values=expanded.Capture();
+                Array.Copy(rollStates,values,21);
+                rollStates=values;
+            }
+            if((version<1 || version>6 && version!=10) || ticks<0 || depth<0 || toolCount<1 || toolCount>5 || selectedTool<0 || selectedTool>=5 || selectedTier<0 || selectedTier>4 ||
                 string.IsNullOrEmpty(balanceJson) || levels==null || levels.Length!=Progression.KeyCount || loot==null || loot.Length!=ResourceInventory.SlotCount ||
                 rollStates==null || rollStates.Length!=Progression.KindCount || attempts==null || attempts.Length!=Progression.KindCount || successes==null || successes.Length!=Progression.KindCount ||
                 tools==null || tools.Length!=5 || cells==null || benefits==null || !Finite(energy) || !Finite(energyEarned) || energy<0 || energyEarned<0)
                 throw new InvalidOperationException(L.T("Повреждены данные незавершённого спуска."));
             if(!Enum.IsDefined(typeof(MapId),map))throw new InvalidOperationException("Invalid saved world.");
+            if(version>=10)
+            {
+                if(effects==null||effects.ranks?.Length!=15||effects.shield?.Length!=5||
+                   Array.Exists(effects.ranks,r=>r<0||r>3)||Array.Exists(effects.shield,h=>h<0)||
+                   !Finite(effects.hasteUntil)||!Finite(effects.fireUntil)||!Finite(effects.iceUsed))
+                    throw new InvalidOperationException("Invalid run relics.");
+                if(rewards!=null)foreach(var reward in rewards)
+                {
+                    if(reward==null||reward.kinds==null||reward.counts?.Length!=reward.kinds.Length||
+                       reward.relic< -1||reward.relic>=15||reward.shards<0||reward.coins<0||
+                       Array.Exists(reward.counts,n=>n<=0)||
+                       Array.Exists(reward.kinds,k=>k<0||k>=ResourceInventory.SlotCount||!ResourceInventory.IsMaterial((BlockKind)k)))
+                        throw new InvalidOperationException("Invalid treasure presentation.");
+                }
+            }
             if(spawners!=null)foreach(var s in spawners)
             {
                 if(s==null || s.row<0 || s.hits<0 || s.hits>(version<6?4:SpawnerState.RequiredTaps) || s.lastHits?.Length!=5 || !Finite(s.until) || s.until<0)throw new InvalidOperationException("Invalid trial state.");
-                if(version>=6 && (s.sourceTool<0 || s.sourceTool>=toolCount || !Finite(s.remaining) || s.remaining<0 || s.remaining>SpawnerState.Duration || !Finite(s.resultRemaining) || s.resultRemaining<0 || s.resultRemaining>1))throw new InvalidOperationException("Invalid tap trial state.");
+                if(version>=6 && (s.sourceTool<0 || s.sourceTool>=toolCount || !Finite(s.remaining) || s.remaining<0 || s.remaining>(s.seals?SealTrial.Duration:SpawnerState.Duration) || s.seals && (s.hits>3||!Finite(s.angle)||!Finite(s.target)||s.speed<=0||s.width<=0||Math.Abs(s.direction)!=1) || !Finite(s.resultRemaining) || s.resultRemaining<0 || s.resultRemaining>1))throw new InvalidOperationException("Invalid tap trial state.");
             }
             if(version>=6 && spawners!=null && Array.FindAll(spawners,s=>!s.done || s.resultRemaining>0).Length>1)throw new InvalidOperationException("Multiple active trials.");
             var profile=new PlayerProfile {upgrades=levels};profile.Validate();

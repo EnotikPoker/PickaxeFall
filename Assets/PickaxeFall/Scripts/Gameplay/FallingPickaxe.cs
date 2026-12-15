@@ -6,6 +6,8 @@ namespace PickaxeFall
     public class FallingPickaxe : MonoBehaviour
     {
         GameController game;
+        readonly PickaxeRecovery recovery = new();
+        int lastSteered = -1;
         Rigidbody2D body;
         SpriteRenderer visual;
         PhysicsMaterial2D material;
@@ -39,7 +41,7 @@ namespace PickaxeFall
         public bool AbilityActive => remaining > 0 && game.Clock.Now < abilityUntil;
         public int DamageHalfUnits => WetDamage(RawDamageHalfUnits);
         public int Durability { get; private set; }
-        public int MaxDurability => Stats.durability + game.RunUpgrades.DurabilityBonus(Tier);
+        public int MaxDurability => Mathf.Max(1,Mathf.RoundToInt((Stats.durability + game.RunUpgrades.DurabilityBonus(Tier))*game.Relics.WearScale));
         public PickaxeStats Stats => game.Balance.pickaxes[Tier];
         public Rigidbody2D Body => body;
 
@@ -123,7 +125,7 @@ namespace PickaxeFall
         }
         public void Launch()
         {
-            ResetPose(); body.simulated = true;
+            recovery.Reset(); ResetPose(); body.simulated = true;
             body.AddForce(new Vector2((float)physicsRandom.NextDouble() * 0.7f - 0.35f, -0.3f), ForceMode2D.Impulse);
             body.angularVelocity = (physicsRandom.NextDouble() < 0.5 ? -1 : 1) * game.Balance.launchAngularSpeed;
         }
@@ -131,14 +133,16 @@ namespace PickaxeFall
         {
             if (!IsAlive || AbilityActive || !body.simulated) return false;
             ability = kind; remaining = kind == AbilityKind.Dash ? 1 : game.RunUpgrades.PlungeBlocks;
-            abilityUntil = game.Clock.Now + (kind == AbilityKind.Dash ? 0.35f : 0.6f); momentumUntil = abilityUntil;
-            Vector2 desired = kind == AbilityKind.Dash ? direction * game.RunUpgrades.DashSpeed : new Vector2(body.linearVelocity.x * 0.5f, -14);
+            if(kind==AbilityKind.Plunge&&++game.Relics.plunges%3==0)remaining+=game.Relics.ranks[6];
+            abilityUntil = game.Clock.Now + (kind == AbilityKind.Dash ? 0.35f*(direction.x==0?1:1+.015f*game.RunUpgrades.Level(UpgradeKind.Tailwind)) : 0.6f); momentumUntil = abilityUntil;
+            Vector2 desired = kind == AbilityKind.Dash ? direction * game.RunUpgrades.DashSpeed*(1+.2f*game.Relics.Boost(1)) : new Vector2(body.linearVelocity.x * (game.Balance.rulesVersion<4?.5f:.04f*game.RunUpgrades.Level(UpgradeKind.Precision)), -14);
             body.AddForce((desired - body.linearVelocity) * body.mass, ForceMode2D.Impulse); body.WakeUp(); nextTrail = 0; return true;
         }
         public void CancelAbility() { remaining = 0; abilityUntil = momentumUntil = 0; }
         public void PhysicsTick()
         {
             if (game.Phase != RunPhase.Mining || game.WorldFrozen || !IsAlive) return;
+            recovery.Tick(this, game.Clock.Delta);
             waterImmersion=game.World.Liquids.Immersion(this,BlockKind.Water);lavaImmersion=game.World.Liquids.Immersion(this,BlockKind.Lava);
             InWater=waterImmersion>0.00001f;
             game.Benefits.WaterSeconds+=waterImmersion*game.Clock.Delta;game.Benefits.LavaSeconds+=lavaImmersion*game.Clock.Delta;
@@ -170,6 +174,12 @@ namespace PickaxeFall
                 lavaHeat = Mathf.Max(0, lavaHeat - game.Clock.Delta);
             }
             visual.color = lavaHeat > 0 ? Color.Lerp(Color.white, new Color(1, .48f, .22f), .5f * lavaHeat / 1.25f) : Color.white;
+            if(touchingLava && game.Relics.Has(10))game.Relics.fireUntil=game.Clock.Now+4;
+            if(touchingLava && game.Relics.iceUsed<3*game.Relics.Boost(11))
+            {
+                game.Relics.iceUsed+=game.Clock.Delta;lavaHeat=0;baseWear=0;
+            }
+            if(game.Relics.Has(10))baseWear*=1.15f;
             if (baseWear > 0)
             {
                 game.Benefits.LavaWearSaved += baseWear * (1 - game.RunUpgrades.LavaWearMultiplier);
@@ -230,6 +240,32 @@ namespace PickaxeFall
             Vector2 offset = point - body.worldCenterOfMass;
             return incomingVelocity + new Vector2(-offset.y, offset.x) * incomingAngular;
         }
+        readonly ContactPoint2D[] landing = new ContactPoint2D[12];
+        // Sleeping contacts can survive separation without a fresh enter event.
+        // Only a real approaching contact can hit. The normal impact gate also
+        // rejects any hit already consumed by a callback in this physics step.
+        public void CheckRecoveryLanding()
+        {
+            if (!recovery.WatchingLanding || !IsAlive || AbilityActive || game.WorldFrozen) return;
+            int n=body.GetContacts(landing);
+            for (int i=0;i<n;i++)
+            {
+                var point=landing[i];
+                bool own=point.collider==hitbox;
+                var other=own?point.otherCollider:point.collider;
+                if(!other || !other.TryGetComponent<MineBlock>(out var block)||block.IsBroken) continue;
+                var normal=own?-point.normal:point.normal;
+                if(Vector2.Dot(normal,body.worldCenterOfMass-point.point)<0)normal=-normal;
+                float approach=-Vector2.Dot(PointVelocity(point.point),normal);
+                if(approach<game.Balance.minimumImpactSpeed)continue;
+                var key=new Vector2Int(block.Column,block.Row);
+                if(!impacts.TryHit(key,step,approach,game.Balance.minimumImpactSpeed,normal,
+                        ImpactGate.Rotate(point.point-body.position,-body.rotation)))continue;
+                PhysicalHit(block,approach,point.point);
+                if(IsAlive)Rebound(normal,approach,true);
+                return;
+            }
+        }
         void OnCollisionEnter2D(Collision2D collision) => Contact(collision, true);
         void OnCollisionStay2D(Collision2D collision) => Contact(collision, false);
         void OnCollisionExit2D(Collision2D collision)
@@ -268,11 +304,14 @@ namespace PickaxeFall
             int x = block.Column, row = block.Row; Color color = block.BaseColor;
             bool strong = approach >= game.Balance.strongImpactSpeed;
             int damage = WetDamage(RawDamageHalfUnits + (strong ? game.RunUpgrades.StrongBonusHalfUnits : 0));
+            damage=game.Relics.Damage(this,block,game,damage);
             game.Audio?.MaterialHit(block.Kind);block.HitHalfUnits(damage, this, DamageOrigin.Physical);
             #if PICKAXEFALL_DEVTOOLS
             game.DeveloperContactInfo=L.F("({0:0.00}, {1:0.00}) · скорость {2:0.00} · урон {3:0.0}", (point.x), (point.y), (approach), (damage*.5f));
 #endif
-            NaturalStrikes++; game.OnPhysicalHit(this, strong);
+            if(strong&&game.Relics.Has(4)&&++game.Relics.heavy%10==0)
+                game.Relics.Splash(game,this,x,row,1.5f,Mathf.CeilToInt(damage*.5f*game.Relics.Boost(4)));
+            recovery.Reset();NaturalStrikes++; game.OnPhysicalHit(this, strong);
             if (strong && game.RunUpgrades.ShrapnelHalfUnits > 0) game.World.DamageShrapnelNeighbour(x, row, WetDamage(game.RunUpgrades.ShrapnelHalfUnits), this, NaturalStrikes);
             if(strong && !game.Settings.ReducedEffects) game.Effects.Impact(point,new Color32(255,225,129,255),5);
             game.Effects.Impact(point, color, 3); SpendWear();
@@ -282,7 +321,8 @@ namespace PickaxeFall
             #if PICKAXEFALL_DEVTOOLS
             if(game.DeveloperInfiniteWear){TotalStrikes++;return;}
 #endif
-            if (!game.RollEffect(UpgradeKind.Careful)) Durability--; else game.Benefits.SavedWear++;
+            if(game.Relics.shield[ToolIndex]>0){game.Relics.shield[ToolIndex]--;game.Benefits.SavedWear++;}
+            else if (!game.RollEffect(UpgradeKind.Careful)) Durability--; else game.Benefits.SavedWear++;
             TotalStrikes++;
             if (Durability <= 0) { CancelAbility(); game.OnPickaxeExhausted(this); }
         }
@@ -299,6 +339,12 @@ namespace PickaxeFall
             float outward = Vector2.Dot(body.linearVelocity, normal);
             if (outward > game.Balance.maximumReboundSpeed) body.linearVelocity -= normal * (outward - game.Balance.maximumReboundSpeed);
             else if (outward < desired) body.AddForce(normal * ((desired - outward) * body.mass), ForceMode2D.Impulse);
+            body.linearVelocity*=game.Relics.Bounce;
+            if (game.SelectedTool == this && game.Steer != 0 && lastSteered != step)
+            {
+                body.linearVelocity = BounceSteering.Apply(body.linearVelocity, normal, game.Steer, 20f+1.2f*game.RunUpgrades.Level(UpgradeKind.Steering)+10*game.Relics.Boost(8));
+                lastSteered = step;
+            }
             lastReboundTime = game.Clock.Now; HopCount++;
         }
         public void LoseTrialDurability()
@@ -321,7 +367,7 @@ namespace PickaxeFall
                 Haptics.Pulse(game.Settings);
             }
         }
-        public void Revive() { Durability = Mathf.Max(1, Mathf.CeilToInt(MaxDurability * 0.5f)); body.WakeUp(); }
+        public void Revive(float factor=.5f) { Durability = Mathf.Max(1, Mathf.CeilToInt(MaxDurability * factor)); body.WakeUp(); }
         public void Stop() { CancelAbility(); body.linearVelocity = Vector2.zero; body.angularVelocity = 0; body.simulated = false; SetSelected(false); }
         public ToolSnapshot Capture()=>new ToolSnapshot
         {
@@ -331,7 +377,7 @@ namespace PickaxeFall
         };
         public void Restore(ToolSnapshot s)
         {
-            Equip(s.tier,s.index);lavaWear=s.lavaWear;lavaHeat=s.lavaHeat;OriginalTier=s.originalTier;Durability=Mathf.Clamp(s.durability,0,MaxDurability);
+            recovery.Reset();Equip(s.tier,s.index);lavaWear=s.lavaWear;lavaHeat=s.lavaHeat;OriginalTier=s.originalTier;Durability=Mathf.Clamp(s.durability,0,MaxDurability);
             TotalStrikes=s.strikes;NaturalStrikes=s.naturalStrikes;HopCount=s.hops;step=s.step;
             transform.SetPositionAndRotation(s.position,Quaternion.Euler(0,0,s.rotation));body.position=s.position;body.rotation=s.rotation;
             body.linearVelocity=s.velocity;body.angularVelocity=s.angularVelocity;incomingVelocity=s.incomingVelocity;incomingAngular=s.incomingAngular;

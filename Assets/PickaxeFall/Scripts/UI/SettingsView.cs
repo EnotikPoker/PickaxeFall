@@ -62,6 +62,7 @@ namespace PickaxeFall
             Button(card,L.T("ПОДСКАЗКИ ДОБЫЧИ: ")+(options.LootMessages?L.T("ВКЛ"):L.T("ВЫКЛ")),()=>{options.SetLootMessages(!options.LootMessages);DrawSettings();},"stone-button settings-switch"+(options.LootMessages?" active":"")).name="settings-loot";
             Text(card,L.T("У кирки появляются +количество и значок ресурса. Одновременная добыча одного вида объединяется, чтобы не закрывать шахту."),"footnote");
             Button(card,L.T("ПОВТОРИТЬ ОБУЧЕНИЕ"),BeginTutorial,"stone-button settings-switch").name="settings-tutorial";
+            Button(card,L.P("ОБУЧЕНИЕ · ТРИ ПЕЧАТИ","TRAINING · THREE SEALS"),PracticeSeals,"stone-button settings-switch");
             Button(card,L.T("НАСТРОЙКИ ПО УМОЛЧАНИЮ"),()=>{options.Reset();DrawSettings();},"stone-button settings-switch").name="settings-reset";
             card=pages[3];
             var version=Text(card,L.T("PickaxeFall · Версия ")+GameVersion.Name,"footnote");version.name="game-version";

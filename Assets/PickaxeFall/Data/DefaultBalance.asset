@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 880474f43831769c196b652429518d32, type: 3}
   m_Name: DefaultBalance
   m_EditorClassIdentifier: Assembly-CSharp::PickaxeFall.GameBalance
-  rulesVersion: 3
+  rulesVersion: 4
   map: 0
   progression:
     energyChargeModel: 1
@@ -24,7 +24,7 @@ MonoBehaviour:
     energyRegen: 3
     regenStep: 0.12
     efficiencyStep: 0.01
-    dashCost: 45
+    dashCost: 30
     plungeCost: 45
     dashSpeed: 10
     dashSpeedStep: 0.6

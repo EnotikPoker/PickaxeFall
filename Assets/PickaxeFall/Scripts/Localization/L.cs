@@ -21,6 +21,7 @@ namespace PickaxeFall
             if(translations!=null)return;var catalog=Load();translations=new(StringComparer.Ordinal);originals=new(StringComparer.Ordinal);
             foreach(var e in catalog.entries){translations[e.ru]=e.en;if(!originals.ContainsKey(e.en))originals[e.en]=e.ru;translations.TryAdd(e.ru.ToUpperInvariant(),e.en.ToUpperInvariant());}
         }
+        public static string P(string ru,string en)=>Language=="ru"?ru:en;
         public static string T(string text)
         {
             if(string.IsNullOrEmpty(text))return text;if(Language=="ru"&&translations==null)return text;Ensure();
